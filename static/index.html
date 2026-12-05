@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muse Agent Studio — Quản Trị Video AI Đa Luồng</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div>
+          <div class="brand-title">Muse Agent Studio</div>
+          <div class="brand-sub">Multi-Account · MCP · 1080p</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-item active" data-tab="overview">
+          <span>📊</span><span>Tổng Quan</span>
+        </button>
+        <button class="nav-item" data-tab="accounts">
+          <span>🔑</span><span>Tài Khoản & Proxy</span>
+          <span class="nav-badge" id="badge-accounts">0</span>
+        </button>
+        <button class="nav-item" data-tab="characters">
+          <span>🧑</span><span>Nhân Vật (KOC)</span>
+          <span class="nav-badge" id="badge-chars">9</span>
+        </button>
+        <button class="nav-item" data-tab="products">
+          <span>🛍️</span><span>Sản Phẩm & Crawl ID</span>
+          <span class="nav-badge" id="badge-prods">0</span>
+        </button>
+        <button class="nav-item" data-tab="templates">
+          <span>📚</span><span>Kho Template</span>
+          <span class="nav-badge" id="badge-tpls">8</span>
+        </button>
+        <button class="nav-item" data-tab="jobs">
+          <span>🎬</span><span>Hàng Chờ SLL</span>
+          <span class="nav-badge" id="badge-jobs">0</span>
+        </button>
+        <button class="nav-item" data-tab="agent">
+          <span>🤖</span><span>API & AI Agent</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="dot live" id="dot-server"></span>
+          <span id="sb-backend">Backend: auto</span>
+        </div>
+        <div class="status-row">
+          <span class="dot" id="dot-gpu"></span>
+          <span id="sb-gpu">Encoder: ...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-col">
+      <header class="topbar">
+        <h1 class="page-title" id="topbar-title">Tổng Quan Hệ Thống</h1>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" onclick="refreshAll()">↻ Làm mới</button>
+          <button class="btn btn-cyan btn-sm" onclick="triggerKeepaliveAll()">⚡ Keepalive Acc</button>
+          <button class="btn btn-primary btn-sm" onclick="openCreateJobModal()">+ Tạo Video / SLL</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB 1: OVERVIEW -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Tài khoản Muse sẵn sàng</div>
+              <div class="kpi-val" id="kpi-accs">0 / 0</div>
+              <div class="kpi-meta" id="kpi-accs-meta">Đang kiểm tra...</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Luồng & Job đang chạy</div>
+              <div class="kpi-val" id="kpi-jobs">0</div>
+              <div class="kpi-meta" id="kpi-jobs-meta">Hoàn tất: 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Kho KOC & Sản Phẩm</div>
+              <div class="kpi-val" id="kpi-assets">9 KOC</div>
+              <div class="kpi-meta" id="kpi-assets-meta">0 sản phẩm đã crawl</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">GPU Encoder & Ổ trống</div>
+              <div class="kpi-val" id="kpi-gpu">...</div>
+              <div class="kpi-meta" id="kpi-disk">Ổ đĩa trống: ... GB</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Thao Tác Nhanh</h2>
+                  <div class="card-sub">Đồng bộ tài khoản cũ, crawl sản phẩm theo ID và chạy video SLL</div>
+                </div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-primary" onclick="openCreateJobModal()">🎬 Tạo Video / Lô SLL</button>
+                <button class="btn btn-cyan" onclick="importLegacyAccounts()">📥 Đồng bộ Acc & Proxy cũ</button>
+                <button class="btn" onclick="switchTab('products')">🛍️ Crawl Sản Phẩm Bằng ID</button>
+                <button class="btn" onclick="switchTab('agent')">🤖 Lấy Config MCP cho AI</button>
+              </div>
+              <div class="spacer"></div>
+              <div class="card-sub" style="line-height:1.65">
+                • <b>9 Nhân vật KOC</b> (<span class="mono">nv1..nv9</span>) & toàn bộ <b>8 Video Template + 16 Phụ đề ASS + 24 Thumbnail + 252 Fashion OOTD</b> từ <span class="mono">Skill-Video-Veo</span> đã được tích hợp sẵn.<br />
+                • Hỗ trợ điều khiển hoàn toàn từ AI Agent ngoài (Antigravity, Claude Code, Cursor, Codex, OpenClaw) qua <b>REST API (/api/v1/*)</b> và <b>MCP Server (/mcp — 21 công cụ)</b>.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Video Gần Đây</h2>
+                  <div class="card-sub">Bấm vào từng dòng để xem clip & Remux 2s</div>
+                </div>
+                <button class="btn btn-sm" onclick="switchTab('jobs')">Xem tất cả →</button>
+              </div>
+              <div id="overview-recent-jobs" class="empty-state">Chưa có job nào.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: ACCOUNTS & PROXIES -->
+        <section class="tab-panel" id="tab-accounts">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quản Lý Tài Khoản Muse AI (Đa Luồng)</h2>
+                <div class="card-sub">Mỗi tài khoản chạy Chrome Profile & Proxy tách biệt, tự động gia hạn mỗi 15 phút</div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-cyan btn-sm" onclick="importLegacyAccounts()">📥 Đồng bộ từ muse_studio / muse2api</button>
+                <button class="btn btn-sm" onclick="triggerKeepaliveAll()">⚡ Keepalive Tất Cả</button>
+                <button class="btn btn-primary btn-sm" onclick="openAddAccountModal()">+ Nạp Cookie / Auto-Login SLL</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tài khoản</th>
+                    <th>Trạng thái</th>
+                    <th>Cookie / Hạn</th>
+                    <th>Proxy</th>
+                    <th>Luồng</th>
+                    <th>Ghi chú</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="accounts-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Kho Proxy Cách Ly (US/CA Residential)</h2>
+                <div class="card-sub">Hỗ trợ HTTP/SOCKS5 có mật khẩu qua LocalProxyForwarder tự động</div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-sm" onclick="checkAllProxies()">🔍 Check Live & Quốc Gia</button>
+                <button class="btn btn-amber btn-sm" onclick="autoAssignProxies()">🔗 Tự Động Gán 1-1</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <textarea class="textarea" id="proxies-input" rows="3" placeholder="Dán danh sách proxy (mỗi dòng 1 proxy):&#10;host:port:user:pass&#10;http://user:pass@host:port"></textarea>
+              </div>
+              <div style="display:flex;align-items:flex-end">
+                <button class="btn btn-primary" onclick="importProxies()">+ Nạp Proxy Vào Kho</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Host:Port</th>
+                    <th>Loại</th>
+                    <th>Trạng thái</th>
+                    <th>Quốc gia</th>
+                    <th>Độ trễ</th>
+                    <th>Xóa</th>
+                  </tr>
+                </thead>
+                <tbody id="proxies-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CHARACTERS (KOC) -->
+        <section class="tab-panel" id="tab-characters">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Kho Nhân Vật KOC (Đã Đồng Bộ Sẵn nv1–nv9 Từ Skill-Video-Veo)</h2>
+              <div class="card-sub">Ảnh tham chiếu thật, mô tả ngoại hình nhất quán & hướng dẫn giọng đọc vùng miền cho Muse AI</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openAddCharModal()">+ Tạo Nhân Vật Mới</button>
+          </div>
+          <div class="char-grid" id="characters-grid"></div>
+        </section>
+
+        <!-- TAB 4: PRODUCTS & CRAWL BY ID -->
+        <section class="tab-panel" id="tab-products">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tự Động Crawl Sản Phẩm Theo Product ID / Link TikTok Shop</h2>
+                <div class="card-sub">Nhập 1 hoặc nhiều Product ID (mỗi dòng 1 ID hoặc URL) — tự tải ảnh prod_1..N.jpg & info.json</div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-cyan btn-sm" onclick="openTiktokChrome()">🌐 Mở Chrome TikTok (:9222)</button>
+                <button class="btn btn-sm" onclick="openManualProdModal()">+ Thêm SP Thủ Công</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label class="label">Product ID (12–25 chữ số) hoặc Link TikTok Shop (mỗi dòng 1 sản phẩm)</label>
+                <textarea class="textarea" id="crawl-input" rows="3" placeholder="1731538566295553898&#10;https://shop.tiktok.com/vn/pdp/1731538566295553898"></textarea>
+              </div>
+              <div>
+                <label class="label">Nguồn Crawl ưu tiên</label>
+                <select class="select" id="crawl-method">
+                  <option value="auto">Tự động 3 tầng (Cache → SPAI Auto → PDP Meta → Chrome CDP)</option>
+                  <option value="spaiauto">SPAI Auto API (nhanh, không cần mở Chrome)</option>
+                  <option value="meta">Direct PDP Meta (nhẹ)</option>
+                  <option value="browser">Chrome đã đăng nhập TikTok (--remote-debugging-port=9222)</option>
+                </select>
+                <div class="spacer"></div>
+                <div class="flex-row">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">
+                    <input type="checkbox" id="crawl-force" /> Bỏ qua cache (crawl mới)
+                  </label>
+                  <button class="btn btn-primary" id="btn-crawl" onclick="runCrawlProducts()">🔍 Crawl Sản Phẩm Ngay</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+          <div class="prod-grid" id="products-grid"></div>
+        </section>
+
+        <!-- TAB 5: TEMPLATES HUB -->
+        <section class="tab-panel" id="tab-templates">
+          <div class="subtabs" id="tpl-subtabs">
+            <button class="subtab active" data-sub="video">🎬 Video Templates (8)</button>
+            <button class="subtab" data-sub="subtitles">💬 Phụ Đề ASS (16)</button>
+            <button class="subtab" data-sub="role_skills">🧠 Role Skills (9)</button>
+            <button class="subtab" data-sub="char_sheets">🪪 Character Sheets (7)</button>
+            <button class="subtab" data-sub="thumbnails">🖼️ Thumbnails (24)</button>
+            <button class="subtab" data-sub="fashion">👗 Fashion OOTD (252)</button>
+            <button class="subtab" data-sub="workflows">⚙️ Saved Workflows (12)</button>
+          </div>
+          <div id="tpl-content"></div>
+        </section>
+
+        <!-- TAB 6: JOBS & SLL BATCH QUEUE -->
+        <section class="tab-panel" id="tab-jobs">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Hàng Chờ Sản Xuất Video SLL (Live)</h2>
+                <div class="card-sub">Theo dõi trực tiếp tiến độ từng phân cảnh 10s, xem video Final 1080p & Fast Remux 2s</div>
+              </div>
+              <div class="flex-row">
+                <select class="select" id="jobs-filter" style="width:150px" onchange="loadJobs()">
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="running">Đang chạy</option>
+                  <option value="queued">Đang chờ</option>
+                  <option value="completed">Hoàn tất</option>
+                  <option value="failed">Lỗi</option>
+                  <option value="stopped">Đã dừng</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="openCreateJobModal()">+ Tạo Video / Lô SLL</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Job / Lô</th>
+                    <th>Template</th>
+                    <th>SP / KOC</th>
+                    <th>Trạng thái</th>
+                    <th>Tiến độ</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="jobs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: API & AI AGENT (MCP) -->
+        <section class="tab-panel" id="tab-agent">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Khóa Bảo Mật & Cấu Hình Hệ Thống</h2>
+                  <div class="card-sub">Dùng để cấp quyền cho AI Agent ngoài gọi REST API hoặc MCP Server</div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="rotateKeys()">🔄 Xoay Mới Key</button>
+              </div>
+
+              <div class="form-group">
+                <label class="label">REST API Key (<span class="mono">Authorization: Bearer</span>)</label>
+                <div class="flex-row" style="flex-wrap:nowrap">
+                  <input class="input mono" id="cfg-api-key" readonly style="flex:1" />
+                  <button class="btn btn-sm" onclick="copyText(document.getElementById('cfg-api-key').value)">Copy</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label">MCP Bearer Token (<span class="mono">POST /mcp</span>)</label>
+                <div class="flex-row" style="flex-wrap:nowrap">
+                  <input class="input mono" id="cfg-mcp-token" readonly style="flex:1" />
+                  <button class="btn btn-sm" onclick="copyText(document.getElementById('cfg-mcp-token').value)">Copy</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label class="label">Backend thực thi Muse AI</label>
+                  <select class="select" id="cfg-backend">
+                    <option value="auto">Tự động (muse2api nếu bật, không thì Chrome CDP)</option>
+                    <option value="multi_profile_cdp">Multi-Profile Chrome CDP (Đa tài khoản + Proxy)</option>
+                    <option value="muse2api">Ủy quyền qua muse2api (:18610)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label">GPU Video Encoder</label>
+                  <select class="select" id="cfg-encoder">
+                    <option value="auto">Tự động phát hiện GPU (NVENC/AMF/QSV → CPU)</option>
+                    <option value="h264_nvenc">NVIDIA NVENC (h264_nvenc)</option>
+                    <option value="h264_amf">AMD AMF (h264_amf)</option>
+                    <option value="libx264">CPU libx264</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label class="label">Tổng luồng tối đa (Global Concurrency)</label>
+                  <input class="input" type="number" id="cfg-concurrency" min="1" max="50" />
+                </div>
+                <div>
+                  <label class="label">Chế độ MCP Server</label>
+                  <select class="select" id="cfg-mcp-enabled">
+                    <option value="true">Đang BẬT (21 công cụ JSON-RPC 2.0)</option>
+                    <option value="false">Tạm TẮT</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="saveAgentSettings()">💾 Lưu Cấu Hình</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Cấu Hình Gắn Nhanh Cho AI Agent</h2>
+                  <div class="card-sub">Copy dán trực tiếp vào Antigravity, Claude Code, Cursor hoặc Codex</div>
+                </div>
+              </div>
+              <div class="subtabs" id="mcp-cfg-tabs">
+                <button class="subtab active" data-cfg="json">Antigravity / Claude / Cursor (JSON)</button>
+                <button class="subtab" data-cfg="toml">Codex (TOML)</button>
+                <button class="subtab" data-cfg="curl">REST API (cURL)</button>
+              </div>
+              <pre class="code-box" id="mcp-cfg-code">Đang tải...</pre>
+              <div class="spacer"></div>
+              <button class="btn btn-cyan btn-sm" onclick="copyText(document.getElementById('mcp-cfg-code').textContent)">📋 Copy Cấu Hình</button>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Nhật Ký AI Agent Gọi MCP (Audit Log)</h2>
+                <div class="card-sub">Ghi nhận mọi lệnh tool/call gần nhất qua /mcp</div>
+              </div>
+              <button class="btn btn-sm" onclick="loadMcpAudit()">↻ Làm mới</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Thời gian</th><th>Công cụ MCP</th><th>Kết quả</th><th>Thời lượng</th><th>Ghi chú</th></tr></thead>
+                <tbody id="mcp-audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Collapsible Live Log Dock -->
+      <div class="log-dock" id="log-dock">
+        <div class="log-dock-bar" onclick="toggleLogDock()">
+          <span>🖥️ Nhật Ký Hệ Thống Trực Tiếp (<span id="log-count">0</span> dòng)</span>
+          <span id="log-toggle-lbl">▲ Mở rộng</span>
+        </div>
+        <div class="log-dock-body" id="log-dock-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE JOB / SLL BATCH -->
+  <div class="modal-backdrop" id="modal-create-job">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🎬 Tạo Video Muse AI / Chạy Lô SLL</h2>
+          <div class="card-sub">Chọn Template + KOC + Product ID — tự sinh kịch bản 10s, nối FFmpeg 1080p + Sub + Ảnh góc</div>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('modal-create-job')">✕</button>
+      </div>
+
+      <div class="subtabs" id="job-mode-tabs">
+        <button class="subtab active" data-mode="single" onclick="setJobMode('single')">1 Video Chi Tiết</button>
+        <button class="subtab" data-mode="batch" onclick="setJobMode('batch')">Chạy Lô SLL (Nhiều Product ID)</button>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label class="label">Video Template (từ Skill-Video-Veo)</label>
+          <select class="select" id="cj-template" onchange="onJobTemplateChange()"></select>
+        </div>
+        <div>
+          <label class="label">Nhân Vật KOC (nv1–nv9 hoặc tự tạo)</label>
+          <select class="select" id="cj-char"></select>
+        </div>
+      </div>
+
+      <div id="cj-single-box">
+        <div class="form-row">
+          <div>
+            <label class="label">Sản phẩm đã crawl (hoặc nhập Product ID trực tiếp)</label>
+            <input class="input" id="cj-product" list="dl-products" placeholder="VD: 1731538566295553898 (tự crawl nếu chưa có)" />
+            <datalist id="dl-products"></datalist>
+          </div>
+          <div>
+            <label class="label">Tên Job</label>
+            <input class="input" id="cj-name" placeholder="Để trống sẽ tự đặt theo Template & SP" />
+          </div>
+        </div>
+      </div>
+
+      <div id="cj-batch-box" style="display:none">
+        <div class="form-group">
+          <label class="label">Danh sách Product ID (mỗi dòng 1 Product ID — hệ thống tự crawl & chạy song song nhiều Acc Muse)</label>
+          <textarea class="textarea" id="cj-batch-pids" rows="4" placeholder="1731538566295553898&#10;1731538566295553899&#10;1731538566295553900"></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label class="label">Kiểu Phụ Đề ASS Karaoke</label>
+          <select class="select" id="cj-sub"></select>
+        </div>
+        <div>
+          <label class="label">Bố Cục Ảnh Sản Phẩm Góc Màn Hình</label>
+          <select class="select" id="cj-overlay">
+            <option value="top_left">Góc trên trái (390px — #001 Nhà Xưởng / Review)</option>
+            <option value="top_left_compact">Góc trên trái gọn (310px — #007 Sức khỏe)</option>
+            <option value="top_right_compact">Góc trên phải gọn (310px)</option>
+            <option value="cta_white_card">Thẻ trắng CTA cuối video (260px)</option>
+            <option value="health_center_showcase">Showcase giữa màn hình (800px)</option>
+            <option value="none">Không chèn ảnh góc</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label class="label">Số phân cảnh × Độ dài (giây)</label>
+          <div class="flex-row">
+            <input class="input" type="number" id="cj-nscenes" value="3" min="1" max="8" style="width:90px" />
+            <span style="color:var(--muted)">cảnh ×</span>
+            <input class="input" type="number" id="cj-dur" value="10" min="4" max="15" style="width:90px" />
+            <span style="color:var(--muted)">giây</span>
+          </div>
+        </div>
+        <div>
+          <label class="label">Cơ chế nhất quán phân cảnh</label>
+          <select class="select" id="cj-continuity">
+            <option value="anchor_locked">Anchor-Locked (Song song cực nhanh trên nhiều Acc)</option>
+            <option value="end_frame_chain">End-Frame Chain (Nối khung cuối tuần tự mượt)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex-row" style="margin-bottom:12px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+          <input type="checkbox" id="cj-comment-en" /> Bật thẻ bình luận TikTok (Postfully)
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+          <input type="checkbox" id="cj-disc-en" /> Chèn khuyến cáo TPCN (Layer 1)
+        </label>
+      </div>
+
+      <div id="cj-script-section">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+          <label class="label" style="margin:0">Kịch Bản Các Phân Cảnh 10s (JSON — có thể để trống để tự sinh hoặc nhấn Tạo Mẫu)</label>
+          <button class="btn btn-cyan btn-sm" onclick="previewAutoScript()">✨ Tạo Kịch Bản Mẫu 10s</button>
+        </div>
+        <textarea class="textarea" id="cj-scenes-json" rows="7" placeholder="Nhấn 'Tạo Kịch Bản Mẫu 10s' để xem trước và chỉnh sửa prompt + phụ đề từng cảnh, hoặc để trống để hệ thống tự sinh theo Template..."></textarea>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="flex-row" style="justify-content:flex-end">
+        <button class="btn" onclick="closeModal('modal-create-job')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitCreateJob()">🚀 Đưa Vào Hàng Chờ Chạy Ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD ACCOUNT (COOKIE OR AUTO-LOGIN) -->
+  <div class="modal-backdrop" id="modal-add-account">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title">🔑 Thêm Tài Khoản Muse AI</h2>
+        <button class="btn btn-sm" onclick="closeModal('modal-add-account')">✕</button>
+      </div>
+      <div class="subtabs">
+        <button class="subtab active" id="acc-tab-cookie" onclick="setAccModalTab('cookie')">Nạp Cookie (JSON / Header)</button>
+        <button class="subtab" id="acc-tab-auto" onclick="setAccModalTab('auto')">Auto-Login SLL (email|2fa|proxy)</button>
+      </div>
+      <div id="acc-panel-cookie">
+        <div class="form-row">
+          <div><label class="label">Tên gợi nhớ (Label)</label><input class="input" id="ma-label" placeholder="Muse Acc #01" /></div>
+          <div><label class="label">Proxy riêng (tùy chọn)</label><input class="input" id="ma-proxy" placeholder="host:port:user:pass" /></div>
+        </div>
+        <div class="form-group">
+          <label class="label">Cookie (Dán Cookie Header, JSON, hoặc nhiều dòng <span class="mono">mail|pass|2fa|...|[{cookie}]</span>)</label>
+          <textarea class="textarea" id="ma-cookie" rows="5" placeholder="hatch_sess=...; hatch_vml=... HOẶC dán trực tiếp nhiều dòng mail|pass|2fa|...|[{...}]"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="submitAddCookieAccount()">💾 Lưu Tài Khoản</button>
+      </div>
+      <div id="acc-panel-auto" style="display:none">
+        <div class="form-group">
+          <label class="label">Danh sách tài khoản (mỗi dòng: <span class="mono">email|totp_secret|proxy</span>)</label>
+          <textarea class="textarea" id="ma-bulk-lines" rows="5" placeholder="user1@animee.tokyo|JBSWY3DPEHPK3PXP|1.2.3.4:8080:u:p"></textarea>
+        </div>
+        <div class="flex-row" style="margin-bottom:12px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" id="ma-usca" /> Bắt buộc Proxy US/CA</label>
+          <span style="font-size:12px;color:var(--muted)">* Nếu gặp xác minh người dùng, Chrome sẽ giữ mở để bạn xác nhận thủ công rồi bấm Sync Cookie.</span>
+        </div>
+        <button class="btn btn-primary" onclick="submitBulkAutoLogin()">🚀 Chạy Auto-Login SLL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CHARACTER -->
+  <div class="modal-backdrop" id="modal-add-char">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title">🧑 Tạo / Cập Nhật Nhân Vật KOC</h2>
+        <button class="btn btn-sm" onclick="closeModal('modal-add-char')">✕</button>
+      </div>
+      <div class="form-row">
+        <div><label class="label">Mã ID (VD: nv10)</label><input class="input" id="mc-id" placeholder="Để trống tự sinh" /></div>
+        <div><label class="label">Tên nhân vật</label><input class="input" id="mc-name" placeholder="Minh Anh Review" /></div>
+      </div>
+      <div class="form-row">
+        <div><label class="label">Giới tính / Vùng miền</label><input class="input" id="mc-region" placeholder="Nữ · Miền Bắc" /></div>
+        <div><label class="label">Phong cách giọng đọc</label><input class="input" id="mc-tone" placeholder="Tự nhiên, nhiệt tình" /></div>
+      </div>
+      <div class="form-group">
+        <label class="label">Mô tả ngoại hình tiếng Anh (cho Muse AI giữ đồng nhất mặt)</label>
+        <textarea class="textarea" id="mc-app" rows="3" placeholder="Young Vietnamese woman in her mid-20s, warm smile, neat casual shirt..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="label">Hướng dẫn giọng đọc (Voice Prompt EN)</label>
+        <input class="input" id="mc-voice" placeholder="Warm bright Northern Vietnamese female voice, clear close mic" />
+      </div>
+      <div class="form-group">
+        <label class="label">Ảnh tham chiếu khuôn mặt (.jpg / .png)</label>
+        <input class="input" type="file" id="mc-file" accept="image/*" />
+      </div>
+      <button class="btn btn-primary" onclick="submitAddChar()">💾 Lưu Nhân Vật</button>
+    </div>
+  </div>
+
+  <!-- MODAL: MANUAL PRODUCT -->
+  <div class="modal-backdrop" id="modal-manual-prod">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title">🛍️ Thêm Sản Phẩm Thủ Công</h2>
+        <button class="btn btn-sm" onclick="closeModal('modal-manual-prod')">✕</button>
+      </div>
+      <div class="form-row">
+        <div><label class="label">Product ID</label><input class="input" id="mp-id" placeholder="1731538566295553898" /></div>
+        <div><label class="label">Giá bán</label><input class="input" id="mp-price" placeholder="149.000đ" /></div>
+      </div>
+      <div class="form-group"><label class="label">Tên sản phẩm</label><input class="input" id="mp-title" placeholder="Tên sản phẩm..." /></div>
+      <div class="form-group"><label class="label">Mô tả / USP nổi bật</label><textarea class="textarea" id="mp-desc" rows="3"></textarea></div>
+      <div class="form-group"><label class="label">Chọn ảnh sản phẩm (có thể chọn nhiều ảnh)</label><input class="input" type="file" id="mp-files" multiple accept="image/*" /></div>
+      <button class="btn btn-primary" onclick="submitManualProd()">💾 Lưu Sản Phẩm</button>
+    </div>
+  </div>
+
+  <!-- MODAL: TEMPLATE DOC VIEWER / EDITOR -->
+  <div class="modal-backdrop" id="modal-tpl-doc">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="td-title">Chi tiết Template</h2>
+          <div class="card-sub" id="td-sub"></div>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('modal-tpl-doc')">✕</button>
+      </div>
+      <div class="subtabs" id="td-file-tabs"></div>
+      <textarea class="textarea" id="td-content" rows="18"></textarea>
+      <div class="spacer"></div>
+      <div class="flex-row" style="justify-content:flex-end">
+        <button class="btn" onclick="closeModal('modal-tpl-doc')">Đóng</button>
+        <button class="btn btn-primary" onclick="saveTemplateDoc()">💾 Lưu Thay Đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER: JOB DETAIL & FAST REMUX 2S -->
+  <div class="drawer-backdrop" id="drawer-job" onclick="if(event.target===this) closeJobDrawer()">
+    <div class="drawer" id="drawer-job-body"></div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

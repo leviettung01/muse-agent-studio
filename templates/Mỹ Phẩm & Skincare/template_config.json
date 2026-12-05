@@ -1,0 +1,92 @@
+{
+  "id": "my_pham_skincare",
+  "code": "005",
+  "folder_name": "Mỹ Phẩm & Skincare",
+  "name": "Chuyên Gia Mỹ Phẩm & Skincare (Test Kết Cấu & Da Căng Bóng)",
+  "badge": "HOT • BEAUTY & SKINCARE KOC",
+  "category": "Mỹ Phẩm / Chăm Sóc Da / Làm Đẹp",
+  "price_label": "Miễn Phí • Sẵn Sàng (Muse AI)",
+  "tier_badge": "💄 CHUYÊN GIA DA LIỄU",
+  "author": "Muse Studio AI",
+  "role_skill_id": "beauty_expert",
+  "hook_style": "honest_review",
+  "default_subtitle_style": "pastel_coquette_pink",
+  "description": "Template chuyên biệt cho Serum, Kem dưỡng, Chống nắng, Son môi & Nước hoa: KOC da căng bóng chuẩn Hàn đứng tại bàn trang điểm LED (Vanity Studio), test chất kem thẩm thấu trực tiếp trên mu bàn tay/má và chốt deal tặng quà kèm Phụ đề Karaoke Pastel.",
+  "default_videos_per_character": 2,
+  "scenes_per_video": 3,
+  "scene_duration_sec": 6,
+  "video_aspect": "9:16",
+  "image_resolution": "Full HD / 2K",
+  "video_resolution": "1080p • 30 FPS",
+  "image_model": "Muse Image (muse-image)",
+  "video_model": "Muse Video (muse-video)",
+  "script_model": "Muse Spark (muse-spark)",
+  "demo_video_caption": "Demo #005: Chuyên Gia Mỹ Phẩm & Tinh Dầu Dưỡng — Beauty Studio + Voice + Sub Karaoke",
+  "role_skill_file": "ROLE_SKILL.md",
+  "ai_agent_command_example": "Tạo video cho sản phẩm <Link_hoặc_Tên_SP> theo template 005",
+  "tags": [
+    "Mỹ Phẩm & Skincare",
+    "Test Chất Kem Macro",
+    "Da Căng Bóng Glass-Skin",
+    "Beauty Ring-Light",
+    "Phụ Đề Pastel Coquette"
+  ],
+  "highlights": [
+    "Khóa đồng nhất gương mặt KOC làn da căng bóng (Douyin/Korean Glass-Skin) cùng đúng lọ mỹ phẩm thật từ ảnh gốc",
+    "Bố cục 3 phân cảnh chuẩn ngành Beauty: Cảnh 1 (Nỗi đau da khô/mụn & Hook uy tín) -> Cảnh 2 (Test giọt serum/chất kem thấm nhanh 3s) -> Cảnh 3 (Hiệu quả căng mướt & Quà tặng giỏ hàng)",
+    "Ánh sáng Beauty Ring-Light dịu mịn kết hợp phụ đề Karaoke Pastel Hồng Dâu (#SUB-010) tôn sản phẩm tối đa"
+  ],
+  "workflow_steps": [
+    {
+      "step": 1,
+      "icon": "🧴",
+      "title": "Bước 1: Nhập Link / Ảnh Lọ Mỹ Phẩm & Chọn KOC Beauty",
+      "detail": "Trích xuất thông tin thành phần chính (B5, HA, Niacinamide, Retinol...) và ảnh lọ sản phẩm sắc nét."
+    },
+    {
+      "step": 2,
+      "icon": "🖼️",
+      "title": "Bước 2: Muse Image Tạo Ảnh Ghép [Beauty KOC + Lọ Mỹ Phẩm]",
+      "detail": "Tạo ảnh dọc 9:16 tại bàn Vanity gương LED, giữ nguyên 100% nhãn hiệu và màu sắc chai/lọ gốc."
+    },
+    {
+      "step": 3,
+      "icon": "🎬",
+      "title": "Bước 3: Muse Video Quay 3 Cảnh Kèm Lip-Sync Tiếng Việt Ngọt Ngào",
+      "detail": "Sinh từng cảnh 6s-8s với thao tác giơ lọ serum, nhỏ giọt test kết cấu và mỉm cười chỉ giỏ hàng."
+    },
+    {
+      "step": 4,
+      "icon": "✨",
+      "title": "Bước 4: FFmpeg Ghép Full HD + Phụ Đề Pastel Karaoke + CTA",
+      "detail": "Nối mượt Full HD 1080x1920, đốt phụ đề Karaoke Pastel Hồng và thẻ ảnh sản phẩm góc trái."
+    }
+  ],
+  "scene_breakdown": [
+    {
+      "scene": 1,
+      "title": "Cảnh 1 (0s - 6s): HOOK NỖI ĐAU LÀN DA & GIỚI THIỆU CHUYÊN GIA",
+      "purpose": "Chạm đúng nỗi sợ da khô mốc, xỉn màu khi ngồi điều hòa và đưa lọ sản phẩm lên ngang má.",
+      "camera": "Close-medium beauty portrait 9:16, ánh sáng ring-light dịu mịn."
+    },
+    {
+      "scene": 2,
+      "title": "Cảnh 2 (6s - 12s): TEST KẾT CẤU THẨM THẤU & THÀNH PHẦN VÀNG",
+      "purpose": "Nhấn mạnh hoạt chất chính, test độ thấm nhanh trong 3 giây không bết dính.",
+      "camera": "Close-up beauty & hand texture demo, khóa chặt form dáng chai lọ."
+    },
+    {
+      "scene": 3,
+      "title": "Cảnh 3 (12s - 18s): CAM KẾT CHÍNH HÃNG & CHỐT DEAL TẶNG QUÀ",
+      "purpose": "Khoe làn da căng mướt rạng rỡ và thúc giục bấm giỏ hàng góc trái nhận quà tặng kèm.",
+      "camera": "Close-medium beauty shot + Thẻ sản phẩm góc trái + Phụ đề Karaoke."
+    }
+  ],
+  "sample_products": [
+    {
+      "product_id": "serum_b5_ha",
+      "name": "Serum Vitamin B5 Phục Hồi Cấp Ẩm Căng Bóng Da 30ml",
+      "sub_type": "Tinh Chất Dưỡng Da Hàn Quốc"
+    }
+  ]
+}
