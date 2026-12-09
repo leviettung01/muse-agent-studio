@@ -8,11 +8,14 @@
   - **CẤM 100%** trang phục bác sĩ, áo blouse trắng dược sĩ, áo phẫu thuật scrubs, ống nghe, bảng tên y tế, quầy thuốc tây bệnh viện/phòng khám.
   - Chỉ sử dụng trang phục đời thường lịch sự: áo sơ mi cộc tay xanh nhạt, sơ mi đũi cổ tàu, áo polo trung niên gọn gàng tại bàn trà gỗ, kệ hũ thủy tinh thảo mộc hoặc phòng khách ấm cúng.
   - **CẤM TUYỆT ĐỐI** nói *"toàn đánh giá 5 sao / năm sao / 5*"* trong lời thoại — bắt buộc thay bằng *"khách hàng phản hồi tích cực khen nức nở"*.
-  - **CẤM TUYỆT ĐỐI** đọc đúng số tiền lẻ cụ thể (*68k, 78k, 148k...*) — bắt buộc chỉ nói khoảng ước lượng (*"chưa tới một trăm nghìn"*, *"hơn một trăm nghìn tí thôi"*, *"chưa tới hai trăm nghìn"*).
+  - **CẤM TUYỆT ĐỐI** đọc bất kỳ con số giá tiền hay khoảng giá nào (*68k, 78k, chưa tới 100k...*) — Cảnh 4 chỉ cần chốt nhẹ: *"hôm nay giá tốt, các bác bấm vào giỏ hàng tham khảo nha!"*.
+  - **TƯƠI NHƯNG NGHIÊM TÚC & CHUYỂN CẢNH LUÔN**: Nói rõ ràng, dứt khoát; giữ gương mặt tươi tắn rạng rỡ, phấn khởi, giàu năng lượng lôi cuốn (không nhăn mày/cau có) và tuyệt đối không phát ra tiếng cười (*haha/hihi*); dứt câu chuyển cảnh ngay.
 
 ## 2. Cấu Trúc 4 Tầng Đời Thường & Bộ 6 Khung Hook Nặng (`video mẫu/hook mới`)
 
-1. **Cảnh 1 (0–10s)**: Tung **Hook Nặng** tốc độ nhanh, dứt khoát (*Thách đố cược thẳng mặt "bao nhiêu cái cũng được luôn" / "không bay bay mới là chuyện lạ đấy" / Rep CMT gạch đỏ xây nhà hỏi sao không bán hộp to / Rep CMT vợ không cho hôn kiểu lốc xoáy / Rep CMT thách thưởng 1 tỷ*).
+1. **Cảnh 1 (0–10s)**:
+   - Nếu là **video đọc comment (có Sticker CMT Postfully ở trên màn hình)**: **PHẢI đọc rõ nguyên văn câu comment đang hiện trên sticker ở 0–5s đầu trước**, sau đó mới đốp chát trả lời và dẫn tiếp vào kịch bản!
+   - Nếu là Hook trực tiếp (không có Sticker CMT): Tung **Hook Nặng** dứt khoát (*Thách đố cược thẳng mặt "bao nhiêu cái cũng được luôn" / "không bay bay mới là chuyện lạ đấy"*).
 2. **Cảnh 2 (10–20s)**: Trò chuyện dân dã sát nỗi khổ sinh hoạt (*ôm bụng chạy nhà vệ sinh, đánh rắm bùm bụp, đêm bé khò khè sụt sịt há mồm thở, ăn đồ lạnh ê buốt răng...*) & chỉ cách dùng giản dị dễ hiểu.
 3. **Cảnh 3 (20–30s)**: Kể thành phần thảo dược tự nhiên theo văn nói mộc mạc (*"thành phần toàn thảo dược lành tính thôi, như là... trong này, đấy có cả... nữa"*) + liều dùng ngắn gọn.
 4. **Cảnh 4 (30–40s)**: Nhắc *khách hàng phản hồi tích cực khen nức nở trong giỏ hàng* + trợ giá mở bán *chả đáng bao nhiêu, hết sale giá lại thay đổi* + chỉ giỏ hàng góc trái.

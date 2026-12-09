@@ -1,15 +1,20 @@
+import array
 import json
+import math
 import os
 import pathlib
 import re
 import shutil
 import subprocess
 import tempfile
+import threading
 from typing import Any
+
+_SEEDVC_LOCK = threading.Lock()
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from .config import detect_gpu_encoder, find_ffmpeg, find_ffprobe, load_settings, push_log
+from .config import detect_gpu_encoder, find_ffmpeg, find_ffprobe, load_settings, numbers_to_vietnamese_words, push_log
 from .template_registry import REGISTRY
 
 POWER_KEYWORDS = {
@@ -200,9 +205,11 @@ def build_ass_and_srt(
             norm_p = []
             for item in phrases:
                 if isinstance(item, (list, tuple)) and len(item) >= 2:
-                    norm_p.append((str(item[0]).strip(), max(1, int(item[1]))))
+                    ptxt = numbers_to_vietnamese_words(str(item[0]).strip())
+                    norm_p.append((ptxt, max(1, len(ptxt.split()))))
                 elif isinstance(item, str) and item.strip():
-                    norm_p.append((item.strip(), max(1, len(item.split()))))
+                    ptxt = numbers_to_vietnamese_words(item.strip())
+                    norm_p.append((ptxt, max(1, len(ptxt.split()))))
             tot_w = sum(w for _, w in norm_p) or 1
             usable = max(0.6, dur - 0.20)
             cur = t_cursor + 0.08
@@ -225,27 +232,114 @@ def build_ass_and_srt(
 
 
 def render_comment_card_png(cfg: dict[str, Any], out_png: pathlib.Path) -> pathlib.Path:
-    """Render Postfully-style TikTok comment reply bubble at 4x supersampling."""
+    """Render TikTok comment/hook overlays at 4x supersampling.
+
+    Supported `style` values:
+    - `white_pill`: High-CTR stacked rounded white pills with ultra-bold black centered text (86% width)
+    - `black_pill`: High-CTR stacked rounded black pills with ultra-bold white centered text (86% width)
+    - `big_reply`: Large 86%-width TikTok Native white Reply Card with bold 44px body text
+    - `light` / `dark`: Standard compact Postfully reply bubble (backward-compatible)
+    """
     ss = 4
-    dark = "dark" in str(cfg.get("style", "")).lower()
+    style_raw = str(cfg.get("style") or "light").strip().lower()
+    win_fonts = pathlib.Path(r"C:\Windows\Fonts")
+    f_hdr_p = win_fonts / "segoeui.ttf"
+    f_body_p = win_fonts / "segoeuib.ttf"
+
+    raw_text = str(cfg.get("text") or "Sản phẩm này dùng có tốt không ạ?").strip()
+    preserve_digits = bool(cfg.get("preserve_digits", style_raw in ("white_pill", "black_pill", "big_reply")))
+    body = raw_text if preserve_digits else numbers_to_vietnamese_words(raw_text)
+
+    # 1. TikTok stacked rounded pill blocks (white_pill / black_pill)
+    if style_raw in ("white_pill", "black_pill"):
+        is_blk = style_raw == "black_pill"
+        pill_bg = (14, 15, 22, 242) if is_blk else (255, 255, 255, 248)
+        txt_col = (255, 255, 255, 255) if is_blk else (16, 18, 26, 255)
+        font_sz = int(cfg.get("font_size") or 46)
+        f_pill = ImageFont.truetype(str(f_body_p if f_body_p.is_file() else "arialbd.ttf"), font_sz * ss) if f_body_p.is_file() else ImageFont.load_default()
+        max_tw = int(cfg.get("max_width") or 860) * ss
+        pad_x = 24 * ss
+        pad_y = 11 * ss
+        radius = 18 * ss
+        margin = 16 * ss
+
+        dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        wrapped: list[str] = []
+        for para in body.splitlines():
+            cur = ""
+            for w in para.split():
+                cand = (cur + " " + w).strip()
+                if dummy.textlength(cand, font=f_pill) <= max_tw:
+                    cur = cand
+                else:
+                    if cur:
+                        wrapped.append(cur)
+                    cur = w
+            if cur:
+                wrapped.append(cur)
+        if not wrapped:
+            wrapped = [body]
+
+        line_metrics: list[tuple[str, int, int]] = []
+        max_box_w = 0
+        row_h = int(font_sz * 1.24) * ss
+        for ln in wrapped:
+            tw = int(math.ceil(dummy.textlength(ln, font=f_pill)))
+            bw = tw + 2 * pad_x
+            line_metrics.append((ln, tw, bw))
+            if bw > max_box_w:
+                max_box_w = bw
+
+        overlap = 6 * ss
+        pill_h = row_h + 2 * pad_y
+        full_w = max_box_w + 2 * margin
+        full_h = margin * 2 + pill_h + max(0, len(line_metrics) - 1) * (pill_h - overlap)
+        canvas = Image.new("RGBA", (full_w, full_h), (0, 0, 0, 0))
+
+        # Subtle soft drop shadow behind stacked pills
+        sh = Image.new("RGBA", (full_w, full_h), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        for i, (_, _, bw) in enumerate(line_metrics):
+            bx0 = (full_w - bw) // 2
+            by0 = margin + i * (pill_h - overlap)
+            sd.rounded_rectangle([bx0, by0 + 4 * ss, bx0 + bw, by0 + pill_h + 4 * ss], radius=radius, fill=(0, 0, 0, 52))
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=8 * ss))
+        canvas.alpha_composite(sh)
+
+        d = ImageDraw.Draw(canvas)
+        for i, (_, _, bw) in enumerate(line_metrics):
+            bx0 = (full_w - bw) // 2
+            by0 = margin + i * (pill_h - overlap)
+            d.rounded_rectangle([bx0, by0, bx0 + bw, by0 + pill_h], radius=radius, fill=pill_bg)
+        for i, (ln, tw, _) in enumerate(line_metrics):
+            by0 = margin + i * (pill_h - overlap)
+            tx = (full_w - tw) // 2
+            ty = by0 + pad_y - int(font_sz * 0.08) * ss
+            d.text((tx, ty), ln, font=f_pill, fill=txt_col)
+
+        final_im = canvas.resize((full_w // ss, full_h // ss), Image.Resampling.LANCZOS)
+        final_im.save(str(out_png), format="PNG")
+        return out_png
+
+    # 2. TikTok Native Reply Bubble (big_reply / light / dark)
+    is_big = style_raw == "big_reply"
+    dark = "dark" in style_raw
     bg_col = (22, 24, 35, 255) if dark else (255, 255, 255, 255)
     hdr_col = (162, 166, 174, 255) if dark else (105, 108, 114, 255)
     txt_col = (255, 255, 255, 255) if dark else (18, 20, 29, 255)
 
     username = str(cfg.get("username") or "khach_hang").strip()
-    body = str(cfg.get("text") or "Sản phẩm này dùng có tốt không ạ?").strip()
-    header = f"Trả lời bình luận của {username}"
+    header = str(cfg.get("header") or (f"Reply to {username}'s comment" if is_big else f"Trả lời bình luận của {username}"))
 
-    win_fonts = pathlib.Path(r"C:\Windows\Fonts")
-    f_hdr_p = win_fonts / "segoeui.ttf"
-    f_body_p = win_fonts / "segoeuib.ttf"
-    f_hdr = ImageFont.truetype(str(f_hdr_p if f_hdr_p.is_file() else "arial.ttf"), 22 * ss) if f_hdr_p.is_file() else ImageFont.load_default()
-    f_body = ImageFont.truetype(str(f_body_p if f_body_p.is_file() else "arialbd.ttf"), 32 * ss) if f_body_p.is_file() else ImageFont.load_default()
+    hdr_sz = (27 if is_big else 22) * ss
+    body_sz = (int(cfg.get("font_size") or (44 if is_big else 32))) * ss
+    f_hdr = ImageFont.truetype(str(f_hdr_p if f_hdr_p.is_file() else "arial.ttf"), hdr_sz) if f_hdr_p.is_file() else ImageFont.load_default()
+    f_body = ImageFont.truetype(str(f_body_p if f_body_p.is_file() else "arialbd.ttf"), body_sz) if f_body_p.is_file() else ImageFont.load_default()
 
-    card_w = 720 * ss
-    pad_x = 26 * ss
-    av_sz = 68 * ss
-    text_x = pad_x + av_sz + 18 * ss
+    card_w = (880 if is_big else 720) * ss
+    pad_x = (30 if is_big else 26) * ss
+    av_sz = (84 if is_big else 68) * ss
+    text_x = pad_x + av_sz + (22 if is_big else 18) * ss
     max_tw = card_w - text_x - pad_x
 
     dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
@@ -262,10 +356,11 @@ def render_comment_card_png(cfg: dict[str, Any], out_png: pathlib.Path) -> pathl
     if cur:
         wrapped.append(cur)
 
-    line_h = 44 * ss
+    line_h = int((body_sz / ss) * 1.32) * ss
     body_h = max(1, len(wrapped)) * line_h
-    bubble_h = max(av_sz + 40 * ss, 62 * ss + body_h + 26 * ss)
-    tail_h = 30 * ss
+    top_body = (68 if is_big else 56) * ss
+    bubble_h = max(av_sz + 48 * ss, top_body + body_h + (30 if is_big else 26) * ss)
+    tail_h = (34 if is_big else 30) * ss
     margin = 20 * ss
 
     full_w = card_w + 2 * margin
@@ -275,26 +370,26 @@ def render_comment_card_png(cfg: dict[str, Any], out_png: pathlib.Path) -> pathl
     # Drop shadow
     sh = Image.new("RGBA", (full_w, full_h), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sh)
-    sd.rounded_rectangle([margin, margin + 6 * ss, margin + card_w, margin + bubble_h + 6 * ss], radius=22 * ss, fill=(0, 0, 0, 62))
+    sd.rounded_rectangle([margin, margin + 6 * ss, margin + card_w, margin + bubble_h + 6 * ss], radius=24 * ss, fill=(0, 0, 0, 62))
     sh = sh.filter(ImageFilter.GaussianBlur(radius=10 * ss))
     canvas.alpha_composite(sh)
 
     # Bubble + bottom-left tail
     d = ImageDraw.Draw(canvas)
     x0, y0, x1, y1 = margin, margin, margin + card_w, margin + bubble_h
-    d.rounded_rectangle([x0, y0, x1, y1], radius=22 * ss, fill=bg_col)
-    d.polygon([(x0, y1 - 24 * ss), (x0, y1 + tail_h), (x0 + 36 * ss, y1)], fill=bg_col)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=24 * ss, fill=bg_col)
+    d.polygon([(x0, y1 - 24 * ss), (x0, y1 + tail_h), (x0 + 40 * ss, y1)], fill=bg_col)
 
     # Circular avatar silhouette
-    ax, ay = x0 + pad_x, y0 + 24 * ss
+    ax, ay = x0 + pad_x, y0 + 26 * ss
     d.ellipse([ax, ay, ax + av_sz, ay + av_sz], fill=(204, 214, 221, 255))
-    d.ellipse([ax + 20 * ss, ay + 14 * ss, ax + 48 * ss, ay + 42 * ss], fill=(101, 119, 134, 255))
-    d.pieslice([ax + 10 * ss, ay + 42 * ss, ax + 58 * ss, ay + 82 * ss], 180, 360, fill=(101, 119, 134, 255))
+    d.ellipse([ax + int(av_sz * 0.29), ay + int(av_sz * 0.20), ax + int(av_sz * 0.71), ay + int(av_sz * 0.62)], fill=(101, 119, 134, 255))
+    d.pieslice([ax + int(av_sz * 0.14), ay + int(av_sz * 0.62), ax + int(av_sz * 0.86), ay + int(av_sz * 1.20)], 180, 360, fill=(101, 119, 134, 255))
 
     # Texts
-    d.text((x0 + text_x, y0 + 22 * ss), header, font=f_hdr, fill=hdr_col)
+    d.text((x0 + text_x, y0 + 24 * ss), header, font=f_hdr, fill=hdr_col)
     for i, ln in enumerate(wrapped):
-        d.text((x0 + text_x, y0 + 56 * ss + i * line_h), ln, font=f_body, fill=txt_col)
+        d.text((x0 + text_x, y0 + top_body + i * line_h), ln, font=f_body, fill=txt_col)
 
     final_im = canvas.resize((full_w // ss, full_h // ss), Image.Resampling.LANCZOS)
     final_im.save(str(out_png), format="PNG")
@@ -347,6 +442,552 @@ def _compute_overlay_schedule(layout: str, scene_durations: list[float], n_ov: i
     return box, xy, marks
 
 
+def _detect_repeated_tail_audio(
+    ff: str,
+    path: str | pathlib.Path,
+    islands: list[tuple[float, float]],
+    dur: float,
+    is_final_scene: bool = False,
+) -> list[tuple[float, float]]:
+    """Drop ONLY verified long acoustically repeated tail phrases (Muse loop-back >=1.25s).
+    NEVER drop short trailing speech islands ('nha', 'nhé', 'tham khảo nha') so zero words are ever lost!
+    """
+    if len(islands) < 2 or is_final_scene:
+        return islands
+    try:
+        cleaned = list(islands)
+        if cleaned[-1][0] < max(3.2, dur * 0.48):
+            return cleaned
+
+        cmd = [
+            ff, "-v", "error", "-i", str(path),
+            "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "-",
+        ]
+        r = subprocess.run(cmd, capture_output=True, timeout=15)
+        if r.returncode != 0 or len(r.stdout) < 16000:
+            return cleaned
+        pcm = array.array("h")
+        pcm.frombytes(r.stdout[: (len(r.stdout) // 2) * 2])
+        sr = 8000
+        hop = 200  # 25ms frame
+
+        def _feats(t_start: float, t_end: float) -> tuple[list[float], list[float]]:
+            i0 = max(0, min(len(pcm) - hop, int(t_start * sr)))
+            i1 = max(i0 + hop, min(len(pcm), int(t_end * sr)))
+            env: list[float] = []
+            zcr: list[float] = []
+            for k in range(i0, i1 - hop + 1, hop):
+                seg = pcm[k : k + hop]
+                e = math.log1p(sum(abs(x) for x in seg) / hop)
+                z = sum(1 for a, b in zip(seg, seg[1:]) if (a >= 0) != (b >= 0)) / hop
+                env.append(e)
+                zcr.append(z)
+            return env, zcr
+
+        def _corr(a: list[float], b: list[float]) -> float:
+            n = len(a)
+            if n < 20 or len(b) < n:
+                return 0.0
+            ma = sum(a) / n
+            va = math.sqrt(sum((x - ma) ** 2 for x in a))
+            if va < 1e-6:
+                return 0.0
+            best = 0.0
+            step = 2
+            for off in range(0, len(b) - n + 1, step):
+                w = b[off : off + n]
+                mw = sum(w) / n
+                vw = math.sqrt(sum((x - mw) ** 2 for x in w))
+                if vw < 1e-6:
+                    continue
+                c = sum((x - ma) * (y - mw) for x, y in zip(a, w)) / (va * vw)
+                if c > best:
+                    best = c
+            return best
+
+        while len(cleaned) >= 2:
+            prev_s, prev_e = cleaned[-2]
+            last_s, last_e = cleaned[-1]
+            gap = last_s - prev_e
+            last_len = last_e - last_s
+            # Never touch short words/clauses (<1.25s); only check full repeated sentences
+            if last_s < max(3.2, dur * 0.48) or gap < 0.25 or last_len < 1.25 or last_len > max(4.8, dur * 0.55):
+                break
+            tail_env, tail_zcr = _feats(last_s, last_e)
+            if len(tail_env) < 24:
+                break
+            ref_start = cleaned[0][0]
+            ref_end = min(last_s - 0.05, max(ref_start + last_len + 0.6, prev_e))
+            if ref_end - ref_start < last_len:
+                break
+            ref_env, ref_zcr = _feats(ref_start, ref_end)
+            c_env = _corr(tail_env, ref_env)
+            c_zcr = _corr(tail_zcr, ref_zcr)
+            if c_env >= 0.87 and c_zcr >= 0.76:
+                push_log(f"Phát hiện & cắt đoạn lặp ngôn ngữ cuối clip ({last_s:.2f}s–{last_e:.2f}s, corr={c_env:.2f})", "info", "ffmpeg")
+                cleaned.pop()
+                continue
+            break
+        return cleaned
+    except Exception:
+        return islands
+
+
+def _extract_speech_segments(
+    ff: str,
+    path: str | pathlib.Path,
+    dur: float,
+    max_internal_pause: float = 0.45,
+    is_final_scene: bool = False,
+) -> list[tuple[float, float]]:
+    """
+    Zero-Clip Lip-Sync-Preserving 16kHz PCM Speech Slicer:
+    1) Uses sensitive -34.5 dBFS RMS floor + 85ms lead-in / 95ms tail-out protection so opening consonants ('B-', 'N-', 'Ch-')
+       and closing words ('nhé', 'nha', 'gần') are NEVER clipped.
+    2) Keeps natural intra-scene flow intact (only slicing abnormal dead-air stalls > 0.45s) so 1:1 lip-sync never jump-cuts mid-sentence.
+    3) Cuts dead silence before the first word and right after the final word (and drops verified post-sentence laugh blips).
+    """
+    if dur <= 1.8:
+        return [(0.0, dur)]
+    try:
+        cmd = [
+            ff, "-v", "error", "-i", str(path),
+            "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-",
+        ]
+        r = subprocess.run(cmd, capture_output=True, timeout=20)
+        if r.returncode != 0 or len(r.stdout) < 8000:
+            return [(0.0, dur)]
+
+        pcm = array.array("h")
+        pcm.frombytes(r.stdout[: (len(r.stdout) // 2) * 2])
+        hop = 400  # 25ms at 16kHz
+        n_frames = len(pcm) // hop
+        if n_frames < 20:
+            return [(0.0, dur)]
+
+        dbs: list[float] = []
+        zcrs: list[float] = []
+        for k in range(n_frames):
+            seg = pcm[k * hop : (k + 1) * hop]
+            rms = math.sqrt(sum(x * x for x in seg) / hop)
+            db = 20.0 * math.log10(max(1.0, rms) / 32768.0)
+            zcr = sum(1 for a, b in zip(seg, seg[1:]) if (a >= 0) != (b >= 0)) / hop
+            dbs.append(db)
+            zcrs.append(zcr)
+
+        floor_db = -34.5
+        active = [
+            (db >= floor_db) and not (db < -29.5 and z >= 0.27)
+            for db, z in zip(dbs, zcrs)
+        ]
+        # Bridge 1-2 frame (25-50ms) stop-consonant closures
+        for k in range(1, n_frames - 1):
+            if not active[k] and active[k - 1] and active[k + 1]:
+                active[k] = True
+
+        islands: list[tuple[float, float]] = []
+        k = 0
+        while k < n_frames:
+            if not active[k]:
+                k += 1
+                continue
+            k0 = k
+            while k < n_frames and active[k]:
+                k += 1
+            k1 = k
+            peak_db = max(dbs[k0:k1])
+            voiced_frames = sum(1 for m in range(k0, k1) if dbs[m] >= -27.5 and zcrs[m] < 0.27)
+            if peak_db >= -27.0 and voiced_frames >= 2:
+                islands.append((k0 * 0.025, min(dur, k1 * 0.025)))
+
+        if not islands:
+            return [(0.0, dur)]
+
+        # Trim quiet leading inhale / whoosh ramps (>=0.25s below speech floor) attached to the start of islands[0]
+        all_peaks = sorted(
+            max(dbs[max(0, int(round(s0 / 0.025))) : max(1, int(round(e0 / 0.025)))])
+            for s0, e0 in islands
+        )
+        clip_ref_peak = all_peaks[int(len(all_peaks) * 0.75)] if all_peaks else -14.0
+        onset_thresh = max(-23.5, clip_ref_peak - 10.5)
+        f0_s, f0_e = islands[0]
+        k_start = max(0, min(n_frames - 1, int(round(f0_s / 0.025))))
+        k_end = max(k_start + 1, min(n_frames, int(round(f0_e / 0.025))))
+        k_on = k_start
+        while k_on < k_end and dbs[k_on] < onset_thresh:
+            k_on += 1
+        if k_on < k_end and (k_on - k_start) >= 10:  # >= 0.25s quiet whoosh/inhale ramp before speech onset
+            new_f0_s = round(k_on * 0.025, 3)
+            push_log(
+                f"Cắt phần dẫn whoosh/hít thở đầu clip ({f0_s:.2f}s–{new_f0_s:.2f}s, thresh={onset_thresh:.1f}dB)",
+                "info",
+                "ffmpeg",
+            )
+            islands[0] = (new_f0_s, f0_e)
+
+        # Drop leading inhale / whoosh / room-noise blips before the first actual spoken word
+        while len(islands) >= 2:
+            first_s, first_e = islands[0]
+            next_s, _ = islands[1]
+            gap = next_s - first_e
+            first_len = first_e - first_s
+            k0 = max(0, min(n_frames - 1, int(round(first_s / 0.025))))
+            k1 = max(k0 + 1, min(n_frames, int(round(first_e / 0.025))))
+            mean_z = sum(zcrs[k0:k1]) / (k1 - k0)
+            peak_first = max(dbs[k0:k1])
+            mean_first = sum(dbs[k0:k1]) / (k1 - k0)
+            rest_peaks = sorted(
+                max(dbs[max(0, int(round(s0 / 0.025))) : max(1, int(round(e0 / 0.025)))])
+                for s0, e0 in islands[1:]
+            )
+            rest_ref = rest_peaks[int(len(rest_peaks) * 0.75)] if rest_peaks else -14.0
+            if first_e <= 2.2 and first_len <= 1.2 and (
+                (peak_first < rest_ref - 8.5 and mean_first < -25.0)
+                or (gap >= 0.18 and (mean_first < -25.0 or peak_first < -23.0 or mean_z >= 0.22))
+            ):
+                push_log(
+                    f"Cắt âm thở/whoosh đầu clip ({first_s:.2f}s–{first_e:.2f}s, peak={peak_first:.1f}dB)",
+                    "info",
+                    "ffmpeg",
+                )
+                islands.pop(0)
+                continue
+            break
+
+        # Drop post-sentence aspirate snicker / exhale / room-noise blips after a dead pause near clip end
+        if len(islands) >= 2:
+            prev_peaks = sorted(
+                max(dbs[max(0, int(round(s0 / 0.025))) : max(1, int(round(e0 / 0.025)))])
+                for s0, e0 in islands[:-1]
+            )
+            speech_ref_peak = prev_peaks[int(len(prev_peaks) * 0.75)] if prev_peaks else -14.0
+        else:
+            speech_ref_peak = -14.0
+        while len(islands) >= 2:
+            prev_s, prev_e = islands[-2]
+            last_s, last_e = islands[-1]
+            gap = last_s - prev_e
+            last_len = last_e - last_s
+            k0 = max(0, min(n_frames - 1, int(round(last_s / 0.025))))
+            k1 = max(k0 + 1, min(n_frames, int(round(last_e / 0.025))))
+            mean_z = sum(zcrs[k0:k1]) / (k1 - k0)
+            peak_last = max(dbs[k0:k1])
+            mean_last = sum(dbs[k0:k1]) / (k1 - k0)
+            is_short_blip = last_s >= dur * 0.82 and gap >= 0.24 and last_len < 0.35 and (mean_z >= 0.22 or peak_last < -22.5)
+            is_trailing_breath = (
+                last_s >= dur * 0.80
+                and gap >= 0.42
+                and last_len <= 0.75
+                and (mean_last < -23.5 or peak_last < speech_ref_peak - 5.5 or mean_z >= 0.20)
+            )
+            is_late_stray_tail = last_s >= dur * 0.90 and gap >= 0.48 and last_len <= 0.60
+            if is_short_blip or is_trailing_breath or is_late_stray_tail:
+                push_log(
+                    f"Cắt âm thừa sau câu thoại ({last_s:.2f}s–{last_e:.2f}s, gap={gap:.2f}s, mean={mean_last:.1f}dB)",
+                    "info",
+                    "ffmpeg",
+                )
+                islands.pop()
+                continue
+            break
+
+        islands = _detect_repeated_tail_audio(ff, path, islands, dur, is_final_scene=is_final_scene)
+
+        # 65ms lead-in & 70ms tail-out: ZERO clipped consonants while keeping natural tight TikTok pacing
+        merged: list[tuple[float, float]] = []
+        for idx, (is0, ie0) in enumerate(islands):
+            pad_in = 0.065 if idx == 0 else 0.055
+            pad_out = 0.070 if idx == len(islands) - 1 else 0.055
+            seg_s = max(0.0, is0 - pad_in)
+            seg_e = min(dur, ie0 + pad_out)
+            if merged and (seg_s - merged[-1][1]) <= max(0.06, max_internal_pause - 0.11):
+                merged[-1] = (merged[-1][0], max(merged[-1][1], seg_e))
+            else:
+                merged.append((round(seg_s, 3), round(seg_e, 3)))
+
+        tot_kept = sum(b - a for a, b in merged)
+        if tot_kept < min(dur, 2.2):
+            return [(0.0, dur)]
+        return merged
+    except Exception:
+        return [(0.0, dur)]
+
+
+_RUBBERBAND_AVAIL: bool | None = None
+
+
+def _has_rubberband(ff: str) -> bool:
+    """Check once whether FFmpeg was compiled with librubberband for formant-preserving pitch matching."""
+    global _RUBBERBAND_AVAIL
+    if _RUBBERBAND_AVAIL is not None:
+        return _RUBBERBAND_AVAIL
+    try:
+        r = subprocess.run([ff, "-hide_banner", "-filters"], capture_output=True, text=True, timeout=10)
+        _RUBBERBAND_AVAIL = "rubberband" in (r.stdout or "")
+    except Exception:
+        _RUBBERBAND_AVAIL = False
+    return _RUBBERBAND_AVAIL
+
+
+def _analyze_scene_voice(ff: str, path: str, start_s: float, end_s: float) -> dict[str, float]:
+    """Measure median voiced F0 (Hz), active speech loudness (dBFS), and spectral brightness proxy."""
+    out = {"f0": 0.0, "rms_db": -99.0, "bright_db": -99.0}
+    dur_s = max(0.3, end_s - start_s)
+    try:
+        cmd = [
+            ff, "-hide_banner", "-loglevel", "error",
+            "-ss", f"{max(0.0, start_s):.3f}", "-t", f"{dur_s:.3f}",
+            "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1",
+        ]
+        r = subprocess.run(cmd, capture_output=True, timeout=20)
+        if r.returncode != 0 or len(r.stdout) < 4096:
+            return out
+        pcm = array.array("h")
+        pcm.frombytes(r.stdout[: (len(r.stdout) // 2) * 2])
+        n_samp = len(pcm)
+        win = 512   # 32ms @ 16kHz
+        hop = 256   # 16ms
+        if n_samp < win * 3:
+            return out
+
+        frames_rms: list[tuple[int, float]] = []
+        peak_rms = 0.0
+        for st in range(0, n_samp - win, hop):
+            s_sq = 0.0
+            for k in range(st, st + win):
+                v = pcm[k]
+                s_sq += v * v
+            rms = math.sqrt(s_sq / win)
+            frames_rms.append((st, rms))
+            if rms > peak_rms:
+                peak_rms = rms
+
+        if peak_rms < 250.0:
+            return out
+        thr = max(320.0, peak_rms * 0.16)
+        active = [(st, rms) for st, rms in frames_rms if rms >= thr]
+        if len(active) < 6:
+            return out
+
+        rms_vals = sorted(r_v for _, r_v in active)
+        med_rms = rms_vals[len(rms_vals) // 2]
+        out["rms_db"] = 20.0 * math.log10(max(1.0, med_rms) / 32768.0)
+
+        f0_list: list[float] = []
+        bright_list: list[float] = []
+        # 8kHz decimated autocorrelation lags: 26..106 -> ~75Hz..308Hz (covers deep male & bright female voices)
+        min_lag, max_lag = 26, 106
+        for st, rms in active:
+            # High-frequency energy proxy via first difference at 16kHz
+            d_sq = 0.0
+            prev = pcm[st]
+            for k in range(st + 1, st + win):
+                cur = pcm[k]
+                diff = cur - prev
+                d_sq += diff * diff
+                prev = cur
+            diff_rms = math.sqrt(d_sq / (win - 1))
+            if diff_rms > 1.0:
+                bright_list.append(20.0 * math.log10(diff_rms / max(1.0, rms)))
+
+            # 2x decimate to 8kHz (256 samples) and remove DC
+            sub = [float(pcm[st + 2 * i]) for i in range(win // 2)]
+            mean_sub = sum(sub) / len(sub)
+            sub = [x - mean_sub for x in sub]
+            m_len = len(sub)
+            # Compute normalized autocorrelation
+            corrs: list[float] = []
+            max_c = 0.0
+            for lag in range(min_lag, max_lag + 1):
+                n_ov = m_len - lag
+                num = 0.0
+                e1 = 0.0
+                e2 = 0.0
+                for j in range(n_ov):
+                    a = sub[j]
+                    b = sub[j + lag]
+                    num += a * b
+                    e1 += a * a
+                    e2 += b * b
+                denom = math.sqrt(e1 * e2)
+                c = (num / denom) if denom > 1e-6 else 0.0
+                corrs.append(c)
+                if c > max_c:
+                    max_c = c
+            if max_c >= 0.56:
+                # Pick first strong local peak (>= 88% of global max) to prevent half-pitch octave errors
+                chosen_lag = 0
+                for idx_c in range(1, len(corrs) - 1):
+                    cv = corrs[idx_c]
+                    if cv >= max_c * 0.88 and cv >= corrs[idx_c - 1] and cv >= corrs[idx_c + 1]:
+                        chosen_lag = min_lag + idx_c
+                        break
+                if chosen_lag > 0:
+                    f0_list.append(8000.0 / chosen_lag)
+
+        if len(f0_list) >= 6:
+            f0_list.sort()
+            out["f0"] = f0_list[len(f0_list) // 2]
+        if bright_list:
+            bright_list.sort()
+            out["bright_db"] = bright_list[len(bright_list) // 2]
+        return out
+    except Exception:
+        return out
+
+
+def _compute_voice_match_plan(
+    ff: str,
+    scene_paths: list[str],
+    probes: list[dict[str, Any]],
+    scene_subsegs: list[list[tuple[float, float]]],
+) -> list[dict[str, float]]:
+    """Compute per-scene formant-preserving pitch, brightness, and gain locks to unify multi-scene voices."""
+    stats: list[dict[str, float]] = []
+    for sp, pr, segs in zip(scene_paths, probes, scene_subsegs):
+        if pr.get("has_audio") and segs:
+            stats.append(_analyze_scene_voice(ff, sp, segs[0][0], segs[-1][1]))
+        else:
+            stats.append({"f0": 0.0, "rms_db": -99.0, "bright_db": -99.0})
+
+    valid_f0 = sorted(s["f0"] for s in stats if s["f0"] >= 75.0)
+    valid_rms = sorted(s["rms_db"] for s in stats if s["rms_db"] > -60.0)
+    valid_br = sorted(s["bright_db"] for s in stats if s["bright_db"] > -40.0)
+
+    ref_f0 = valid_f0[len(valid_f0) // 2] if len(valid_f0) >= 2 else 0.0
+    ref_rms = valid_rms[len(valid_rms) // 2] if len(valid_rms) >= 2 else -99.0
+    ref_br = valid_br[len(valid_br) // 2] if len(valid_br) >= 2 else -99.0
+
+    plan: list[dict[str, float]] = []
+    summary_bits: list[str] = []
+    for i, s in enumerate(stats):
+        pitch_ratio = 1.0
+        if ref_f0 > 0.0 and s["f0"] >= 75.0:
+            raw_r = ref_f0 / s["f0"]
+            pitch_ratio = max(0.85, min(1.18, raw_r))
+            if abs(pitch_ratio - 1.0) < 0.015:
+                pitch_ratio = 1.0
+
+        gain_db = 0.0
+        if ref_rms > -60.0 and s["rms_db"] > -60.0:
+            gain_db = max(-4.5, min(4.5, ref_rms - s["rms_db"]))
+            if abs(gain_db) < 0.35:
+                gain_db = 0.0
+
+        treble_db = 0.0
+        if ref_br > -40.0 and s["bright_db"] > -40.0:
+            treble_db = max(-2.8, min(2.8, (ref_br - s["bright_db"]) * 0.65))
+            if abs(treble_db) < 0.45:
+                treble_db = 0.0
+
+        plan.append({"pitch_ratio": pitch_ratio, "gain_db": gain_db, "treble_db": treble_db, "raw_f0": s["f0"]})
+        if s["f0"] > 0:
+            summary_bits.append(f"S{i+1}:{s['f0']:.0f}Hz→x{pitch_ratio:.3f}({gain_db:+.1f}dB)")
+
+    if summary_bits and ref_f0 > 0:
+        push_log(f"Voice-Lock mục tiêu F0={ref_f0:.1f}Hz | " + ", ".join(summary_bits), "info", "ffmpeg")
+    return plan
+
+
+def _unify_scene_voices_seedvc(
+    ff: str,
+    scene_paths: list[str],
+    probes: list[dict[str, Any]],
+    scene_subsegs: list[list[tuple[float, float]]],
+    work_dir: pathlib.Path,
+    post_cfg: dict[str, Any],
+) -> list[str | None]:
+    """
+    Zero-Shot Speech-to-Speech Voice Unifier (Seed-VC 44.1kHz RMVPE):
+    Clones Scene 1's exact vocal identity & timbre onto Scenes 2..N while preserving
+    100% Vietnamese pronunciation, 6 lexical tones, and 0.000s-exact 1:1 lip-sync.
+    Thread-safe on 3GB VRAM GPUs; gracefully returns [None, ...] if unavailable.
+    """
+    none_list: list[str | None] = [None] * len(scene_paths)
+    if len(scene_paths) < 2 or not probes[0].get("has_audio"):
+        return none_list
+    studio_root = pathlib.Path(__file__).resolve().parent.parent
+    vc_py = studio_root / "tools" / "seed-vc" / ".venv" / "Scripts" / "python.exe"
+    vc_script = studio_root / "tools" / "seed-vc" / "unify_scenes.py"
+    if not (vc_py.is_file() and vc_script.is_file()):
+        return none_list
+
+    vc_dir = work_dir / "seedvc"
+    vc_dir.mkdir(parents=True, exist_ok=True)
+    ref_wav = vc_dir / "ref_s1.wav"
+    s1_segs = scene_subsegs[0] or [(0.0, probes[0]["duration"])]
+    ref_start = max(0.0, float(s1_segs[0][0]))
+    ref_end = min(float(probes[0]["duration"]), float(s1_segs[-1][1]))
+    if ref_end - ref_start < 1.2:
+        ref_start, ref_end = 0.0, float(probes[0]["duration"])
+
+    try:
+        subprocess.run(
+            [
+                ff, "-y", "-v", "error",
+                "-ss", f"{ref_start:.3f}", "-to", f"{ref_end:.3f}",
+                "-i", str(scene_paths[0]),
+                "-vn", "-ac", "1", "-ar", "44100", str(ref_wav),
+            ],
+            check=True,
+            timeout=25,
+        )
+        target_indices: list[int] = []
+        src_wavs: list[str] = []
+        out_wavs: list[str] = []
+        for idx in range(1, len(scene_paths)):
+            if not probes[idx].get("has_audio"):
+                continue
+            sw = vc_dir / f"src_s{idx + 1}.wav"
+            ow = vc_dir / f"vc_s{idx + 1}.wav"
+            subprocess.run(
+                [ff, "-y", "-v", "error", "-i", str(scene_paths[idx]), "-vn", "-ac", "1", "-ar", "44100", str(sw)],
+                check=True,
+                timeout=25,
+            )
+            target_indices.append(idx)
+            src_wavs.append(str(sw))
+            out_wavs.append(str(ow))
+        if not src_wavs:
+            return none_list
+
+        steps = int(post_cfg.get("voice_clone_steps") or 25)
+        cfg_rate = float(post_cfg.get("voice_clone_cfg_rate") or 0.65)
+        use_f0 = bool(post_cfg.get("voice_clone_f0", True))
+        cmd = [
+            str(vc_py), "-u", str(vc_script),
+            "--ref", str(ref_wav),
+            "--sources", *src_wavs,
+            "--outputs", *out_wavs,
+            "--steps", str(max(10, min(40, steps))),
+            "--cfg-rate", f"{cfg_rate:.2f}",
+        ]
+        if use_f0:
+            cmd.append("--f0-condition")
+
+        push_log(f"Seed-VC 44.1kHz đang đồng nhất âm sắc {len(src_wavs)} phân cảnh theo giọng cảnh 1...", "info", "ffmpeg")
+        with _SEEDVC_LOCK:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=360)
+        if proc.returncode != 0:
+            err_tail = (proc.stderr or proc.stdout or "")[-300:]
+            push_log(f"Seed-VC lỗi (fallback rubberband): {err_tail}", "warn", "ffmpeg")
+            return none_list
+
+        result: list[str | None] = [None] * len(scene_paths)
+        for idx, ow_str in zip(target_indices, out_wavs):
+            p_ow = pathlib.Path(ow_str)
+            if p_ow.is_file() and p_ow.stat().st_size > 16000:
+                result[idx] = ow_str
+            else:
+                push_log(f"Seed-VC thiếu file đầu ra cảnh {idx + 1}, fallback bản gốc.", "warn", "ffmpeg")
+                return none_list
+        push_log(f"Seed-VC đồng nhất giọng 44.1kHz hoàn tất ({len(src_wavs)} cảnh khớp giọng cảnh 1).", "info", "ffmpeg")
+        return result
+    except Exception as exc:
+        push_log(f"Seed-VC ngoại lệ (fallback rubberband): {exc}", "warn", "ffmpeg")
+        return none_list
+
+
 def render_final_video(
     scene_paths: list[str],
     scenes_meta: list[dict[str, Any]],
@@ -374,46 +1015,201 @@ def render_final_video(
     probes = [probe_video(p) for p in scene_paths]
     speed = min(1.5, max(0.8, float(post_cfg.get("playback_speed") or 1.0)))
     use_speed = abs(speed - 1.0) > 0.01
-    scene_durs = [max(1.0, p["duration"] / speed) for p in probes]
+    ff = find_ffmpeg()
+    trim_silence = bool(post_cfg.get("trim_scene_silence", True))
+    smooth_trans = bool(post_cfg.get("smooth_transitions", True))
+    # Preserve natural 0.2–0.75s breathing/3-beat nod pauses while trimming awkward dead-air stalls > 0.95s
+    raw_max_pause = float(post_cfg.get("max_internal_pause_sec") or 0.45)
+    max_pause = max(raw_max_pause, 0.95) if smooth_trans else raw_max_pause
+    n_scenes_tot = len(scene_paths)
+    scene_subsegs: list[list[tuple[float, float]]] = [
+        _extract_speech_segments(
+            ff,
+            p,
+            pr["duration"],
+            max_internal_pause=max_pause,
+            is_final_scene=(sc_i == n_scenes_tot - 1),
+        )
+        if (trim_silence and pr["has_audio"])
+        else [(0.0, pr["duration"])]
+        for sc_i, (p, pr) in enumerate(zip(scene_paths, probes))
+    ]
+    seg_out_durs: list[float] = []
+    for segs in scene_subsegs:
+        for b0, b1 in segs:
+            seg_out_durs.append(max(0.25, (b1 - b0) / speed))
+
+    # Talking-head TikTok videos transition most naturally with clean hard video cuts
+    # (no opacity xfade double-exposure ghosting) paired with gentle 15ms audio micro-fades
+    # and preserved natural breathing pauses. Only use video xfade if explicitly requested.
+    use_video_xfade = bool(post_cfg.get("video_crossfade", False))
+    req_xf = float(post_cfg.get("scene_transition_sec", 0.14)) if (smooth_trans and use_video_xfade) else 0.0
+    use_xfade = smooth_trans and use_video_xfade and req_xf >= 0.04 and len(seg_out_durs) > 1 and min(seg_out_durs) > req_xf * 3.0
+    xf_dur = round(min(0.25, req_xf), 3) if use_xfade else 0.0
+
+    # Compute effective per-scene durations accounting for xfade overlap so ASS subs & overlays stay frame-accurate
+    raw_scene_durs = [max(0.25, sum((b1 - b0) / speed for b0, b1 in segs)) for segs in scene_subsegs]
+    if use_xfade:
+        scene_durs = []
+        seg_cursor = 0
+        tot_segs = len(seg_out_durs)
+        for sc_i, segs in enumerate(scene_subsegs):
+            k_s = len(segs)
+            raw_d = raw_scene_durs[sc_i]
+            # Subtract xf_dur for every transition boundary owned by this scene's segments (except the final segment)
+            n_bounds = sum(1 for m in range(k_s) if (seg_cursor + m) < tot_segs - 1)
+            scene_durs.append(max(0.25, raw_d - n_bounds * xf_dur))
+            seg_cursor += k_s
+    else:
+        scene_durs = raw_scene_durs
     total_dur = sum(scene_durs)
+
+    ext_vo_preview = str(post_cfg.get("external_voice_path") or "").strip()
+    voice_clone_req = bool(post_cfg.get("voice_clone_unify", True)) and not ext_vo_preview and len(scene_paths) > 1
+    voice_match = bool(post_cfg.get("voice_consistency_match", True)) and not ext_vo_preview and len(scene_paths) > 1
 
     work_dir = pathlib.Path(tempfile.mkdtemp(prefix="muse_ff_"))
     try:
-        ff = find_ffmpeg()
+        vc_audio_paths: list[str | None] = (
+            _unify_scene_voices_seedvc(ff, scene_paths, probes, scene_subsegs, work_dir, post_cfg)
+            if voice_clone_req
+            else [None] * len(scene_paths)
+        )
+        vc_applied = any(p is not None for p in vc_audio_paths)
+
+        eff_audio_sources = [vc_audio_paths[i] or scene_paths[i] for i in range(len(scene_paths))]
+        if vc_applied:
+            # Seed-VC RMVPE already unified speaker timbre + F0 median to Scene 1;
+            # keep gentle RMS loudness matching only (zero rubberband pitch distortion).
+            rms_vals: list[float] = []
+            for a_src_p, pr, segs in zip(eff_audio_sources, probes, scene_subsegs):
+                if pr.get("has_audio") and segs:
+                    st_a = _analyze_scene_voice(ff, a_src_p, segs[0][0], segs[-1][1])
+                    rms_vals.append(st_a.get("rms_db", -99.0))
+                else:
+                    rms_vals.append(-99.0)
+            ref_rms = rms_vals[0] if rms_vals and rms_vals[0] > -60.0 else -16.0
+            voice_plan = [
+                {
+                    "pitch_ratio": 1.0,
+                    "gain_db": max(-5.0, min(5.0, ref_rms - r_db)) if (i > 0 and r_db > -60.0 and abs(ref_rms - r_db) >= 0.35) else 0.0,
+                    "treble_db": 0.0,
+                    "raw_f0": 0.0,
+                }
+                for i, r_db in enumerate(rms_vals)
+            ]
+            has_rb = False
+        else:
+            has_rb = _has_rubberband(ff) if voice_match else False
+            voice_plan = _compute_voice_match_plan(ff, scene_paths, probes, scene_subsegs) if voice_match else [
+                {"pitch_ratio": 1.0, "gain_db": 0.0, "treble_db": 0.0, "raw_f0": 0.0} for _ in scene_paths
+            ]
+
         inputs: list[str] = []
         fparts: list[str] = []
+        for sp in scene_paths:
+            inputs.extend(["-i", str(sp)])
+        n_sc = len(scene_paths)
+        next_in = n_sc
+        a_in_indices: list[int] = list(range(n_sc))
+        for idx, vc_p in enumerate(vc_audio_paths):
+            if vc_p:
+                inputs.extend(["-i", str(vc_p)])
+                a_in_indices[idx] = next_in
+                next_in += 1
 
-        # 1. Scene inputs + normalize + optional pitch-preserving tempo polish + upscale to target 1080p
+        # 1. Scene inputs + trim dead air + normalize + upscale to 1080p + voice consistency lock
         v_spd = f"setpts=PTS/{speed:.4f}," if use_speed else ""
         a_spd = f",atempo={speed:.4f}" if use_speed else ""
-        for idx, (sp, pr) in enumerate(zip(scene_paths, probes)):
-            inputs.extend(["-i", str(sp)])
-            fparts.append(
-                f"[{idx}:v]scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
-                f"crop={W}:{H},setsar=1,{v_spd}fps={fps},format=yuv420p[v{idx}]"
-            )
-            if pr["has_audio"]:
+        flat_v_labels: list[str] = []
+        flat_a_labels: list[str] = []
+        sub_idx = 0
+        for idx, (sp, pr, segs) in enumerate(zip(scene_paths, probes, scene_subsegs)):
+            a_idx = a_in_indices[idx]
+            vp = voice_plan[idx] if idx < len(voice_plan) else {"pitch_ratio": 1.0, "gain_db": 0.0, "treble_db": 0.0}
+            p_ratio = float(vp.get("pitch_ratio") or 1.0)
+            g_db = float(vp.get("gain_db") or 0.0)
+            t_db = float(vp.get("treble_db") or 0.0)
+            k_seg = len(segs)
+            if k_seg > 1:
+                v_splits = "".join(f"[vsp_{idx}_{m}]" for m in range(k_seg))
+                fparts.append(f"[{idx}:v]split={k_seg}{v_splits}")
+                if pr["has_audio"]:
+                    a_splits = "".join(f"[asp_{idx}_{m}]" for m in range(k_seg))
+                    fparts.append(f"[{a_idx}:a]asplit={k_seg}{a_splits}")
+            for m, (b0, b1) in enumerate(segs):
+                seg_out_dur = max(0.08, (b1 - b0) / speed)
+                afade_d = 0.015 if smooth_trans else 0.006
+                fade_out_st = max(0.0, seg_out_dur - afade_d)
+                vlbl = f"v{sub_idx}"
+                albl = f"a{sub_idx}"
+                v_src = f"[vsp_{idx}_{m}]" if k_seg > 1 else f"[{idx}:v]"
+                a_src = f"[asp_{idx}_{m}]" if k_seg > 1 else f"[{a_idx}:a]"
+                tb_fix = ",settb=AVTB" if use_xfade else ""
                 fparts.append(
-                    f"[{idx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,"
-                    f"atrim=0:{pr['duration']:.3f},asetpts=PTS-STARTPTS{a_spd}[a{idx}]"
+                    f"{v_src}trim=start={b0:.3f}:end={b1:.3f},setpts=PTS-STARTPTS,"
+                    f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
+                    f"crop={W}:{H},setsar=1,{v_spd}fps={fps},format=yuv420p{tb_fix}[{vlbl}]"
                 )
-            else:
-                fparts.append(
-                    f"anullsrc=channel_layout=stereo:sample_rate=44100,"
-                    f"atrim=0:{(pr['duration'] / speed):.3f},asetpts=PTS-STARTPTS[a{idx}]"
-                )
+                if pr["has_audio"]:
+                    # Combine tempo + formant-preserving pitch match in a single studio-quality rubberband pass
+                    use_rb_seg = has_rb and seg_out_dur >= 0.35 and (abs(p_ratio - 1.0) >= 0.015 or (voice_match and use_speed))
+                    if use_rb_seg:
+                        a_time_pitch = (
+                            f",rubberband=tempo={speed:.4f}:pitch={p_ratio:.4f}"
+                            f":formant=preserved:pitchq=consistency:transients=mixed:channels=together"
+                        )
+                    else:
+                        a_time_pitch = a_spd
+                    a_tone = ""
+                    if voice_match:
+                        a_tone += ",highpass=f=85,equalizer=f=230:t=q:w=1.2:g=0.6,equalizer=f=3000:t=q:w=1.5:g=0.9"
+                        if abs(t_db) >= 0.45:
+                            a_tone += f",treble=g={t_db:+.1f}:f=2500"
+                        if abs(g_db) >= 0.35:
+                            a_tone += f",volume={g_db:+.2f}dB"
+                    if use_xfade:
+                        fparts.append(
+                            f"{a_src}aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                            f"atrim=start={b0:.3f}:end={b1:.3f},asetpts=PTS-STARTPTS{a_time_pitch}{a_tone}[{albl}]"
+                        )
+                    else:
+                        fparts.append(
+                            f"{a_src}aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                            f"atrim=start={b0:.3f}:end={b1:.3f},asetpts=PTS-STARTPTS{a_time_pitch}{a_tone},"
+                            f"afade=t=in:st=0:d={afade_d:.3f},afade=t=out:st={fade_out_st:.3f}:d={afade_d:.3f}[{albl}]"
+                        )
+                else:
+                    fparts.append(
+                        f"anullsrc=channel_layout=stereo:sample_rate=44100,"
+                        f"atrim=0:{seg_out_dur:.3f},asetpts=PTS-STARTPTS[{albl}]"
+                    )
+                flat_v_labels.append(f"[{vlbl}]")
+                flat_a_labels.append(f"[{albl}]")
+                sub_idx += 1
 
-        n_sc = len(scene_paths)
-        if n_sc > 1:
-            v_in = "".join(f"[v{i}]" for i in range(n_sc))
-            a_in = "".join(f"[a{i}]" for i in range(n_sc))
-            fparts.append(f"{v_in}concat=n={n_sc}:v=1:a=0[vcat]")
-            fparts.append(f"{a_in}concat=n={n_sc}:v=0:a=1[acat]")
+        if sub_idx > 1 and use_xfade:
+            # Silky-smooth micro-dissolve (xfade + acrossfade) eliminating abrupt visual/audio jerks
+            cur_v = "v0"
+            cur_a = "a0"
+            cum_d = seg_out_durs[0]
+            for j in range(1, sub_idx):
+                off = max(0.05, cum_d - xf_dur)
+                nv = f"vxf{j}" if j < sub_idx - 1 else "vcat"
+                na = f"axf{j}" if j < sub_idx - 1 else "acat"
+                fparts.append(f"[{cur_v}][v{j}]xfade=transition=fade:duration={xf_dur:.3f}:offset={off:.3f}[{nv}]")
+                fparts.append(f"[{cur_a}][a{j}]acrossfade=d={xf_dur:.3f}:c1=tri:c2=tri[{na}]")
+                cur_v, cur_a = nv, na
+                cum_d = off + seg_out_durs[j]
+            v_cur, a_cur = "vcat", "acat"
+        elif sub_idx > 1:
+            v_in = "".join(flat_v_labels)
+            a_in = "".join(flat_a_labels)
+            fparts.append(f"{v_in}concat=n={sub_idx}:v=1:a=0[vcat]")
+            fparts.append(f"{a_in}concat=n={sub_idx}:v=0:a=1[acat]")
             v_cur, a_cur = "vcat", "acat"
         else:
             v_cur, a_cur = "v0", "a0"
-
-        next_in = n_sc
 
         # 2. Corner Product Slideshow Overlay (up to 5 real product images)
         ov_cfg = post_cfg.get("product_slide_overlay") or {}
@@ -464,7 +1260,7 @@ def render_final_video(
             cy = str(cmt_cfg.get("pos_y") or 840)
             cs = float(cmt_cfg.get("start_sec") or 0.0)
             ce = float(cmt_cfg.get("end_sec") or min(4.9, total_dur))
-            fparts.append(f"[{next_in}:v]scale='min(820,iw)':-1,format=rgba[vcmt]")
+            fparts.append(f"[{next_in}:v]scale='min(960,iw)':-1,format=rgba[vcmt]")
             fparts.append(f"[{v_cur}][vcmt]overlay={cx}:{cy}:eof_action=repeat:enable='between(t,{cs:.2f},{ce:.2f})'[vcmt_out]")
             v_cur = "vcmt_out"
             next_in += 1

@@ -16,3 +16,5 @@ Xem tài liệu chi tiết tại `ROLE_SKILL.md` và cấu trúc 6 kịch bản 
 - `"comment_pos_x"` / `"comment_pos_y"`: Mặc định `"48"` (căn trái tự nhiên như gắn sticker thật trên TikTok) và `840` (ngang ngực trên bàn tư vấn, không che mặt).
 - `"skip_thumbnail"`: `true` (Vào thẳng cảnh 1 tự nhiên, không chèn Thumbnail 0.1s).
 - `"postprocess_speech_continuity"`: `true` (Tự chạy Whisper + RMS 10ms cắt khoảng lặng & lọc từ lặp khi ghép Final 60FPS).
+- `"trim_scene_silence"`: `true` (`max_internal_pause_sec = 0.16`) — cắt gọn khoảng lặng cuối cảnh để dứt câu chuyển cảnh luôn.
+- **Biểu cảm & Giọng đọc chuẩn hệ thống**: Gương mặt tươi tắn rạng rỡ, phấn khởi, giàu năng lượng lôi cuốn (không nhăn mày), nói rõ ràng dứt khoát và tuyệt đối không cười thành tiếng.

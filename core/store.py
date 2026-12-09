@@ -143,8 +143,8 @@ class StudioStore:
                     note TEXT DEFAULT '',
                     proxy TEXT DEFAULT '',
                     proxy_country TEXT DEFAULT '',
-                    img_threads INTEGER DEFAULT 3,
-                    vid_threads INTEGER DEFAULT 3,
+                    img_threads INTEGER DEFAULT 1,
+                    vid_threads INTEGER DEFAULT 2,
                     weekly_used_pct REAL DEFAULT 0.0,
                     weekly_reset_at TEXT DEFAULT '',
                     vid_rest_until INTEGER DEFAULT 0,
@@ -239,6 +239,8 @@ class StudioStore:
         chars = vc.get("characters") or {}
         with self._lock:
             existing = {r[0] for r in self._conn.execute("SELECT id FROM characters").fetchall()}
+            if existing:
+                return
             for cid, c in chars.items():
                 if not isinstance(c, dict) or cid in existing:
                     continue

@@ -30,3 +30,7 @@ data/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Heavy third-party voice-conversion runtime & model checkpoints (install via tools/install_seed_vc.bat)
+tools/seed-vc/
+

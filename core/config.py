@@ -3,6 +3,7 @@ import collections
 import json
 import os
 import pathlib
+import re
 import secrets
 import shutil
 import subprocess
@@ -224,3 +225,239 @@ def get_logs(limit: int = 120) -> list[dict[str, Any]]:
     with _LOG_LOCK:
         items = list(LOG_HISTORY)
     return items[-max(1, min(400, limit)):]
+
+
+_DIGITS_VI = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]
+
+
+def _read_three_digits_vi(n: int, full_hundreds: bool) -> str:
+    h = n // 100
+    t = (n % 100) // 10
+    u = n % 10
+    parts: list[str] = []
+    if h > 0 or full_hundreds:
+        parts.append(f"{_DIGITS_VI[h]} trăm")
+    if t == 0:
+        if u > 0:
+            if h > 0 or full_hundreds:
+                parts.append("lẻ")
+            parts.append(_DIGITS_VI[u])
+    elif t == 1:
+        parts.append("mười")
+        if u == 5:
+            parts.append("lăm")
+        elif u > 0:
+            parts.append(_DIGITS_VI[u])
+    else:
+        parts.append(f"{_DIGITS_VI[t]} mươi")
+        if u == 1:
+            parts.append("mốt")
+        elif u == 4:
+            parts.append("bốn")
+        elif u == 5:
+            parts.append("lăm")
+        elif u > 0:
+            parts.append(_DIGITS_VI[u])
+    return " ".join(parts).strip()
+
+
+def int_to_vietnamese_words(n: int) -> str:
+    if n == 0:
+        return "không"
+    if n < 0:
+        return "âm " + int_to_vietnamese_words(-n)
+    units = ["", "nghìn", "triệu", "tỷ"]
+    groups: list[int] = []
+    cur = n
+    while cur > 0:
+        groups.append(cur % 1000)
+        cur //= 1000
+    out: list[str] = []
+    for idx in range(len(groups) - 1, -1, -1):
+        g = groups[idx]
+        if g == 0:
+            continue
+        full_h = idx < (len(groups) - 1)
+        w = _read_three_digits_vi(g, full_h)
+        u_lbl = units[idx] if idx < len(units) else ""
+        out.append(f"{w} {u_lbl}".strip())
+    return " ".join(out).strip()
+
+
+def numbers_to_vietnamese_words(text: str) -> str:
+    """Convert ALL numeric digits, prices, codes (120k, 174.129₫, D3, B1, 300mg, 5,2kg, 72h...) into pure Vietnamese words."""
+    if not text or not re.search(r"\d", text):
+        return text
+    s = str(text)
+
+    # Preserve [0.0-3.5s] style timing markers using letter-only tokens so \d+ won't touch them
+    markers: list[str] = []
+
+    def _save_marker(m: re.Match[str]) -> str:
+        idx = len(markers)
+        markers.append(m.group(0))
+        tok = "".join(chr(ord("A") + int(ch)) for ch in f"{idx:03d}")
+        return f"__TMMK{tok}__"
+
+    s = re.sub(r"\[\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?s[^\]]*\]", _save_marker, s)
+
+    # Common alphanumeric codes: 5in1, D3, B1, B2, B6, B12, K2, Q10, E400
+    letter_map = {
+        "d": "Đê", "b": "Bê", "k": "Ca", "q": "Quy", "e": "E", "c": "Xê", "a": "A", "v": "Vê",
+    }
+    s = re.sub(
+        r"\b(\d+)\s*in\s*(\d+)\b",
+        lambda m: f"{int_to_vietnamese_words(int(m.group(1)))} trong {int_to_vietnamese_words(int(m.group(2)))}",
+        s,
+        flags=re.I,
+    )
+    s = re.sub(
+        r"\b([A-Za-z])\s*-?\s*(\d{1,4})\b",
+        lambda m: f"{letter_map.get(m.group(1).lower(), m.group(1).upper())} {int_to_vietnamese_words(int(m.group(2)))}",
+        s,
+    )
+
+    # Thousand-grouped numbers/prices: 120.000, 174.129₫, 1.300.000đ
+    def _repl_thousand_grouped(m: re.Match[str]) -> str:
+        raw_num = re.sub(r"[.,]", "", m.group(1))
+        suf = (m.group(2) or "").strip().lower()
+        w = int_to_vietnamese_words(int(raw_num))
+        if suf in ("đ", "₫", "đồng", "vnd", "vnđ") and not w.endswith("nghìn"):
+            return f"{w} đồng"
+        return w
+
+    s = re.sub(
+        r"(?<!\d)(\d{1,3}(?:[.,]\d{3})+)\s*(đ|₫|đồng|vnd|vnđ)?(?=\s|[.,!?;:\"')\]]|$)",
+        _repl_thousand_grouped,
+        s,
+        flags=re.I,
+    )
+
+    # Price shorthand: 120k, 87k, 250K
+    s = re.sub(r"\b(\d+)\s*[kK]\b", lambda m: int_to_vietnamese_words(int(m.group(1)) * 1000), s)
+
+    # Numbers attached to units: 5,2kg, 300mg, 100g, 500ml, 72h, 30s, 25cm, 40W, 99%
+    unit_map = {
+        "kg": "ký", "g": "gam", "gr": "gam", "mg": "mi li gam", "mcg": "mi crô gam",
+        "ml": "mi li lít", "l": "lít", "cm": "xăng ti mét", "mm": "mi li mét", "m": "mét",
+        "h": "giờ", "s": "giây", "p": "phút", "w": "oát", "%": "phần trăm", "đ": "đồng", "₫": "đồng",
+    }
+
+    def _repl_num_unit(m: re.Match[str]) -> str:
+        num_part = m.group(1)
+        u_raw = m.group(2).lower()
+        u_word = unit_map.get(u_raw, u_raw)
+        if "," in num_part or "." in num_part:
+            a, b = re.split(r"[,.]", num_part, maxsplit=1)
+            num_w = f"{int_to_vietnamese_words(int(a))} phẩy {int_to_vietnamese_words(int(b))}"
+        else:
+            num_w = int_to_vietnamese_words(int(num_part))
+        return f"{num_w} {u_word}"
+
+    s = re.sub(
+        r"(?<!\w)(\d+(?:[,.]\d+)?)\s*(kg|mg|mcg|gr|ml|cm|mm|g|l|m|h|s|p|w|đ|₫|%)(?=\b|\s|[.,!?;:\"')\]%]|$)",
+        _repl_num_unit,
+        s,
+        flags=re.I,
+    )
+
+    # Remaining decimals: 5,2 or 1.25
+    s = re.sub(
+        r"\b(\d+)[,.](\d+)\b",
+        lambda m: f"{int_to_vietnamese_words(int(m.group(1)))} phẩy {int_to_vietnamese_words(int(m.group(2)))}",
+        s,
+    )
+
+    # Remaining standalone integers
+    s = re.sub(r"\d+", lambda m: f" {int_to_vietnamese_words(int(m.group(0)))} ", s)
+    s = re.sub(r"\s{2,}", " ", s).strip()
+    s = re.sub(r"\s+([,.;!?\"')\]])", r"\1", s)
+    s = re.sub(r"([\"(\[])\s+", r"\1", s)
+
+    for idx, mk in enumerate(markers):
+        tok = "".join(chr(ord("A") + int(ch)) for ch in f"{idx:03d}")
+        s = s.replace(f"__TMMK{tok}__", mk)
+    return s
+
+
+def estimate_product_physical_scale(product: dict[str, Any] | None) -> str:
+    """
+    Analyze product title & description specs (cm/mm/m/phân, g/kg/oz, ml/l, count)
+    to produce an explicit anatomical hand-scale instruction so Anchor & Video scenes
+    NEVER render oversized or undersized products.
+    """
+    if not product:
+        return "Hold ONLY ONE single clean closed product unit at realistic 1:1 everyday handheld scale (strictly NO extra floating caps, loose pills, or promotional props)."
+    blob = f"{product.get('title') or ''}\n{product.get('description') or ''}".lower()
+
+    # 1. Long-handled floor tools / appliances (>= 0.8m or broom/mop/floor brush)
+    if re.search(r"\b(1[.,]\d+\s*m|8\d\s*cm|9\d\s*cm|1\d\d\s*cm|cây\s+chà\s+sàn|cây\s+lau\s+nhà|chổi)\b", blob):
+        return (
+            "TRUE PHYSICAL SCALE (Long-handled household tool ~1.1–1.3m tall): Hold the actual full-size long-handled tool upright by its slim pole/handle "
+            "(pole ~2.5cm thick, brush/mop head ~23–28cm wide at the lower end — strictly NOT a cardboard box)."
+        )
+
+    # 2. Explicit centimeter / 'phân' dimensions
+    m_dim = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:x|×|\*)\s*(\d+(?:[.,]\d+)?)\s*(cm|phân|mm)", blob)
+    if m_dim:
+        d1, d2, du = m_dim.group(1), m_dim.group(2), m_dim.group(3)
+        return (
+            f"TRUE PHYSICAL SCALE ({d1}x{d2} {du} exact product dimensions): Render ONLY ONE single closed product unit matching {d1}x{d2} {du} relative to the presenter's palm and fingers "
+            "(strictly NO extra detached cap, loose tablets, or oversized enlargement)."
+        )
+
+    # 3. Parse net weight (kg / g / oz) and volume (L / ml)
+    grams: float | None = None
+    m_kg = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:kg|ký|kí)\b", blob)
+    if m_kg:
+        grams = float(m_kg.group(1).replace(",", ".")) * 1000.0
+    else:
+        m_oz = re.search(r"(\d+(?:[.,]\d+)?)\s*oz\b", blob)
+        m_g = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:g|gam|gr)\b", blob)
+        cand_g = []
+        if m_oz:
+            cand_g.append(float(m_oz.group(1).replace(",", ".")) * 28.35)
+        if m_g:
+            val_g = float(m_g.group(1).replace(",", "."))
+            if val_g >= 3.0:  # ignore mg/mcg fragments
+                cand_g.append(val_g)
+        if cand_g:
+            grams = max(cand_g)
+
+    mls: float | None = None
+    m_l = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:lít|lit)\b", blob)
+    if m_l:
+        mls = float(m_l.group(1).replace(",", ".")) * 1000.0
+    else:
+        m_ml = re.search(r"(\d+(?:[.,]\d+)?)\s*ml\b", blob)
+        if m_ml:
+            mls = float(m_ml.group(1).replace(",", "."))
+
+    measure = max(grams or 0.0, mls or 0.0)
+    if measure >= 2000:
+        return (
+            f"TRUE PHYSICAL SCALE (Large family bulk pack ~{measure/1000:.1f}kg/L, ~24cm wide x ~32cm tall): "
+            "Large heavy bulk container/pouch noticeably wider than both palms, held firmly with two hands."
+        )
+    if 0 < measure <= 30:
+        return (
+            f"TRUE PHYSICAL SCALE (Tiny mini cosmetic ~{measure:.0f}g/ml, ~3–4cm wide x ~4–9cm tall): "
+            "Very small fingertip-sized mini jar/tube smaller than 3 fingers, held delicately between thumb and index/middle finger (strictly NOT enlarged)."
+        )
+    if 30 < measure <= 95:
+        return (
+            f"TRUE PHYSICAL SCALE (Compact ~{measure:.0f}g/ml supplement/cosmetic jar, ~6cm diameter [3cm radius] x ~7–8cm tall — size of a Xylitol chewing-gum bottle): "
+            "Hold ONLY ONE single closed bottle/jar comfortably in one hand — width (~6cm) is ~75% of her palm width and total height (~7.5cm) equals her 4 fingers stacked together (~40% of her face height; "
+            "strictly NOT a tiny 2cm vial, NOT an 18cm head-sized jar, and NO extra detached pill-filled cap or loose props)."
+        )
+    if 95 < measure <= 260:
+        return (
+            f"TRUE PHYSICAL SCALE (Compact standard palm-sized container ~{measure:.0f}g/ml, ~5–6cm wide x ~12–14cm tall): "
+            "Hold ONLY ONE single closed container comfortably in one hand (height roughly half to two-thirds of her face, NO extra detached caps or props)."
+        )
+    if 260 < measure < 2000:
+        return (
+            f"TRUE PHYSICAL SCALE (Medium container ~{measure:.0f}g/ml, ~7–9cm wide x ~16–20cm tall): "
+            "Hold ONLY ONE single closed product container steadily at true everyday 1:1 proportion."
+        )
+    return "Hold ONLY ONE single clean closed product unit at accurate 1:1 real-world handheld proportion relative to the human hand (NO oversized enlargement, NO extra detached caps or loose props)."

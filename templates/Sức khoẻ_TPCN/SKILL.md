@@ -11,8 +11,8 @@ Qua phân tích trọn bộ các video chuyển đổi đơn hàng cao nhất ng
    - Nối tiếp vế câu Cảnh 1 về hậu quả nếu chịu đựng hoặc xử lý sai cách -> nâng rõ lọ/hộp sản phẩm thật trên tay, nêu định vị giải pháp chăm sóc từ gốc.
 3. **Cảnh 3 (20–30s) — PHÂN TÍCH THÀNH PHẦN VÀNG & ĐỘ LÀNH TÍNH**:
    - Bóc tách 3–5 thảo dược / hoạt chất định lượng minh bạch, giải thích cảm giác êm dịu lành tính khi dùng đều đặn.
-4. **Cảnh 4 (30–40s) — BÁN HÀNG: ĐÁNH GIÁ 5 SAO + NEO GIÁ TRỢ GIÁ + CHỐT GIỎ HÀNG GÓC TRÁI**:
-   - Hướng dẫn liều dùng gọn nhẹ + quy cách hộp dùng dôi cả tháng + nêu bằng chứng hàng ngàn đánh giá 5 sao + neo giá gốc bên ngoài cao hơn mức kênh đang trợ giá hôm nay -> mời bấm giỏ hàng góc trái màn hình.
+4. **Cảnh 4 (30–40s) — BÁN HÀNG: KHÁCH PHẢN HỒI TÍCH CỰC + GIÁ TỐT HÔM NAY + CHỐT GIỎ HÀNG GÓC TRÁI**:
+   - Hướng dẫn dùng gọn nhẹ + nêu bằng chứng khách hàng phản hồi tích cực khen nức nở (không nói "5 sao") + KHÔNG nêu con số hay khoảng giá, chỉ nói *"hôm nay giá tốt, các bác bấm vào giỏ hàng tham khảo nha!"* (và không phát ra tiếng cười khi kết thúc lời thoại).
 
 ### 1.2. 6 Khung Kịch Bản Linh Hoạt (`script_mode`)
 - **Nhóm Hook Trực Tiếp — Không chèn Sticker CMT (`all_no_cmt`)**:
@@ -20,9 +20,10 @@ Qua phân tích trọn bộ các video chuyển đổi đơn hàng cao nhất ng
   2. `mistake_warning` (**⚠️ Cảnh báo sai lầm thói quen hằng ngày**): Chặn đứng thói quen xử lý tạm bợ gây hại (*quệt giấy khô rát mũi, uống nước đá giải nhiệt tạm, dán cao nóng qua ngày...*) rồi trao giải pháp chuẩn.
   3. `symptom_checklist` (**🩺 Điểm danh 3 triệu chứng báo động trúng tim đen**): Giơ ngón tay đếm đúng 3 biểu hiện cơ thể đang kêu cứu khiến người xem giật mình dừng lướt.
 - **Nhóm Hook Rep CMT Khách Hàng — Có Sticker Bình Luận chuẩn `postfully.app` (`all_with_cmt`)**:
-  4. `reverse_complaint_cmt` (**😂 Rep CMT Khách "trách yêu" vì cải thiện nhanh**): Khách cũ giả vờ "mắng yêu" vì mới dùng nửa hộp đã ngủ sâu / êm bụng / sáng răng quá -> đáp duyên dáng rồi dẫn sang nỗi đau chung.
-  5. `pain_confession_cmt` (**💬 Rep CMT Tâm sự nỗi khổ khó nói**): Đọc tâm sự thật của khách bị lâu năm (*bia rượu nóng gan, mất ngủ 3 giờ sáng, hút thuốc ố răng...*) -> đồng cảm trấn an ngay.
-  6. `skeptic_deal_cmt` (**🤝 Rep CMT Hoài nghi lâu năm & Chốt kèo uy tín**): Đọc CMT khách từng tốn tiền nhiều nơi chưa ưng -> đáp tự tin đĩnh đạc, mời kiểm chứng đánh giá 5 sao thực tế trong giỏ hàng.
+  - **QUY TẮC BẮT BUỘC KHI ĐỌC COMMENT**: Ở **Cảnh 1**, nhân vật **PHẢI đọc rõ thành tiếng câu bình luận đang hiện trên ảnh sticker màn hình (`0.0s–4.9s`) trước**, rồi sau đó mới trả lời và nói tiếp sang kịch bản bán hàng! Tuyệt đối không bỏ qua câu bình luận để nhảy thẳng vào câu trả lời.
+  4. `reverse_complaint_cmt` (**😂 Rep CMT Khách "trách yêu" vì cải thiện nhanh**): Đọc nguyên văn comment khách giả vờ "mắng yêu" trên ảnh -> đáp duyên dáng rồi dẫn sang nỗi đau chung.
+  5. `pain_confession_cmt` (**💬 Rep CMT Tâm sự nỗi khổ khó nói**): Đọc nguyên văn tâm sự trên ảnh của khách bị lâu năm -> đồng cảm trấn an ngay.
+  6. `skeptic_deal_cmt` (**🤝 Rep CMT Hoài nghi lâu năm & Chốt kèo uy tín**): Đọc nguyên văn CMT khách hoài nghi trên ảnh -> đáp tự tin đĩnh đạc, mời kiểm chứng phản hồi thực tế trong giỏ hàng.
 - **Chế độ Mặc định (`auto_diverse`)**: Tự động xoay vòng đủ cả 6 khung kịch bản trên khi tạo nhiều video cho 1 sản phẩm, giúp kênh có nội dung cực kỳ đa dạng không trùng lặp.
 
 ---

@@ -3,18 +3,106 @@ import pathlib
 import re
 from typing import Any
 
-from .config import TEMPLATES_DIR
+from .config import TEMPLATES_DIR, estimate_product_physical_scale, int_to_vietnamese_words, numbers_to_vietnamese_words
 
 VIDEO_TEMPLATE_FOLDERS = [
-    ("001", "nha_xuong", "Nhà Xưởng"),
-    ("002", "do_an_vat_pov_voice", "Đồ Ăn Vặt POV (Có Voice)"),
-    ("003", "do_an_vat", "Đồ Ăn Vặt"),
-    ("004", "motion_control_video_fashion", "Motion Control Video Fashion"),
-    ("005", "cooking_pov_storyboard", "Nấu Ăn POV Storyboard"),
-    ("006", "fashion_transformation", "Bien Hinh Thoi Trang"),
     ("007", "suc_khoe_tpcn", "Sức khoẻ_TPCN"),
-    ("008", "my_pham_skincare", "Mỹ Phẩm & Skincare"),
+    ("009", "suc_khoe_4_buoc", "Sức khỏe 4 bước"),
+    ("010", "gia_dung", "010 - Gia dụng"),
+    ("016", "le_anh", "016 - Lê Anh"),
+    ("017", "hue_hay_ho", "017 - Huế Hay Ho"),
+    ("018", "hung_beo", "018 - Hùng Beo"),
+    ("019", "ban_tra_chuyen_gia", "019 - Bàn Trà Chuyên Gia"),
+    ("020", "chuyen_gia_thu_thi", "020 - Chuyên Gia Thủ Thỉ 4 Phần"),
+    ("021", "gia_dung_thuc_chien", "Gia dụng"),
+    ("022", "sk1_chuyen_gia_suc_khoe", "SK 1"),
 ]
+
+HOUSEHOLD_PRICE_TIERS = [
+    (30_000, "011_gia_dung_duoi_30k", "gia_dung_duoi_30k", "dưới 30.000đ", "chưa tới ba mươi nghìn", "tầm sáu mươi đến bảy mươi nghìn"),
+    (50_000, "012_gia_dung_duoi_50k", "gia_dung_duoi_50k", "dưới 50.000đ", "dưới năm mươi nghìn", "khoảng tám mươi đến chín mươi nghìn"),
+    (90_000, "013_gia_dung_duoi_90k", "gia_dung_duoi_90k", "dưới 90.000đ", "dưới chín mươi nghìn", "khoảng một trăm ba mươi nghìn"),
+    (100_000, "010_gia_dung_duoi_100k", "gia_dung_duoi_100k", "dưới 100.000đ", "dưới một trăm nghìn", "tầm một trăm năm mươi nghìn"),
+    (150_000, "014_gia_dung_duoi_150k", "gia_dung_duoi_150k", "dưới 150.000đ", "dưới một trăm năm mươi nghìn", "khoảng hai trăm hai mươi nghìn"),
+    (200_000, "015_gia_dung_duoi_200k", "gia_dung_duoi_200k", "dưới 200.000đ", "dưới hai trăm nghìn", "khoảng hai trăm tám mươi nghìn"),
+]
+
+HOUSEHOLD_TIER_BY_SLUG = {slug: (label, sale_phrase, outside_ref) for _, _, slug, label, sale_phrase, outside_ref in HOUSEHOLD_PRICE_TIERS}
+
+
+def parse_price_vnd(raw_price: Any) -> int | None:
+    """Parse Vietnamese price text (e.g. '47.965₫', '90k', '150.000đ') into integer VND."""
+    if isinstance(raw_price, (int, float)) and raw_price > 0:
+        return int(raw_price)
+    s = str(raw_price or "").strip().lower()
+    if not s:
+        return None
+    m_k = re.search(r"(\d+(?:[.,]\d+)?)\s*k\b", s)
+    if m_k:
+        return int(float(m_k.group(1).replace(",", ".")) * 1000)
+    m_num = re.search(r"\d[\d.,]*", s)
+    if not m_num:
+        return None
+    digits = re.sub(r"[.,]", "", m_num.group(0))
+    return int(digits) if digits.isdigit() else None
+
+
+def pick_household_tier_for_price(raw_price: Any) -> tuple[str, str, str]:
+    """Return (tier_label, sale_phrase, outside_ref) matched to actual product price."""
+    val = parse_price_vnd(raw_price)
+    if val is None:
+        return ("dưới 100.000đ", "dưới một trăm nghìn", "tầm một trăm năm mươi nghìn")
+    for max_v, _, _, label, sale_phrase, outside_ref in HOUSEHOLD_PRICE_TIERS:
+        if val <= max_v:
+            return (label, sale_phrase, outside_ref)
+    ceil_k = ((val // 50_000) + 1) * 50
+    out_k = int(ceil_k * 1.4 // 10 * 10)
+    return (f"dưới {ceil_k}.000đ", f"dưới {ceil_k} nghìn", f"khoảng {out_k} nghìn")
+
+
+def classify_household_archetype(product: dict[str, Any] | None, custom_topic: str = "") -> str:
+    """Classify any household product into 1 of 7 visual/camera/action archetypes learned from 19 sample videos."""
+    title = str((product or {}).get("title") or "").lower()
+    desc = str((product or {}).get("description") or "").lower()
+    top = str(custom_topic or "").lower()
+    blob_title = f"{top} {title}"
+    blob_all = f"{top} {title} {desc}"
+
+    # Explicit overrides in custom_topic
+    for code, key in (
+        ("arch_a", "tabletop_hand_tool"),
+        ("arch_b", "combo_stack_tabletop"),
+        ("arch_c", "floor_appliance_living"),
+        ("arch_d", "standing_rack_furniture"),
+        ("arch_e", "wall_curtain_decor"),
+        ("arch_f", "flexible_footwear_wearable"),
+        ("arch_g", "consumable_wipe_household"),
+    ):
+        if code in top or key in top:
+            return key
+
+    if re.search(r"\b(rèm|màn cửa|tranh|hoành phi|câu đối|giấy dán tường|xốp dán|decal dán tường|thảm treo)\b", blob_title):
+        return "wall_curtain_decor"
+    if re.search(r"\b(giá phơi|sào phơi|cây phơi|kệ tầng|kệ để đồ|kệ xoay|thang gấp|bàn gấp|ghế gấp|giường gấp|tủ vải|kệ giày)\b", blob_title):
+        return "standing_rack_furniture"
+    if re.search(r"\b(quạt|máy hút bụi|cây lau nhà|chổi lau|máy lọc|đèn xoay|đèn led|đèn ngủ|đèn chiếu|nồi chiên|ấm siêu tốc|bếp điện|bếp từ|nồi cơm|máy xay|máy ép|bàn ủi|bàn là|máy sấy)\b", blob_title):
+        return "floor_appliance_living"
+    if re.search(r"\b(dép|giày|ủng|sandal|đồng hồ|găng tay|bao tay|đai lưng|kính mắt)\b", blob_title):
+        return "flexible_footwear_wearable"
+    if re.search(r"\b(khăn ướt|khăn lau|giấy ăn|giấy rút|túi rác|nước giặt|nước xả|nước rửa|viên giặt|viên tẩy|bột thông|xịt thơm|tinh dầu|đinh hương|thảo mộc|sáp thơm)\b", blob_title):
+        return "consumable_wipe_household"
+    if re.search(r"\b(rổ|chậu|thau|bát|đĩa|tô|chén|khay|hộp đựng|hộp thực phẩm|lọ gia vị|xoong|nồi|chảo|ấm trà|bộ cốc)\b", blob_title):
+        return "combo_stack_tabletop"
+    if re.search(r"\b(vòi|giá dao|kệ dao|dao|kéo|mài dao|móc treo|ổ cắm|khóa|bình giữ nhiệt)\b", blob_all):
+        return "tabletop_hand_tool"
+    if re.search(r"\b(combo|bộ\s+\d+\s+món|chục)\b", blob_title):
+        return "combo_stack_tabletop"
+    return "tabletop_hand_tool"
+
+
+def pick_household_template_by_price(raw_price: Any) -> str:
+    """Return master household template ID learned from the 19 real sample videos."""
+    return "021_gia_dung_thuc_chien"
 
 DOC_FILENAMES = ("ROLE_SKILL.md", "SKILL.md", "KICH_BAN.md", "PROMPT_TEMPLATES.md", "RENDER.md", "WORKFLOW_GUIDE.md", "MASTER_PROMPT.md", "SOURCE_SOP.md")
 
@@ -61,11 +149,12 @@ class TemplateRegistry:
         scenes = int(cfg.get("scenes_per_video") or 3)
         dur = int(cfg.get("scene_duration_sec") or 10)
         needs_char = tid not in ("do_an_vat_pov_voice", "do_an_vat", "cooking_pov_storyboard")
-        continuity = "anchor_locked" if tid in ("nha_xuong", "do_an_vat_pov_voice", "suc_khoe_tpcn", "my_pham_skincare") else "end_frame_chain"
+        household_slugs = ("gia_dung", "gia_dung_thuc_chien", "hung_beo", "gia_dung_doi_thoai_tro_gia") + tuple(HOUSEHOLD_TIER_BY_SLUG.keys())
+        continuity = str(cfg.get("continuity_mode") or "").strip() or ("anchor_locked" if tid in ("nha_xuong", "do_an_vat_pov_voice", "suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe", "my_pham_skincare") or tid in household_slugs else "end_frame_chain")
         overlay_layout = cfg.get("overlay_layout") or (
-            "top_left_compact" if tid == "suc_khoe_tpcn" else ("none" if tid in ("motion_control_video_fashion", "cooking_pov_storyboard", "fashion_transformation") else "top_left")
+            "top_left_compact" if (tid in ("suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe") or tid in household_slugs) else ("none" if tid in ("motion_control_video_fashion", "cooking_pov_storyboard", "fashion_transformation") else "top_left")
         )
-        default_sub = "SUB-001" if tid in ("nha_xuong", "suc_khoe_tpcn") else ("SUB-002" if "do_an_vat" in tid else "SUB-010")
+        default_sub = "SUB-001" if (tid in ("nha_xuong", "suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe") or tid in household_slugs) else ("SUB-002" if "do_an_vat" in tid else "SUB-010")
         has_sub = bool(cfg.get("has_subtitles", tid not in ("motion_control_video_fashion", "fashion_transformation")))
         docs = [fn for fn in DOC_FILENAMES if (fdir / fn).is_file()]
         return {
@@ -85,14 +174,14 @@ class TemplateRegistry:
             "default_subtitle_id": default_sub,
             "overlay_layout": overlay_layout,
             "enable_comment_card": tid == "suc_khoe_tpcn",
-            "enable_health_disclaimer": tid == "suc_khoe_tpcn",
+            "enable_health_disclaimer": bool(cfg.get("enable_health_disclaimer", tid in ("suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia"))),
             "docs": docs,
         }
 
     def resolve_video_template(self, code_or_id: str) -> tuple[dict[str, Any], pathlib.Path] | tuple[None, None]:
         key = (code_or_id or "").strip().lower()
         for t in self.list_video_templates():
-            if key in (t["code"].lower(), f"#{t['code'].lower()}", t["id"].lower(), t["slug"].lower(), t["folder"].lower()):
+            if key in (t["code"].lower(), f"#{t['code'].lower()}", t["id"].lower(), t["slug"].lower(), t["folder"].lower(), str(t.get("name") or "").lower()):
                 return t, self.base_dir / t["folder"]
         return None, None
 
@@ -223,7 +312,7 @@ def build_default_muse_plan(
     short_name = " ".join(re.sub(r"[\[\(\{][^\]\)\}]+[\]\)\}]", "", prod_title).split()[:9]).strip() or prod_title[:45]
     prod_desc = ((product or {}).get("description") or "")[:240]
     char_app = (character or {}).get("appearance_en") or "young natural Vietnamese presenter in neat modern casual-smart attire"
-    voice_desc = (character or {}).get("voice_prompt_en") or "Natural lively Northern Vietnamese voice, clear studio mic"
+    voice_desc = (character or {}).get("voice_prompt_en") or "Vibrant, radiant, upbeat, enthusiastic high-energy Northern Vietnamese voice (engaging charismatic warmth, no audible laughter), articulate crisp diction, clear studio mic"
 
     anchor_prompt = ""
     scenes: list[dict[str, Any]] = []
@@ -239,19 +328,19 @@ def build_default_muse_plan(
         raw_scenes = [
             (
                 "Hook trợ giá xưởng",
-                f"Medium close-up 9:16 handheld shot. Same Vietnamese presenter from reference image holds the exact product, tilts it gently toward lens with enthusiastic trustworthy eye contact.",
+                f"Medium close-up 9:16 handheld shot. Same Vietnamese presenter from reference image holds the exact product, tilts it gently toward lens with radiant, upbeat, enthusiastic eye contact and bright engaging energy (no frowning, no audible laughter).",
                 f'[0.0-3.5s] "Cái này là sàn đang trợ giá cho các bác này!" [3.5-7.0s] "Nguyên bộ {short_name} chuẩn hàng tại xưởng luôn." [7.0-10.0s] "Xem mức ưu đãi hôm nay đảm bảo ai cũng bất ngờ!"',
                 [[f"SÀN ĐANG TRỢ GIÁ CÁC BÁC NÀY", 7], [f"{short_name.upper()[:28]}", 7], ["ƯU ĐÃI TẠI XƯỞNG CỰC HỜI", 6]],
             ),
             (
                 "Neo giá 3 tầng & CTA giỏ trái",
-                "Same presenter, warehouse, and exact product from reference image. Counts descending tiers on fingers, then gestures lightly toward bottom-left corner with warm smile.",
+                "Same presenter, warehouse, and exact product from reference image. Counts descending tiers on fingers crisply, then gestures decisively toward bottom-left corner with a fresh serious composed expression (no smiling, no smirking, immediate cut).",
                 '[0.0-3.6s] "Giá không phải mức gốc ngoài shop đâu, thấp hơn nữa cũng không luôn." [3.6-6.6s] "Mỗi tài khoản sẽ hiển thị một mức trợ giá khác nhau nha." [6.6-10.0s] "Bấm ngay giỏ hàng góc trái màn hình, thấy deal đẹp thì săn liền!"',
                 [["KHÔNG PHẢI GIÁ GỐC NGOÀI SHOP", 7], ["MỖI TÀI KHOẢN MỘT MỨC GIÁ", 7], ["BẤM GIỎ HÀNG GÓC TRÁI SĂN LIỀN", 8]],
             ),
             (
                 "USP chi tiết & Chốt đơn",
-                "Same presenter and warehouse. Brings exact product slightly closer to camera showing tidy packaging and solid build quality, nods warmly to close.",
+                "Same presenter and warehouse. Brings exact product slightly closer to camera showing tidy packaging and solid build quality, nods enthusiastically with a radiant, bright, upbeat expression (no frowning, no audible laughter, immediate cut) to close.",
                 f'[0.0-3.6s] "Thiết kế gọn gàng, chất liệu chắc chắn, dùng thực tế cực kỳ tiện lợi." [3.6-7.0s] "Phù hợp dùng hằng ngày cho cả gia đình, đóng gói cẩn thận sạch sẽ." [7.0-10.0s] "Ưu đãi chớp nhoáng hôm nay thôi, hết là về giá gốc các bác nhanh tay nha!"',
                 [["THIẾT KẾ GỌN GÀNG TIỆN LỢI", 6], ["ĐÓNG GÓI CẨN THẬN SẠCH SẼ", 6], ["ƯU ĐÃI HÔM NAY HẾT VỀ GIÁ GỐC", 8]],
             ),
@@ -276,11 +365,12 @@ def build_default_muse_plan(
             f"seated warmly behind a wooden tea consultation table with natural herbal wooden shelves in background, holding the exact product box/bottle from reference image 2 cleanly at chest level. "
             f"Preserve 100% original label and packaging. Natural soft daylight, 50mm f/2.0."
         )
+        comment_text = f"Bác ơi {short_name} dùng có dễ uống và êm bụng không ạ?"
         comment_cfg = {
             "enabled": True,
             "style": "postfully_reply",
             "username": "minh_anh_92",
-            "text": f"Bác ơi {short_name} dùng có dễ uống và êm bụng không ạ?",
+            "text": comment_text,
             "pos_x": "48",
             "pos_y": 840,
             "start_sec": 0.0,
@@ -292,28 +382,28 @@ def build_default_muse_plan(
         }
         raw_scenes = [
             (
-                "Hook trả lời bình luận & Nỗi đau",
-                "Same civilian speaker at wooden tea table holding exact product from reference image. Reads comment warmly, leans in slightly speaking with calm trustworthy tone.",
-                f'[0.0-3.5s] "Chào bạn nha, nhiều cô chú anh chị cũng hỏi mình đúng câu này luôn." [3.5-7.0s] "Cơ thể mệt mỏi hay khó chịu kéo dài khiến sinh hoạt hằng ngày rất bất tiện." [7.0-10.0s] "Đừng chủ quan bỏ qua những tín hiệu nhỏ này mỗi ngày nhé!"',
-                [["NHIỀU NGƯỜI CŨNG HỎI CÂU NÀY", 7], ["MỆT MỎI KÉO DÀI RẤT BẤT TIỆN", 7], ["ĐỪNG CHỦ QUAN BỎ QUA NHÉ", 6]],
+                "Hook đọc bình luận & Trả lời dẫn kịch bản",
+                "Same civilian speaker at wooden tea table holding exact product from reference image. First reads the viewer comment shown on screen aloud clearly, then answers brightly, enthusiastically and crisply with lively energy (no frowning, no audible laughter) into the script.",
+                f'[0.0-4.8s] "{comment_text}" [4.8-9.6s] "Dạ rất dễ dùng và êm bụng bạn nha, ai hay mệt mỏi khó chịu kéo dài đừng chủ quan bỏ qua nhé!"',
+                [[f"BÁC ƠI {short_name.upper()[:18]} DÙNG ÊM KHÔNG", 7], ["DẠ RẤT DỄ DÙNG VÀ ÊM BỤNG NHA", 8], ["ĐỪNG CHỦ QUAN BỎ QUA NHÉ", 6]],
             ),
             (
-                "Giới thiệu sản phẩm hỗ trợ",
-                "Same speaker at wooden tea table raises the exact product cleanly toward camera so packaging stays sharp and steady, calm friendly gestures.",
-                f'[0.0-3.4s] "Mình hay gợi ý mọi người tham khảo ngay {short_name} này." [3.4-6.8s] "Dạng dùng hằng ngày rất nhẹ nhàng, êm dịu, dễ duy trì lâu dài." [6.8-10.0s] "Hỗ trợ chăm sóc sức khoẻ chủ động ngay tại nhà vô cùng tiện lợi."',
-                [[f"THAM KHẢO NGAY {short_name.upper()[:16]}", 6], ["NHẸ NHÀNG ÊM DỊU DỄ DUY TRÌ", 7], ["CHĂM SÓC SỨC KHOẺ TẠI NHÀ", 6]],
+                "Giới thiệu nguồn gốc, thành phần & công năng cốt lõi",
+                "Same speaker at wooden tea table holds exact product cleanly toward camera while explaining authoritative origin standards and active ingredients with expressive 1-on-1 specialist prosody (no frowning, no audible laughter).",
+                f'[0.0-3.4s] "Mình khuyên chọn {short_name} vì nguồn gốc kiểm định chuẩn quốc tế rất minh bạch." [3.4-9.0s] "Bảng hoạt chất cốt lõi phối hợp chuẩn hàm lượng giúp đi sâu hỗ trợ trực diện từ gốc cho sức khỏe."',
+                [[f"CHỌN {short_name.upper()[:18]} CHUẨN QUỐC TẾ", 6], ["HOẠT CHẤT HỖ TRỢ TRỰC DIỆN TỪ GỐC", 7]],
             ),
             (
-                "Thành phần & Cách dùng nhẹ nhàng",
-                "Same speaker counts key points gently on fingers while exact product rests clearly in hand/on wooden tea table, steady framing.",
-                '[0.0-3.5s] "Bảng thành phần lành tính rõ ràng ngay trên bao bì sản phẩm." [3.5-7.0s] "Kết hợp thói quen ăn ngủ điều độ, uống đủ nước mỗi ngày." [7.0-10.0s] "Kiên trì dùng đều đặn là cảm nhận sự thoải mái nhẹ nhàng rõ rệt."',
-                [["THÀNH PHẦN LÀNH TÍNH RÕ RÀNG", 6], ["KẾT HỢP ĂN NGỦ ĐIỀU ĐỘ", 6], ["KIÊN TRÌ DÙNG ĐỀU MỖI NGÀY", 7]],
+                "Tác dụng thực tế & Giải quyết vấn đề sức khỏe",
+                "Same speaker counts key physiological benefits gently on fingers with sincere 1-on-1 specialist counseling emotion while product rests steady in hand.",
+                '[0.0-4.2s] "Các dưỡng chất hiệp đồng nuôi dưỡng và phục hồi nền tảng thể trạng bền vững." [4.2-9.0s] "Hỗ trợ giải quyết rõ rệt tình trạng mệt mỏi, suy giảm sức khỏe khiến sinh hoạt hằng ngày nhẹ nhõm hơn hẳn."',
+                [["DƯỠNG CHẤT HIỆP ĐỒNG PHỤC HỒI SÂU", 7], ["GIẢI QUYẾT MỆT MỎI KHỎE KHOẮN HƠN", 7]],
             ),
             (
-                "Phản hồi tích cực & CTA giỏ trái",
-                "Same speaker smiles warmly, holds exact product steady and gestures gently toward bottom-left corner to close.",
-                '[0.0-3.4s] "Đóng gói quy cách tiết kiệm, khách hàng phản hồi tích cực khen rất nhiều." [3.4-6.8s] "Đang có chương trình ưu đãi rất tốt ngay trong giỏ hàng góc trái." [6.8-10.0s] "Anh chị cần tham khảo chi tiết cứ bấm vào giỏ hàng góc trái nha!"',
-                [["KHÁCH HÀNG PHẢN HỒI TÍCH CỰC", 6], ["ƯU ĐÃI TỐT NGAY GIỎ HÀNG TRÁI", 7], ["BẤM GIỎ HÀNG THAM KHẢO NHA", 6]],
+                "Phản hồi tích cực & Chốt giá tốt hôm nay",
+                "Same speaker maintains a radiant, bright, upbeat enthusiastic expression (no frowning, no audible laughter), holds exact product steady and gestures energetically toward bottom-left corner to cut immediately.",
+                '[0.0-3.4s] "Đóng gói quy cách tiết kiệm, khách hàng phản hồi tích cực khen nhiều lắm nhá." [3.4-6.6s] "Mọi người kéo xuống phần đánh giá đọc là biết thực tế thế nào." [6.6-9.6s] "Bấm vào giỏ hàng bên tay trái, giá tốt các bác tham khảo nha."',
+                [["KHÁCH PHẢN HỒI RẤT TÍCH CỰC", 6], ["BẤM VÀO GIỎ HÀNG BÊN TAY TRÁI", 7], ["GIÁ TỐT CÁC BÁC THAM KHẢO NHA", 7]],
             ),
         ]
         for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
@@ -326,6 +416,852 @@ def build_default_muse_plan(
                     f"[PRODUCTION_CONTEXT] Vertical 9:16, {dur}s. {vis} "
                     f"CLEAN FRAME: Zero burned-in text, zero subtitles, zero watermarks. "
                     f"AUDIO & LIP-SYNC ({voice_desc}, read once cleanly before {dur-0.4:.1f}s): {vo}"
+                ),
+                "subtitle_phrases": phrases,
+            })
+
+    elif tid == "suc_khoe_4_buoc":
+        anchor_prompt = (
+            f"Close-medium 9:16 photorealistic portrait of {char_app} (everyday civilian attire, strictly NO white coat, NO stethoscope, NO medical clinic), "
+            f"seated or standing warmly in a bright cozy home living corner with natural wooden shelves softly in focus, holding the exact product from reference image 2 cleanly at chest level. "
+            f"Preserve 100% original label and packaging. Natural soft daylight, 50mm f/2.0."
+        )
+        disclaimer_cfg = {
+            "enabled": True,
+            "text": "Tác dụng trải nghiệm sản phẩm là của chính tôi.\\nKết quả với mỗi người dùng có thể khác nhau.",
+        }
+        raw_scenes = [
+            (
+                "Bước 1: Mở đầu giữ chân",
+                "Same speaker in cozy home corner holding exact product naturally. Speaks brightly, enthusiastically and energetically in plain everyday tone (radiant joyful demeanor, sparkling eyes, no frowning), direct engaging eye contact catching attention in the first 3 seconds.",
+                '"Các bác hay thức khuya, ngồi làm việc cả ngày khiến cơ thể mệt mỏi, uể oải kéo dài, sinh hoạt hằng ngày thiếu sức sống khó chịu thì dừng lại xem ngay nhé."',
+                [["THỨC KHUYA LÀM VIỆC HAY MỆT MỎI", 7], ["SINH HOẠT NẶNG NỀ DỪNG LẠI NGAY", 7]],
+            ),
+            (
+                "Bước 2: Bất tiện phổ biến & Giải pháp",
+                "Same speaker and warm home setting. Gently lifts the exact product toward camera showing packaging clearly as she introduces its name directly.",
+                f'"Muốn chăm sóc cơ thể nhẹ nhàng, đỡ tốn thời gian lỉnh kỉnh để giữ nếp sinh hoạt thoải mái ngay tại nhà thì các bác tham khảo ngay dòng {short_name} này nhé."',
+                [["CHĂM SÓC NHẸ NHÀNG NGAY TẠI NHÀ", 7], [f"DÙNG NGAY {short_name.upper()[:20]}", 6]],
+            ),
+            (
+                "Bước 3: Trải nghiệm & Sự hỗ trợ thực tế",
+                "Same speaker points lightly to product details while explaining practical benefits and comfortable daily experience in simple words.",
+                '"Dòng này có nguồn gốc kiểm định minh bạch, hội tụ các hoạt chất tinh khiết hàm lượng chuẩn giúp hỗ trợ giải quyết trực diện tình trạng khó chịu và bồi bổ sức khỏe bền vững."',
+                [["NGUỒN GỐC RÕ HOẠT CHẤT TINH KHIẾT", 7], ["HỖ TRỢ GIẢI QUYẾT VẤN ĐỀ TỪ GỐC", 7]],
+            ),
+            (
+                "Bước 4: Tiết kiệm & Gợi mở giỏ hàng",
+                "Same speaker holds a fresh, bright yet serious composed expression (no smiling, no smirking, no faint smile, no laughter) and gestures decisively toward the bottom-left cart icon for an immediate clean cut right after the last word.",
+                '"Thay vì tốn kém nhiều thời gian chi phí bên ngoài thì dùng tại nhà vừa tiết kiệm vừa tiện lợi, bấm vào giỏ hàng bên tay trái, giá tốt các bác tham khảo nha."',
+                [["DÙNG TẠI NHÀ TIẾT KIỆM TIỆN LỢI", 7], ["BẤM GIỎ TRÁI GIÁ TỐT THAM KHẢO NHA", 8]],
+            ),
+        ]
+        for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
+            scenes.append({
+                "scene_number": i,
+                "title": stitle,
+                "duration_sec": dur,
+                "use_product_ref": True,
+                "video_prompt": (
+                    f"[PRODUCTION_CONTEXT] Vertical 9:16, {dur}s. {vis} "
+                    f"CLEAN FRAME: Zero burned-in text, zero subtitles, zero watermarks. "
+                    f"AUDIO & LIP-SYNC ({voice_desc}, natural warm conversational friend-to-friend tone, read each word once cleanly before {dur-0.4:.1f}s): {vo}"
+                ),
+                "subtitle_phrases": phrases,
+            })
+
+    elif tid == "le_anh":
+        anchor_prompt = (
+            f"Close-medium 9:16 photorealistic portrait of {char_app} (everyday civilian attire, strictly NO white coat, NO stethoscope, NO medical clinic), "
+            f"seated or standing in a bright cozy home living corner with wooden shelves softly in focus, holding the exact product from reference image 2 cleanly at chest level. "
+            f"Radiant, bright, upbeat, enthusiastic expression with sparkling eyes and lively warmth (NO frowning, NO stern look). Preserve 100% original label and packaging. Natural daylight, 50mm f/2.0."
+        )
+        disclaimer_cfg = {
+            "enabled": True,
+            "text": "Tác dụng trải nghiệm sản phẩm là của chính tôi.\\nKết quả với mỗi người dùng có thể khác nhau.",
+        }
+        raw_scenes = [
+            (
+                "Phần 1: Mở đầu Em đố bác nào...",
+                "Same speaker in cozy home corner holding exact product steadily. Fresh, bright yet serious composed expression (no smiling, no smirking), crisp decisive direct eye contact right from 0s.",
+                f'"Em đố bác nào hay thức khuya bận rộn, người cứ mệt mỏi khó chịu kéo dài mà dùng qua dòng {short_name} này đều đặn lại không thấy ưng ý nhẹ nhõm rõ rệt đấy."',
+                [["EM ĐỐ BÁC NÀO HAY THỨC KHUYA", 7], ["MỆT MỎI KHÓ CHỊU DÙNG LÀ ƯNG Ý", 7]],
+            ),
+            (
+                "Phần 2: Thành phần chính bình dân",
+                "Same speaker brings exact product forward slightly showing packaging clearly, radiant upbeat enthusiastic expression (no frowning), clear lively hand gestures.",
+                '"Trong này kết hợp các thành phần lành tính rất dễ hiểu, vừa hỗ trợ làm dịu cảm giác khó chịu vừa chăm sóc thể trạng hằng ngày giúp sinh hoạt nhẹ nhàng thoải mái."',
+                [["THÀNH PHẦN TỰ NHIÊN DỄ HIỂU", 7], ["HỖ TRỢ LÀM DỊU CHĂM SÓC HẰNG NGÀY", 7]],
+            ),
+            (
+                "Phần 3: Trải nghiệm thực tế & Tiết kiệm",
+                "Same speaker demonstrates holding and handling packaging visibly at chest level, bright, enthusiastic high-energy expression (no frowning), articulate lively delivery.",
+                '"Dòng này đạt chuẩn kiểm định nguồn gốc rõ ràng, các hoạt chất hiệp đồng tác động sâu giúp cải thiện rõ rệt tình trạng suy giảm thể trạng và nuôi dưỡng cơ thể khỏe khoắn mỗi ngày."',
+                [["NGUỒN GỐC CHUẨN TÁC ĐỘNG SÂU", 7], ["CẢI THIỆN THỂ TRẠNG KHỎE MỖI NGÀY", 7]],
+            ),
+            (
+                "Phần 4: Nên bác nào... & Giỏ hàng giá đổi",
+                "Same speaker keeps a radiant, bright, enthusiastic high-energy expression (no frowning, no audible laughter) and gestures crisply toward the bottom-left cart icon for an instant cut.",
+                '"Nên bác nào hay gặp tình trạng mệt mỏi, khó chịu trong sinh hoạt hằng ngày thì dùng ngay đi các bác nhé, bấm vào giỏ hàng bên tay trái, giá tốt các bác tham khảo nha."',
+                [["NÊN BÁC NÀO GẶP TÌNH TRẠNG DÙNG NGAY", 7], ["BẤM GIỎ TRÁI GIÁ TỐT THAM KHẢO NHA", 8]],
+            ),
+        ]
+        for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
+            scenes.append({
+                "scene_number": i,
+                "title": stitle,
+                "duration_sec": dur,
+                "use_product_ref": True,
+                "video_prompt": (
+                    f"[PRODUCTION_CONTEXT] Vertical 9:16, {dur}s. {vis} "
+                    f"CLEAN FRAME: Zero burned-in text, zero subtitles, zero watermarks. "
+                    f"AUDIO & LIP-SYNC ({voice_desc}, articulate crisp decisive plain everyday tone, NO smiling, NO smirking, NO laughter, read once cleanly before {dur-0.4:.1f}s with immediate cut): {vo}"
+                ),
+                "subtitle_phrases": phrases,
+            })
+
+    elif tid == "hue_hay_ho":
+        p_val = parse_price_vnd((product or {}).get("price"))
+        if p_val is None:
+            canh_phrase = "tầm mấy chục cành"
+        elif p_val < 50_000:
+            canh_phrase = "chưa đến năm mươi cành"
+        elif p_val < 100_000:
+            canh_phrase = "chưa tới một trăm cành"
+        elif p_val < 150_000:
+            canh_phrase = "chưa tới một trăm năm mươi cành"
+        elif p_val < 200_000:
+            canh_phrase = "chưa tới hai trăm cành"
+        else:
+            canh_phrase = f"tầm hơn {max(2, p_val // 100_000)} trăm cành"
+
+        anchor_prompt = (
+            f"Close-medium 9:16 photorealistic portrait of {char_app} (everyday civilian attire, strictly NO white coat, NO stethoscope, NO medical clinic), "
+            f"seated or standing in a bright cozy home living corner holding the exact product from reference image 2 cleanly at chest level. "
+            f"Radiant, bright, upbeat, enthusiastic expression with sparkling eyes and lively warmth (NO frowning, NO stern look). Preserve 100% original packaging. Natural daylight, 50mm f/2.0."
+        )
+        disclaimer_cfg = {
+            "enabled": True,
+            "text": "Tác dụng trải nghiệm sản phẩm là của chính tôi.\\nKết quả với mỗi người dùng có thể khác nhau.",
+        }
+        raw_scenes = [
+            (
+                "Phần 1: Neo giá thực tế + Tình trạng quen thuộc",
+                "Same speaker in cozy home corner holding exact product steadily, radiant, bright, enthusiastic high-energy face (no frowning), lively engaging eye contact from 0s.",
+                f'"Mức giá chỉ {canh_phrase} cho dòng {short_name} chính hãng nha các bác. Ai sinh hoạt hằng ngày hay thấy mỏi mệt, bí bách khó chịu thì dừng lại xem ngay nhé."',
+                [[f"CHỈ {canh_phrase.upper()[:24]}", 6], ["KHÓ CHỊU HẰNG NGÀY DỪNG XEM NGAY", 7]],
+            ),
+            (
+                "Phần 2: Hướng dẫn dùng cụ thể + Ví von dân dã",
+                "Same speaker demonstrates holding and applying packaging clearly with crisp decisive hand gestures, radiant, upbeat, enthusiastic high-energy expression (no frowning).",
+                '"Sản phẩm có nguồn gốc xuất xứ đạt chuẩn kiểm định nghiêm ngặt, bảng thành phần giàu hoạt chất tinh khiết giúp bồi bổ chuyên sâu và tăng cường nền tảng sức khỏe rất rõ rệt."',
+                [["NGUỒN GỐC ĐẠT CHUẨN KIỂM ĐỊNH", 6], ["HOẠT CHẤT TINH KHIẾT BỒI BỔ SÂU", 7]],
+            ),
+            (
+                "Phần 3: Công năng & Giải quyết vấn đề sức khỏe",
+                "Same speaker counts key physiological benefits crisply on fingers with sincere 1-on-1 specialist counseling emotion while holding product steadily.",
+                '"Cơ chế hiệp đồng của các dưỡng chất hỗ trợ giải quyết trực diện những vấn đề mỏi mệt, thiếu hụt vi chất kéo dài, giúp cơ thể dẻo dai và phục hồi sinh lực bền vững."',
+                [["CƠ CHẾ HIỆP ĐỒNG GIẢI QUYẾT TỪ GỐC", 7], ["GIÚP CƠ THỂ DẺO DAI BỀN VỮNG", 7]],
+            ),
+            (
+                "Phần 4: Chốt trợ giá hôm nay & Giỏ trái",
+                "Same speaker maintains a radiant, upbeat, enthusiastic high-energy expression (no frowning, no audible laughter) and points crisply toward bottom-left cart icon on final words.",
+                f'"Hôm nay đang có trợ giá chỉ {canh_phrase}, hết ưu đãi hôm nay giá sẽ thay đổi, bấm vào giỏ hàng bên tay trái, giá tốt các bác tham khảo nha."',
+                [[f"TRỢ GIÁ HÔM NAY CHỈ {canh_phrase.upper()[:18]}", 7], ["BẤM GIỎ TRÁI GIÁ TỐT THAM KHẢO NHA", 8]],
+            ),
+        ]
+        for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
+            scenes.append({
+                "scene_number": i,
+                "title": stitle,
+                "duration_sec": dur,
+                "use_product_ref": True,
+                "video_prompt": (
+                    f"[PRODUCTION_CONTEXT] Vertical 9:16, {dur}s. {vis} "
+                    f"CLEAN FRAME: Zero burned-in text, zero subtitles, zero watermarks. "
+                    f"AUDIO & LIP-SYNC ({voice_desc}, vibrant, upbeat, enthusiastic high-energy plain everyday tone, radiant joyful warmth, NO audible laughter, immediate cut at end): {vo}"
+                ),
+                "subtitle_phrases": phrases,
+            })
+
+    elif tid in ("hung_beo", "gia_dung_doi_thoai_tro_gia"):
+        p_val = parse_price_vnd((product or {}).get("price"))
+        if p_val is not None and p_val > 0:
+            ceil_k = max(30, ((p_val + 9_999) // 10_000) * 10)
+            sale_num = f"{ceil_k} nghìn"
+            orig_k = int(ceil_k * 2.5 // 100 * 100) or (ceil_k * 2)
+            orig_num = f"{orig_k // 1000} triệu {(orig_k % 1000)} nghìn" if orig_k >= 1000 and (orig_k % 1000) else (f"{orig_k // 1000} triệu" if orig_k >= 1000 else f"{orig_k} nghìn")
+        else:
+            sale_num = "350 nghìn"
+            orig_num = "1 triệu 300 nghìn"
+        anchor_prompt = (
+            f"Close-medium 9:16 photorealistic portrait of {char_app} in neat everyday home attire inside a bright modern living room corner, "
+            f"standing or seated cleanly beside/holding the exact product from reference image 2 at true-to-life 1:1 scale. "
+            f"Radiant, bright, upbeat, enthusiastic expression with sparkling eyes (NO frowning, NO stern look). Preserve 100% original design and label. Natural daylight, 50mm f/2.0."
+        )
+        raw_scenes = [
+            (
+                "Phần 1: Hook đối thoại mua 10 cái + Neo giá trợ giá",
+                "Same speaker in bright modern living room holding/beside exact product, radiant, bright, upbeat enthusiastic eye contact (no frowning) gesturing crisply toward bottom-left cart.",
+                f'"Nếu đúng {sale_num} tao mua mười cái. Bác mua một cái thôi em cảm ơn rồi. Chưa tới {sale_num} đâu ạ, giá gốc {orig_num}, tùy nick có mã trợ giá ở giỏ trái đó."',
+                [[f"CHƯA TỚI {sale_num.upper()}", 7], ["SĂN MÃ TRỢ GIÁ GIỎ GÓC TRÁI", 7]],
+            ),
+            (
+                "Phần 2: Ngoại hình sang trọng + Thông số nổi bật",
+                "Same speaker brings camera attention clearly onto the exact product's sleek design in home setting while pointing out key build specs in lively engaging tone.",
+                f'"Mẫu {short_name} này thiết kế sang trọng gọn đẹp, để phòng khách hay phòng bếp đều hợp mắt các bác ơi. Thông số tối ưu giúp vận hành êm ái và hiệu quả rõ rệt."',
+                [["THIẾT KẾ SANG TRỌNG ĐỂ ĐÂU CŨNG ĐẸP", 7], ["VẬN HÀNH ÊM ÁI HIỆU QUẢ RÕ RỆT", 7]],
+            ),
+            (
+                "Phần 3: Tiện ích điều khiển + Cấp độ & Độ bền",
+                "Same speaker demonstrates operating controls cleanly on the exact product while explaining multi-level adjustment and durable everyday power efficiency.",
+                '"Thao tác sử dụng rất tiện với nhiều mức linh hoạt từ nhẹ nhàng tới mạnh mẽ, chất liệu hoàn thiện chắc chắn bền bỉ lâu dài để cả nhà yên tâm dùng hằng ngày."',
+                [["NHIỀU CẤP ĐỘ ĐIỀU CHỈNH TIỆN LỢI", 7], ["TIẾT KIỆM ĐIỆN BỀN BỈ LÂU DÀI", 7]],
+            ),
+            (
+                "Phần 4: Chốt trợ giá tùy nick & Giới hạn hôm nay",
+                "Same speaker maintains a radiant, upbeat, enthusiastic expression (no frowning, no audible laughter) and gestures decisively toward the bottom-left cart icon to close cleanly.",
+                f'"Hôm nay có trợ giá tùy nick chưa tới {sale_num}, hết ưu đãi hôm nay giá sẽ đổi, bấm vào giỏ hàng bên tay trái, giá tốt các bác tham khảo nha."',
+                [[f"TRỢ GIÁ TÙY NICK CHƯA TỚI {sale_num.upper()[:16]}", 7], ["BẤM GIỎ TRÁI GIÁ TỐT THAM KHẢO NHA", 8]],
+            ),
+        ]
+        for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
+            scenes.append({
+                "scene_number": i,
+                "title": stitle,
+                "duration_sec": dur,
+                "use_product_ref": True,
+                "video_prompt": (
+                    f"[PRODUCTION_CONTEXT] Vertical 9:16, {dur}s. {vis} "
+                    f"CLEAN FRAME: Zero burned-in text, zero subtitles, zero watermarks. "
+                    f"AUDIO & LIP-SYNC ({voice_desc}, vibrant, upbeat, enthusiastic high-energy plain everyday conversational tone, radiant joyful warmth, NO audible laughter, immediate cut at end): {vo}"
+                ),
+                "subtitle_phrases": phrases,
+            })
+
+    elif tid == "gia_dung_thuc_chien":
+        p_val = parse_price_vnd((product or {}).get("price"))
+        if p_val is not None and p_val > 0:
+            if p_val <= 99_000:
+                ceil_vnd = ((max(20_000, p_val) + 9_999) // 10_000) * 10_000
+                if 85_000 <= p_val <= 99_000:
+                    ceil_vnd = 100_000
+            else:
+                ceil_vnd = ((p_val + 49_999) // 50_000) * 50_000
+            exact_k_vnd = max(10_000, round(p_val / 1000) * 1000)
+        else:
+            ceil_vnd = 100_000
+            exact_k_vnd = 96_000
+
+        if ceil_vnd <= 50_000:
+            store_high_vnd, store_mid1_vnd, store_mid2_vnd = 200_000, 150_000, 100_000
+        elif ceil_vnd <= 100_000:
+            store_high_vnd, store_mid1_vnd, store_mid2_vnd = 300_000, 200_000, 150_000
+        elif ceil_vnd <= 150_000:
+            store_high_vnd, store_mid1_vnd, store_mid2_vnd = 500_000, 300_000, 200_000
+        elif ceil_vnd <= 250_000:
+            store_high_vnd, store_mid1_vnd, store_mid2_vnd = 700_000, 500_000, 350_000
+        else:
+            store_high_vnd = int(round(max(ceil_vnd * 3, 1_000_000) / 100_000) * 100_000)
+            if 950_000 <= store_high_vnd <= 1_150_000:
+                store_high_vnd = 1_000_000
+            store_mid1_vnd = int(round((ceil_vnd * 2) / 100_000) * 100_000)
+            store_mid2_vnd = int(round((ceil_vnd * 1.5) / 100_000) * 100_000)
+
+        ceil_w = int_to_vietnamese_words(ceil_vnd)
+        exact_w = int_to_vietnamese_words(exact_k_vnd)
+        high_w = int_to_vietnamese_words(store_high_vnd)
+        mid1_w = int_to_vietnamese_words(store_mid1_vnd)
+        mid2_w = int_to_vietnamese_words(store_mid2_vnd)
+        # Extract crisp 3-word core product noun phrase without dangling numbers/units
+        base_title_clean = re.sub(r"^(combo\s+\d+\s+|bộ\s+\d+\s+)", "", short_name.strip(), flags=re.I)
+        core_tokens = []
+        for tk in base_title_clean.split():
+            if re.search(r"\d", tk):
+                break
+            core_tokens.append(tk)
+            if len(core_tokens) >= 3:
+                break
+        if len(core_tokens) < 2:
+            core_tokens = numbers_to_vietnamese_words(short_name).split()[:3]
+        clean_short = numbers_to_vietnamese_words(" ".join(core_tokens))
+
+        archetype = classify_household_archetype(product, custom_topic or "")
+        arch_order = [
+            "tabletop_hand_tool",
+            "combo_stack_tabletop",
+            "floor_appliance_living",
+            "standing_rack_furniture",
+            "wall_curtain_decor",
+            "flexible_footwear_wearable",
+            "consumable_wipe_household",
+        ]
+        arch_offset = arch_order.index(archetype) if archetype in arch_order else 0
+
+        topic_low = (custom_topic or "").lower()
+        pid_str = f"{(product or {}).get('product_id') or ''}|{short_name}|{topic_low}"
+        pid_seed = sum((idx + 1) * ord(c) for idx, c in enumerate(pid_str))
+
+        # 10 distinct opening Hooks learned from all 19 sample videos in Video\Gia dụng
+        explicit_hook = None
+        for hk_n in range(10, 0, -1):
+            if f"hook{hk_n}" in topic_low or f"hook {hk_n}" in topic_low:
+                explicit_hook = hk_n - 1
+                break
+        if explicit_hook is not None:
+            h_idx = explicit_hook
+        elif "mười cái" in topic_low or "thách giá" in topic_low:
+            h_idx = 0
+        elif "tùy từng nick" in topic_low or "tùy tài khoản" in topic_low or "lệch giá" in topic_low:
+            h_idx = 1
+        elif "đừng mua" in topic_low:
+            h_idx = 2
+        elif "đếm combo" in topic_low or "tặng thêm" in topic_low:
+            h_idx = 4
+        elif "chợ" in topic_low or "nhanh hỏng" in topic_low:
+            h_idx = 5
+        elif "chục năm" in topic_low or "truyền đời" in topic_low:
+            h_idx = 6
+        elif "từ nay" in topic_low or "bất tiện" in topic_low:
+            h_idx = 7
+        elif "tiền triệu" in topic_low or "khoan đục" in topic_low:
+            h_idx = 8
+        elif "ngày cuối" in topic_low or "sàn trợ giá" in topic_low:
+            h_idx = 9
+        else:
+            h_idx = (pid_seed + arch_offset * 3) % 10
+
+        b_idx = (pid_seed // 7 + arch_offset) % 2
+        c_idx = (pid_seed // 11 + arch_offset * 2) % 4
+
+        if h_idx == 0:
+            comment_q = numbers_to_vietnamese_words(f"Nếu đúng mẫu {clean_short} này mà {exact_w} anh mua hẳn mười cái luôn")
+            comment_cfg = {
+                "enabled": True,
+                "style": "postfully_reply",
+                "username": "anh_tuan_hn",
+                "text": comment_q,
+                "pos_x": "center",
+                "pos_y": 660,
+                "start_sec": 0.0,
+                "end_sec": 4.2,
+            }
+            hook_vo = (
+                f'"Nếu đúng {exact_w} anh mua mười cái luôn! Bác lấy một cái là em vui rồi, '
+                f'hôm nay tùy tài khoản còn chưa tới {ceil_w} ở giỏ góc trái nhé."'
+            )
+            hook_sub = [[f"CHUẨN GIÁ {exact_w.upper()[:20]}", 6], ["BẤM GIỎ GÓC TRÁI SĂN LIỀN NHÉ", 7]]
+        elif h_idx == 1:
+            comment_q = numbers_to_vietnamese_words(f"Sao giới thiệu chưa tới {ceil_w} mà bấm vào lại thấy {high_w}")
+            comment_cfg = {
+                "enabled": True,
+                "style": "postfully_reply",
+                "username": "minh_hoang_89",
+                "text": comment_q,
+                "pos_x": "center",
+                "pos_y": 660,
+                "start_sec": 0.0,
+                "end_sec": 4.2,
+            }
+            hook_vo = (
+                f'"Sao bảo chưa tới {ceil_w} mà bấm vào thấy {high_w}? Dạ tùy từng tài khoản mới có mã trợ giá thôi, '
+                f'các bác vào giỏ góc trái săn liền nhé."'
+            )
+            hook_sub = [["TÙY TỪNG TÀI KHOẢN CÓ TRỢ GIÁ", 7], [f"CHƯA TỚI {ceil_w.upper()[:18]} Ở GIỎ TRÁI", 7]]
+        elif h_idx == 2:
+            hook_vo = (
+                f'"{high_w.capitalize()} đừng mua nha, {mid1_w} đừng mua, {mid2_w} cũng đừng mua ạ! '
+                f'Trên kênh em hôm nay trợ giá chưa tới {ceil_w} ở giỏ góc trái thôi."'
+            )
+            hook_sub = [[f"{high_w.upper()[:18]} ĐỪNG CÓ MUA NHA", 6], [f"HÔM NAY CHƯA TỚI {ceil_w.upper()[:18]}", 6]]
+        elif h_idx == 3:
+            hook_vo = (
+                f'"Mua lẻ bên ngoài đã đắt đỏ, nay trả {mid1_w} các bác cũng đừng vội mua nha! '
+                f'Kênh em hôm nay trợ giá mẫu {clean_short} chưa tới {ceil_w} thôi ạ."'
+            )
+            hook_sub = [["ĐỪNG VỘI MUA LẺ GIÁ ĐẮT ĐỎ", 6], [f"TRỢ GIÁ SÂU CHƯA TỚI {ceil_w.upper()[:16]}", 7]]
+        elif h_idx == 4:
+            hook_vo = (
+                f'"Một điểm cộng này, hai điểm cộng này, nguyên mẫu {clean_short} chắc chắn trên tay em đây! '
+                f'Ngoài tiệm bán đắt mà kênh em trợ giá chưa tới {ceil_w} ạ."'
+            )
+            hook_sub = [["NGUYÊN MẪU ĐẦY ĐẶN TRÊN TAY", 6], [f"KÊNH EM TRỢ GIÁ CHƯA TỚI {ceil_w.upper()[:14]}", 7]]
+        elif h_idx == 5:
+            hook_vo = (
+                f'"Ngày thường ra chợ vài chục nghìn chỉ mua được loại mỏng dùng dăm bữa đã hỏng, '
+                f'còn hôm nay kênh em trợ giá {clean_short} dày dặn chưa tới {ceil_w} ạ."'
+            )
+            hook_sub = [["HÀNG CHỢ MỎNG NHẸ NHANH HỎNG", 6], [f"MẪU DÀY DẶN CHƯA TỚI {ceil_w.upper()[:16]}", 7]]
+        elif h_idx == 6:
+            hook_vo = (
+                f'"Độ bền dùng suốt nhiều năm trong nhà vẫn sáng đẹp luôn các bác ơi! '
+                f'Mẫu {clean_short} dày dặn thế này mà hôm nay kênh em chưa tới {ceil_w} thôi ạ."'
+            )
+            hook_sub = [["ĐỘ BỀN BỈ SUỐT NHIỀU NĂM", 6], [f"HÔM NAY CHƯA TỚI {ceil_w.upper()[:18]}", 7]]
+        elif h_idx == 7:
+            hook_vo = (
+                f'"Từ nay ở nhà các bác hết lo cảnh bất tiện hay bừa bộn mỗi ngày nữa nha! '
+                f'Đã có mẫu {clean_short} tiện gọn mà hôm nay chưa tới {ceil_w} ạ."'
+            )
+            hook_sub = [["TỪ NAY HẾT LO BẤT TIỆN Ở NHÀ", 6], [f"THIẾT KẾ CHUẨN CHƯA TỚI {ceil_w.upper()[:15]}", 7]]
+        elif h_idx == 8:
+            hook_vo = (
+                f'"Thay vì tốn tiền triệu hay mất công lắp đặt rườm rà chưa chắc ưng ý, '
+                f'giờ các bác chỉ cần chưa tới {ceil_w} là có ngay mẫu {clean_short} cực tiện."'
+            )
+            hook_sub = [["KHÔNG TỐN KÉM KHÔNG RƯỜM RÀ", 6], [f"CHỈ CHƯA TỚI {ceil_w.upper()[:18]} CỰC TIỆN", 7]]
+        else:
+            hook_vo = (
+                f'"Trợ giá sâu chỉ mở duy nhất ngày hôm nay thôi các bác ơi! '
+                f'Mẫu {clean_short} đang ưu đãi chưa tới {ceil_w}, các bác bấm giỏ góc trái săn liền nhé."'
+            )
+            hook_sub = [["TRỢ GIÁ DUY NHẤT NGÀY HÔM NAY", 7], [f"CHƯA TỚI {ceil_w.upper()[:18]} Ở GIỎ TRÁI", 7]]
+
+        scale_lock = estimate_product_physical_scale(product)
+        face_lock = (
+            f"{char_app} (bright, fresh, wide-awake, high-energy non-smiling commercial presenter face — "
+            f"STRICTLY NO smiling, NO grinning, NO laughing, lips closed naturally). "
+        )
+
+        # 7 Archetype-specific Settings, Camera Angles, Camera Movements, Physical Gestures & Non-Repetitive Scripts
+        if archetype == "combo_stack_tabletop":
+            anchor_prompt = (
+                f"Vertical 9:16 photorealistic waist-up tabletop medium shot with a subtle 5-degree downward tabletop angle "
+                f"behind a warm rustic wood-grain home dining table, cozy curtain and green indoor plant backdrop in soft bokeh. "
+                f"{face_lock}"
+                f"Resting neatly on the wooden table in front of the presenter is the EXACT unboxed 1:1 physical product set from reference image 2 "
+                f"(strictly NO cardboard shipping box, NO promotional badges) with the presenter's hands holding/presenting the hero piece naturally. {scale_lock} "
+                f"Warm natural studio key-light, 35mm f/2.2, zero text overlays, zero watermarks."
+            )
+            vis1 = (
+                "Steady 9:16 waist-up wooden-tabletop shot. WOOD-TABLE-DEMO: Presenter taps and counts the physical unboxed 1:1 product set cleanly on the wooden table "
+                "with energetic rhythm, lifts the hero piece slightly at chest height to reveal its real volume, then points crisply downward toward the bottom-left cart corner."
+            )
+            vis2 = (
+                "Steady 9:16 wooden-tabletop medium shot. WOOD-TABLE-DEMO: Presenter lifts and tilts/separates the hero basin, bowl, or platter at chest height "
+                "to showcase its deep capacity, thick sturdy rim, and balanced base, then sets it smoothly back onto the wooden table without any wobble."
+            )
+            vis3 = (
+                "Steady 9:16 wooden-tabletop shot with foreground push-in. WOOD-TABLE-DEMO: Presenter brings the hero piece forward closer to the camera lens (~20cm) "
+                "and traces the smooth rounded rim, deep inner contour, and solid bottom support with the free hand to prove durable family-grade build."
+            )
+            vis4 = (
+                "Steady 9:16 waist-up wooden-tabletop shot. WOOD-TABLE-DEMO: Presenter rests one hand cleanly on the complete 1:1 product set on the wooden table, "
+                "raises one index finger earnestly on the today-only price notice, and points downward toward the bottom-left cart corner."
+            )
+            if b_idx == 0:
+                p2_vo = f'"Ngoài chợ mua lẻ mẫu {clean_short} cũng tốn tầm {high_w}, mà kênh em trợ giá quá hời. Thiết kế lòng sâu dày dặn, đặt lên bàn đứng cực vững chãi."'
+                p3_vo = '"Các bác nhìn kỹ phần vành và đáy này, chất liệu dày cứng cáp, bo viền trơn mịn dễ rửa. Mua dùng bày biện hay sơ chế đồ ăn trong bếp tiện lắm."'
+            else:
+                p2_vo = f'"Ngoài tiệm bộ {clean_short} dày thế này bán tầm {high_w}, nay kênh em ưu đãi sâu. Kích thước vừa vặn, lòng rộng giúp đựng đồ hay rửa thực phẩm cực gọn."'
+                p3_vo = '"Từng đường bo viền rất sắc nét, cầm đầm tay chứ không mỏng ọp ẹp như hàng chợ đâu nha. Sắm dùng hàng ngày cho cả gia đình ông bà đều ưng ý."'
+            p2_sub = [[f"NGOÀI TIỆM BÁN TẦM {high_w.upper()[:16]}", 6], ["LÒNG SÂU DÀY DẶN ĐỨNG CỰC VỮNG", 7]]
+            p3_sub = [["BO VIỀN TRƠN MỊN DỄ VỆ SINH", 7], ["CẦM ĐẦM TAY DÙNG CẢ NHÀ CỰC TIỆN", 7]]
+
+        elif archetype == "floor_appliance_living":
+            anchor_prompt = (
+                f"Vertical 9:16 photorealistic medium-wide living-room shot inside a tidy modern Vietnamese living room with a sleek sofa, clean floor rug, and warm ambient decor. "
+                f"{face_lock}"
+                f"Positioned right beside the presenter at its true real-world full height/scale is the EXACT unboxed 1:1 household appliance from reference image 2 "
+                f"(strictly NO cardboard box, NO text banners), fully visible from base to top. {scale_lock} "
+                f"Crisp natural home lighting, 35mm f/2.4, zero text overlays, zero watermarks."
+            )
+            vis1 = (
+                "Vertical 9:16 medium-wide living-room shot. SPACE-INSTALL-DEMO: Both presenter and the full-scale 1:1 unboxed appliance operating smoothly beside them are clearly framed; "
+                "presenter gestures toward the sleek appliance on the price-subsidy hook and points decisively downward toward the bottom-left cart corner."
+            )
+            vis2 = (
+                "Smooth camera push-in to 9:16 medium shot framing the active upper working section of the 1:1 appliance beside the presenter. SPACE-INSTALL-DEMO: "
+                "Presenter extends an open palm smoothly to demonstrate wide, quiet, even performance across the entire room space."
+            )
+            vis3 = (
+                "Medium close-up 9:16 shot framing the appliance's control panel/head and presenter's hands. SPACE-INSTALL-DEMO: "
+                "Presenter presses the remote control or touch speed/mode buttons directly, highlighting effortless multi-level adjustment and energy-saving durability."
+            )
+            vis4 = (
+                "Medium-wide 9:16 living-room framing showing the full 1:1 appliance beside the presenter. SPACE-INSTALL-DEMO: "
+                "Presenter raises one index finger earnestly on the today-only account-subsidy reminder and points cleanly downward toward the bottom-left cart corner."
+            )
+            if b_idx == 0:
+                p2_vo = f'"Ngoài siêu thị mẫu {clean_short} bán tầm {high_w}, mà hôm nay kênh em trợ giá sâu. Máy vận hành êm ái, tỏa đều khắp căn phòng rộng mà rất tiết kiệm điện."'
+                p3_vo = '"Các bác nhìn cụm điều khiển này, chỉnh nhiều cấp độ trực tiếp hoặc bấm từ xa cực nhàn. Động cơ bền bỉ, đặt phòng khách hay phòng ngủ đều sang trọng."'
+            else:
+                p2_vo = f'"Bình thường sắm {clean_short} chính hãng tốn tầm {high_w}, nay trên kênh em giá quá tốt. Kiểu dáng gọn đẹp trang nhã, bật chạy êm ru không gây ồn khó chịu."'
+                p3_vo = '"Từng chế độ phản hồi rất nhạy, người lớn tuổi trong nhà cũng thao tác dễ dàng ngay. Linh kiện chắc chắn, cắm điện dùng bền bỉ suốt nhiều năm liền."'
+            p2_sub = [[f"NGOÀI SIÊU THỊ TẦM {high_w.upper()[:16]}", 6], ["VẬN HÀNH ÊM ÁI TIẾT KIỆM ĐIỆN", 7]]
+            p3_sub = [["ĐIỀU KHIỂN NHẠY NHIỀU CẤP ĐỘ", 7], ["ĐẶT PHÒNG KHÁCH PHÒNG NGỦ ĐỀU SANG", 7]]
+
+        elif archetype == "standing_rack_furniture":
+            anchor_prompt = (
+                f"Vertical 9:16 photorealistic full-body wide room shot inside a bright spacious wood-floor home utility/balcony room. "
+                f"{face_lock}"
+                f"Standing naturally right beside/behind the EXACT full-size 1:1 unboxed standing rack/furniture from reference image 2 "
+                f"(fully visible from floor wheels/legs to top bar, strictly NO cardboard box). {scale_lock} "
+                f"Bright clean daylight, 28mm f/2.8, zero text overlays, zero watermarks."
+            )
+            vis1 = (
+                "Full-body wide 9:16 wood-floor room shot. SPACE-INSTALL-DEMO: Presenter grips the upper frame of the full-size 1:1 rack, "
+                "rolls or shifts it smoothly on the floor to prove effortless stability and mobility, then points downward toward the bottom-left cart corner."
+            )
+            vis2 = (
+                "Medium-wide 9:16 shot. SPACE-INSTALL-DEMO: Presenter demonstrates extending/adjusting the horizontal span of the 1:1 rack "
+                "and taps the thick rust-resistant metal tubes firmly to prove heavy load-bearing strength indoors or on a sunny balcony."
+            )
+            vis3 = (
+                "Smooth camera push-in to knees-to-head 9:16 medium shot. SPACE-INSTALL-DEMO: Presenter demonstrates folding the smart support joints "
+                "neatly inward to show how compactly the entire frame collapses for corner storage when not in use."
+            )
+            vis4 = (
+                "Full-body wide 9:16 shot standing beside the sturdy 1:1 rack. SPACE-INSTALL-DEMO: "
+                "Presenter raises one index finger earnestly on the today-only promo notice and points decisively downward toward the bottom-left cart corner."
+            )
+            if b_idx == 0:
+                p2_vo = f'"Ngoài tiệm mẫu {clean_short} khung dày này bán tầm {high_w}. Chất liệu thép sáng khỏe chịu lực tốt, để ban công nắng mưa hay sân vườn đều không lo han gỉ."'
+                p3_vo = '"Điểm hay là kéo rộng thu gọn cực linh hoạt, không dùng nữa các bác gập phẳng cất sát góc tường. Chân đế di chuyển trơn tru, tiết kiệm diện tích tối đa."'
+            else:
+                p2_vo = f'"Nhà bác nào ở chung cư hay nhà phố dùng {clean_short} tiện hơn hẳn loại cồng kềnh. Khung ống dày dặn cứng cáp, treo nhiều đồ nặng vẫn đứng cực vững."'
+                p3_vo = '"Các khớp nối thiết kế thông minh, mở ra dùng hay gập gọn lại chỉ mất vài giây thôi các bác ạ. Vừa thoáng gọn nhà cửa vừa bền bỉ suốt nhiều năm."'
+            p2_sub = [["KHUNG THÉP DÀY CHỊU LỰC CỰC TỐT", 7], ["NẮNG MƯA BAN CÔNG KHÔNG LO HAN GỈ", 7]]
+            p3_sub = [["KÉO RỘNG GẬP GỌN CHỈ VÀI GIÂY", 7], ["CẤT GÓC TƯỜNG TIẾT KIỆM DIỆN TÍCH", 7]]
+
+        elif archetype == "wall_curtain_decor":
+            anchor_prompt = (
+                f"Vertical 9:16 photorealistic medium-wide 15-degree 3/4 standing interior shot showing the presenter standing beside a clean home window or interior wall "
+                f"where the EXACT 1:1 unboxed curtain, artwork, or wall decor from reference image 2 is cleanly mounted in full flat view (strictly NO packaging bag/box). "
+                f"{face_lock}{scale_lock} "
+                f"Soft natural interior lighting, 35mm f/2.4, zero text overlays, zero watermarks."
+            )
+            vis1 = (
+                "Medium-wide 9:16 interior wall/window shot. SPACE-INSTALL-DEMO: Presenter sweeps an open hand across the full mounted 1:1 curtain/wall decor "
+                "to highlight its rich elegant drape and instant room upgrade, then points crisply downward toward the bottom-left cart corner."
+            )
+            vis2 = (
+                "Medium close-up 9:16 texture inspection shot. SPACE-INSTALL-DEMO: Presenter pinches and rubs the thick multi-layer fabric or waterproof silk surface "
+                "between fingers near the camera so viewers clearly see the dense weave, crisp pattern, and soft premium finish."
+            )
+            vis3 = (
+                "Medium 9:16 installation demo shot. SPACE-INSTALL-DEMO: Presenter smooths the upper peel-and-stick mounting edge firmly onto the wall/window frame "
+                "showing zero-drill convenience, then gathers/styles the tieback or traces the balanced decorative layout cleanly."
+            )
+            vis4 = (
+                "Medium-wide 9:16 standing interior shot beside the neatly mounted 1:1 product. SPACE-INSTALL-DEMO: "
+                "Presenter raises one index finger earnestly on the today-only promo notice and points downward toward the bottom-left cart corner."
+            )
+            if b_idx == 0:
+                p2_vo = f'"Bề mặt mẫu {clean_short} dệt dày dặn nhiều lớp, họa tiết sắc nét làm sang hẳn căn phòng các bác ạ. Chắn nắng cản nhiệt hay chống ẩm bụi đều rất hiệu quả."'
+                p3_vo = '"Các bác không cần khoan đục tường vất vả đâu, có sẵn phụ kiện dán bám chắc lên tường, gỗ hay kính. Lắp xong trong vài phút, vừa lịch sự vừa bền màu."'
+            else:
+                p2_vo = f'"Thay vì thuê thợ lắp tốn tiền triệu, mẫu {clean_short} lên form phẳng đẹp ấm cúng ngay. Chất liệu dày mềm cao cấp, lau chùi vệ sinh hàng ngày rất nhàn."'
+                p3_vo = '"Phụ kiện đi kèm bám chắc trên mọi bề mặt, muốn vén gọn đón sáng hay trang trí phòng đều tiện. Trong giỏ hàng đang có đủ kích thước cho các bác chọn."'
+            p2_sub = [["CHẤT LIỆU DÀY DẶN LÊN FORM SANG", 7], ["CHẮN NẮNG CHỐNG ẨM CỰC HIỆU QUẢ", 7]]
+            p3_sub = [["DÁN CHẮC KHÔNG CẦN KHOAN ĐỤC TƯỜNG", 7], ["LẮP NHANH VÀI PHÚT ĐỦ KÍCH THƯỚC", 7]]
+
+        elif archetype == "flexible_footwear_wearable":
+            anchor_prompt = (
+                f"Vertical 9:16 photorealistic shallow-DOF (f/2.0) studio display-table medium close-up with warm wood and botanical bokeh backdrop. "
+                f"{face_lock}"
+                f"Above the clean display table at chest-foreground height (~20cm from lens), the presenter holds the EXACT unboxed 1:1 product from reference image 2 "
+                f"razor-sharp in center foreground (strictly NO shoebox, NO watchbox, NO text stickers). {scale_lock} "
+                f"Crisp studio key-light highlighting material texture, zero text overlays, zero watermarks."
+            )
+            vis1 = (
+                "Locked tripod 9:16 foreground-hero tabletop shot. FORE-MACRO ACTION: Presenter tilts the razor-sharp 1:1 unboxed item in the center foreground (~20cm from lens) "
+                "to showcase its clean molded silhouette and premium finish, then points crisply downward toward the bottom-left cart corner."
+            )
+            vis2 = (
+                "Locked tripod 9:16 shallow-DOF shot. FORE-MACRO ACTION: Using both hands in the sharp foreground, presenter actively flexes/compresses the resilient body "
+                "(or taps the scratch-resistant surface and strap) to prove solid one-piece durability and comfortable daily wear."
+            )
+            vis3 = (
+                "Locked tripod 9:16 macro detail shot. FORE-MACRO ACTION: Presenter turns the underside/sole or key functional face straight toward the camera lens (~18cm) "
+                "and traces the anti-slip grooves, water-resistant finish, and ergonomic contour directly with the index finger."
+            )
+            vis4 = (
+                "Locked tripod 9:16 foreground-hero tabletop shot. FORE-MACRO ACTION: Presenter holds the 1:1 item cleanly in center foreground, "
+                "raises one index finger earnestly on the today-only subsidy notice, and points downward toward the bottom-left cart corner."
+            )
+            if b_idx == 0:
+                p2_vo = f'"Mẫu {clean_short} hoàn thiện nguyên khối dày dặn, dẻo dai êm ái chứ không cứng giòn nhanh hỏng như hàng chợ. Mang vào ôm vừa vặn, dùng cả ngày vẫn nhẹ tênh."'
+                p3_vo = '"Các bác nhìn kỹ mặt chi tiết và phần đế này, chống trơn trượt chống bám nước cực kỳ an tâm. Đi mưa rửa nước thoải mái, đi làm hay đi chơi đều hợp."'
+            else:
+                p2_vo = f'"Ngoài cửa hàng mẫu {clean_short} chuẩn xịn bán tầm {high_w}, mà hôm nay kênh em trợ giá sâu. Chất liệu cao cấp bền màu, không bong tróc hay xuống form đâu ạ."'
+                p3_vo = '"Từng đường nét gia công tỉ mỉ, thoáng nhẹ không gây bí hay cấn đau khi dùng liên tục mỗi ngày. Kiểu dáng thanh lịch tôn dáng, đủ phân loại cho các bác chọn."'
+            p2_sub = [["HOÀN THIỆN DÀY DẶN ÊM ÁI BỀN BỈ", 7], ["KHÔNG NHANH HỎNG NHƯ HÀNG NGOÀI CHỢ", 7]]
+            p3_sub = [["CHỐNG NƯỚC CHỐNG TRƯỢT CỰC AN TÂM", 7], ["ĐỦ PHÂN LOẠI DÙNG HÀNG NGÀY ĐỀU ĐẸP", 7]]
+
+        elif archetype == "consumable_wipe_household":
+            anchor_prompt = (
+                f"Vertical 9:16 photorealistic eye-to-chest warm home tabletop medium close-up with warm ambient lamp and plant bokeh behind. "
+                f"{face_lock}"
+                f"Neatly displayed on the front tabletop is the EXACT unboxed 1:1 household pack/bottle product from reference image 2 "
+                f"while the presenter holds one hero 1:1 unit prominently at chest-foreground level (strictly NO promotional text banners). {scale_lock} "
+                f"Clean natural studio lighting, 35mm f/2.2, zero text overlays, zero watermarks."
+            )
+            vis1 = (
+                "Steady 9:16 home-tabletop shot. FORE-MACRO ACTION: Presenter pats/presents the generous 1:1 pack or container clearly in the center foreground "
+                "highlighting its full household value, then points crisply downward toward the bottom-left shopping cart corner."
+            )
+            vis2 = (
+                "Steady 9:16 tabletop medium close-up. FORE-MACRO ACTION: Presenter holds the 1:1 pack/container at chest height, gesturing naturally with the free hand "
+                "to contrast instant ready-to-use convenience against messy time-consuming traditional cleaning prep."
+            )
+            vis3 = (
+                "Shallow-DOF 9:16 foreground proof shot. FORE-MACRO ACTION: Presenter brings the product detail/pulled sample sheet close to the camera lens (~18cm), "
+                "demonstrating its thick tear-resistant texture, clean moisture/concentration, and zero-residue quality right in front of viewers."
+            )
+            vis4 = (
+                "Steady 9:16 tabletop shot holding the 1:1 product cleanly above the table. FORE-MACRO ACTION: "
+                "Presenter raises one index finger earnestly on the today-only account-subsidy notice and points downward toward the bottom-left cart corner."
+            )
+            if b_idx == 0:
+                p2_vo = f'"Bình thường dọn dẹp pha chế lỉnh kỉnh rất mất công, giờ dùng ngay {clean_short} tiện hơn hẳn. Mua lẻ ngoài tiệm đắt mà hôm nay kênh em trợ giá quá hời."'
+                p3_vo = '"Kết cấu bên trong dày dặn đậm đặc, làm sạch nhanh mà không để lại xơ bụi hay vệt bám trên bề mặt. Hương thơm dịu nhẹ tự nhiên, không gian sạch thoáng ngay."'
+            else:
+                p2_vo = f'"Ngoài tạp hóa mua lẻ {clean_short} tính ra tới {high_w}, còn kênh em trợ giá sâu lấy lượt bán. Đóng gói kín giữ chất lượng lâu, lấy dùng mỗi ngày cực tiện."'
+                p3_vo = '"Các bác nhìn chất lượng thực tế này, dịu nhẹ cho da tay mà xử lý vết bẩn mùi hôi cực gọn. Trữ sẵn trong nhà dùng được rất lâu, tiết kiệm hẳn chi phí."'
+            p2_sub = [["DỌN DẸP NHANH GỌN KHÔNG MẤT CÔNG", 7], ["MUA TRÊN KÊNH TRỢ GIÁ HỜI HƠN LẺ", 7]]
+            p3_sub = [["SẠCH NHANH KHÔNG ĐỂ LẠI VỆT BÁM", 7], ["HƯƠNG DỊU NHẸ DÙNG LÂU TIẾT KIỆM", 7]]
+
+        else:
+            # Archetype A (default): tabletop_hand_tool — matte-black tabletop + Hand-Driven Macro Push-In
+            anchor_prompt = (
+                f"Vertical 9:16 photorealistic eye-to-chest medium close-up portrait behind a clean matte-black tabletop surface "
+                f"inside a modern tidy kitchen/home studio background with soft natural depth-of-field. "
+                f"{face_lock}"
+                f"Positioned prominently in the center foreground right above the black tabletop at chest height, the presenter holds the EXACT unboxed physical product from reference image 2 "
+                f"(strictly NO cardboard packaging box, NO promotional badges) upright in hand. {scale_lock} "
+                f"Crisp front studio key-light highlighting the real material finish, 35mm f/2.2, zero text overlays, zero watermarks."
+            )
+            vis1 = (
+                "Locked tripod 9:16 eye-to-chest black-tabletop shot. FORE-MACRO ACTION: In the first 3 seconds the presenter brings the exact 1:1 unboxed physical product "
+                "slightly forward toward the camera lens tilting it lightly so viewers inspect its real build, then settles it upright above the black tabletop while pointing decisively downward toward the bottom-left cart corner."
+            )
+            vis2 = (
+                "Locked tripod 9:16 black-tabletop medium close-up. FORE-MACRO ACTION: One hand grips the base/body of the 1:1 unboxed product steadily above the black tabletop "
+                "while the other hand gestures on the outside store price comparison, then actively operates or articulates the functional mechanism smoothly in front of the camera."
+            )
+            vis3 = (
+                "Locked tripod 9:16 tabletop shot with shallow depth-of-field. FORE-MACRO ACTION: The presenter pushes the key functional detail/joints of the 1:1 unboxed product "
+                "forward close toward the camera lens (~18cm from lens, filling the sharp center foreground) and taps/points directly at the precision build with the index finger, then pulls back smoothly to stroke its durable finish."
+            )
+            vis4 = (
+                "Locked tripod 9:16 black-tabletop medium close-up. FORE-MACRO ACTION: One hand holds the exact 1:1 unboxed product upright in center foreground above the black tabletop "
+                "while the free hand opens palm on the under-threshold price, raises one index finger earnestly on the today-only notice, and points crisply downward toward the bottom-left cart corner."
+            )
+            has_360 = bool(re.search(r"360|xoay", f"{short_name} {(product or {}).get('description') or ''}", re.I))
+            if has_360:
+                p2_vo = f'"Ngoài cửa hàng bán mẫu {clean_short} tầm {high_w}, mà trên kênh em hôm nay quá hời luôn. Lắp vào dùng xoay ba trăm sáu mươi độ cực kỳ linh hoạt."'
+                p3_vo = '"Các bác nhìn kỹ đây này, từng chế độ điều chỉnh trực tiếp ngay trên thân rất tiện lợi. Bề mặt sáng bóng chắc chắn, thao tác đóng mở gạt xoay cực mượt tay."'
+                p2_sub = [[f"NGOÀI CỬA HÀNG TẦM {high_w.upper()[:18]}", 6], ["XOAY BA TRĂM SÁU MƯƠI ĐỘ LINH HOẠT", 7]]
+                p3_sub = [["ĐIỀU CHỈNH TRỰC TIẾP CỰC TIỆN LỢI", 7], ["HOÀN THIỆN SÁNG BÓNG RẤT MƯỢT TAY", 7]]
+            elif b_idx == 0:
+                p2_vo = f'"Ngoài cửa hàng bán mẫu {clean_short} tầm {high_w}, mà hôm nay kênh em trợ giá sâu. Chất liệu dày dặn cứng cáp chống han gỉ, lắp dùng trong bếp cực gọn."'
+                p3_vo = '"Các bác nhìn kỹ từng mối ghép và độ dày này, gia công sắc nét chắc chắn làm sao hỏng được. Dùng hàng ngày rất thuận tiện, lau nhẹ là sáng bóng ngay."'
+                p2_sub = [[f"NGOÀI CỬA HÀNG TẦM {high_w.upper()[:18]}", 6], ["CHẤT LIỆU DÀY DẶN CHỐNG HAN GỈ", 7]]
+                p3_sub = [["GIA CÔNG SẮC NÉT CỰC CHẮC CHẮN", 7], ["DÙNG HÀNG NGÀY GỌN GÀNG SÁNG BÓNG", 7]]
+            else:
+                p2_vo = f'"Ngoài tiệm sắm mẫu {clean_short} xịn tốn tầm {high_w}, nay kênh em ưu đãi quá tốt. Thiết kế thông minh vừa vặn, giúp gian bếp gia đình ngăn nắp hẳn."'
+                p3_vo = '"Đưa sát lại để các bác xem độ hoàn thiện này, bề mặt dày đầm tay, chịu lực tốt suốt nhiều năm. Sắm một lần dùng lâu dài cho cả nhà quá xứng đáng."'
+                p2_sub = [[f"NGOÀI TIỆM BÁN TẦM {high_w.upper()[:16]}", 6], ["THIẾT KẾ THÔNG MINH GỌN GÀNG BẾP", 7]]
+                p3_sub = [["BỀ MẶT DÀY ĐẦM TAY CHỊU LỰC TỐT", 7], ["MUA MỘT LẦN DÙNG BỀN NHIỀU NĂM", 7]]
+
+        # 4 Rotating Closing CTA Variants learned from all 19 sample videos (100% policy-clean dynamic pricing notice)
+        if c_idx == 0:
+            p4_vo = f'"Giá chưa tới {ceil_w} mà tùy tài khoản còn có thêm mã trợ giá. Ưu đãi chỉ mở hôm nay và sẽ thay đổi khi hết chương trình, bác bấm góc trái chốt nhé."'
+            p4_sub = [[f"CHƯA TỚI {ceil_w.upper()[:20]}", 6], ["ƯU ĐÃI HÔM NAY BẤM GÓC TRÁI CHỐT NHÉ", 8]]
+        elif c_idx == 1:
+            p4_vo = f'"Kênh em chỉ xin được vài chục suất chưa tới {ceil_w} hôm nay thôi. Hết khuyến mãi là giá thay đổi ngay, các bác bấm giỏ góc trái săn liền nhé."'
+            p4_sub = [["CHỈ VÀI CHỤC SUẤT TRONG HÔM NAY", 7], [f"CHƯA TỚI {ceil_w.upper()[:16]} BẤM TRÁI SĂN NHÉ", 7]]
+        elif c_idx == 2:
+            p4_vo = f'"Trong giỏ góc trái có đủ phân loại trợ giá chưa tới {ceil_w} cực hời. Ưu đãi chỉ mở hôm nay và sẽ thay đổi khi kết thúc, bác bấm chốt luôn nhé."'
+            p4_sub = [[f"ĐỦ PHÂN LOẠI CHƯA TỚI {ceil_w.upper()[:14]}", 7], ["CHỈ TRONG HÔM NAY BẤM TRÁI CHỐT NHÉ", 7]]
+        else:
+            p4_vo = f'"Tùy từng tài khoản mới hiện mã trợ giá chưa tới {ceil_w} thôi ạ. Ưu đãi chỉ mở hôm nay và sẽ thay đổi khi kết thúc, bác bấm góc trái nhé."'
+            p4_sub = [["TÙY TÀI KHOẢN CÓ MÃ TRỢ GIÁ SÂU", 7], ["BẤM GIỎ GÓC TRÁI KIỂM TRA CHỐT NHÉ", 7]]
+
+        raw_scenes = [
+            ("Phần 1: Hook Thực Chiến + Khoe Sản Phẩm Thật 1:1 & Chỉ Giỏ Góc Trái", vis1, hook_vo, hook_sub),
+            (f"Phần 2: Chất Liệu & Giá Trị Thực Tế ({archetype})", vis2, p2_vo, p2_sub),
+            (f"Phần 3: Cận Cảnh Thao Tác Kiểm Chứng Công Năng ({archetype})", vis3, p3_vo, p3_sub),
+            ("Phần 4: Trợ Giá Tùy Tài Khoản + Lưu Ý Chỉ Trong Hôm Nay & Chốt Giỏ Trái", vis4, p4_vo, p4_sub),
+        ]
+        for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
+            clean_vo = numbers_to_vietnamese_words(vo)
+            clean_phrases = [[numbers_to_vietnamese_words(str(p_txt)), int(p_w)] for p_txt, p_w in phrases]
+            scenes.append({
+                "scene_number": i,
+                "title": stitle,
+                "duration_sec": dur,
+                "use_product_ref": True,
+                "voice_text": clean_vo.strip('"'),
+                "video_prompt": (
+                    f"Vertical 9:16, {dur}s. {vis} "
+                    f"CLEAN FRAME: Zero burned-in text, zero subtitles, zero watermarks. "
+                    f"Vietnamese spoken dialogue: {clean_vo}"
+                ),
+                "subtitle_phrases": clean_phrases,
+            })
+
+    elif tid == "sk1_chuyen_gia_suc_khoe":
+        # Template SK 1 — learned 1:1 from 1738568768494208854_nv3_v1.mp4 (27.9s, 1.22x snappy specialist flow)
+        blob = f"{prod_title} {prod_desc} {custom_topic}".lower()
+        clean_prod = numbers_to_vietnamese_words(short_name)
+        clean_short = " ".join(clean_prod.split()[:6]).strip()
+        scale_lock = estimate_product_physical_scale(product)
+        char_region = str((character or {}).get("region") or "south").lower()
+        voice_region_txt = "Southern Saigon female specialist voice" if char_region == "south" else "Northern Hanoi female specialist voice"
+        if str((character or {}).get("gender") or "female").lower() == "male":
+            voice_region_txt = voice_region_txt.replace("female", "male")
+
+        if re.search(r"kem|serum|da\b|mụn|thâm|nám|dưỡng ẩm|phục hồi da|sữa rửa mặt", blob):
+            setting_key = "skincare_herbal"
+            setting_en = (
+                "bright serene minimalist skincare consultation studio, warm ivory architectural backdrop with soft botanical leaves in f/2.0 bokeh, "
+                "sleek light-stone consultation table at the very bottom edge"
+            )
+            p1_vo = '"Tối nào soi gương cũng thấy da sạm xỉn, vết thâm cũ bám lì mãi không mờ, bề mặt khô căng và dễ mẩn đỏ mỗi khi đổi thời tiết..."'
+            p2_vo = f'"Dưỡng đủ loại mà da vẫn kém mịn, nhạy cảm dễ khô rát mỗi ngày thì tìm hiểu ngay {clean_short} này."'
+            p3_vo = '"Với bảng thành phần thảo dược dịu nhẹ chuẩn kiểm định, tinh chất thấm sâu làm dịu biểu bì yếu, cấp ẩm đều và hỗ trợ cải thiện sắc da sáng mịn từ gốc."'
+            p4_vo = '"Muốn phục hồi nền da khỏe, mờ thâm sạm và mịn màng hơn thì nên dùng sớm nhé. Hôm nay đang có giá tốt, bấm vào bên tay trái chốt luôn nhé."'
+            p1_sub = [["TỐI NÀO SOI GƯƠNG CŨNG THẤY DA SẠM XỈN", 9], ["VẾT THÂM CŨ BÁM LÌ BỀ MẶT KHÔ CĂNG", 9]]
+            p2_sub = [["DƯỠNG ĐỦ LOẠI DA VẪN NHẠY CẢM KHÔ RÁT", 9], [f"TÌM HIỂU NGAY {clean_short.upper()[:20]}", 7]]
+            p3_sub = [["THẢO DƯỢC DỊU NHẸ THẤM SÂU BIỂU BÌ", 8], ["CẤP ẨM HỖ TRỢ SÁNG MỊN DA TỪ GỐC", 9]]
+            p4_sub = [["MUỐN PHỤC HỒI NỀN DA KHỎE NÊN DÙNG SỚM", 9], ["HÔM NAY GIÁ TỐT BẤM BÊN TAY TRÁI CHỐT NHÉ", 10]]
+        elif re.search(r"magie|magnesium|canxi|vitamin|kẽm|zinc|omega|collagen|d3|b6|b12|k2|lutein", blob):
+            setting_key = "modern_nutrition"
+            setting_en = (
+                "bright sunlit modern nutrition and wellness consultation studio, soft natural daylight filtering through sheer white curtains, "
+                "light-oak wooden shelves with green indoor botanical plants softly blurred in f/2.0 bokeh behind a clean light-oak consultation table at the bottom edge"
+            )
+            p1_vo = '"Đêm nào cũng trằn trọc khó vào giấc, đầu óc căng thẳng nặng nề, sáng thức dậy cơ bắp vẫn mỏi nhừ và hụt năng lượng làm việc..."'
+            p2_vo = f'"Cứ hay tê mỏi tay chân, cơ khớp căng cứng ban đêm và thể lực xuống sức mỗi khi trái gió thì tìm hiểu ngay {clean_short} này."'
+            p3_vo = '"Nhà máy đạt chuẩn quốc tế Gê Em Pê minh bạch, công thức hội tụ các vi chất tinh khiết hấp thu êm dịu giúp thư giãn thần kinh và cơ bắp từ gốc."'
+            p4_vo = '"Muốn dịu mỏi cơ, ngủ sâu và khỏe đề kháng hơn thì nên dùng sớm nhé. Hôm nay đang có giá tốt, bấm vào bên tay trái chốt luôn nhé."'
+            p1_sub = [["ĐÊM NÀO CŨNG TRẰN TRỌC KHÓ VÀO GIẤC", 8], ["SÁNG DẬY CƠ BẮP MỎI NHỪ HỤT NĂNG LƯỢNG", 9]]
+            p2_sub = [["TÊ MỎI TAY CHÂN CƠ KHỚP CĂNG CỨNG ĐÊM", 9], [f"TÌM HIỂU NGAY {clean_short.upper()[:20]}", 7]]
+            p3_sub = [["NHÀ MÁY CHUẨN QUỐC TẾ GÊ EM PÊ", 8], ["VI CHẤT TINH KHIẾT DỊU THẦN KINH CƠ BẮP", 9]]
+            p4_sub = [["MUỐN NGỦ SÂU GIẤC DỊU MỎI CƠ DÙNG SỚM", 9], ["HÔM NAY GIÁ TỐT BẤM BÊN TAY TRÁI CHỐT NHÉ", 10]]
+        else:
+            setting_key = "oriental_herbal"
+            setting_en = (
+                "warm luxury Oriental herbal and traditional wellness consultation room (phòng trà tư vấn Đông y cao cấp), "
+                "rich dark-walnut wooden apothecary shelves softly blurred in warm golden-amber f/2.0 bokeh, "
+                "dark-walnut wooden consultation table at the bottom edge with a small porcelain teacup neatly set off to the bottom-left side"
+            )
+            p1_vo = '"Đêm nào cũng trằn trọc mất ngủ, cứ phải dậy đi tiểu đêm hai ba lần làm giấc ngủ đứt quãng, sáng thức dậy người mệt lả và tinh thần uể oải..."'
+            p2_vo = f'"Cứ hay đau mỏi ngang thắt lưng, nhức mỏi đầu gối, tê mỏi chân tay và hụt sinh lực mỗi ngày thì tìm hiểu ngay {clean_short} này."'
+            p3_vo = '"Quy tụ các thảo dược thiên nhiên quý sạch lành không chất bảo quản, tinh chất hòa quyện giúp bồi bổ khí huyết, dưỡng thận khỏe và nâng cao thể lực bền bỉ từ gốc."'
+            p4_vo = '"Muốn dưỡng thận khỏe, giảm tiểu đêm và đỡ mỏi lưng thì nên dùng sớm nhé. Hôm nay đang có giá tốt, bấm vào bên tay trái chốt luôn nhé."'
+            p1_sub = [["ĐÊM NÀO CŨNG TRẰN TRỌC TIỂU ĐÊM HAI BA LẦN", 10], ["SÁNG THỨC DẬY NGƯỜI MỆT LẢ UỂ OẢI", 8]]
+            p2_sub = [["ĐAU MỎI NGANG LƯNG NHỨC GỐI TÊ TAY CHÂN", 9], [f"TÌM HIỂU NGAY {clean_short.upper()[:20]}", 7]]
+            p3_sub = [["THẢO DƯỢC QUÝ THIÊN NHIÊN KHÔNG CHẤT BẢO QUẢN", 10], ["BỒI BỔ KHÍ HUYẾT DƯỠNG THẬN KHỎE TỪ GỐC", 9]]
+            p4_sub = [["MUỐN DƯỠNG THẬN KHỎE GIẢM TIỂU ĐÊM DÙNG SỚM", 10], ["HÔM NAY GIÁ TỐT BẤM BÊN TAY TRÁI CHỐT NHÉ", 10]]
+
+        anchor_prompt = (
+            f"Vertical 9:16 photorealistic 8K medium waist-up commercial consultation portrait of {char_app}. "
+            f"FACIAL EXPRESSION: bright, fresh, wide-awake, high-energy confident specialist demeanor with sparkling alert eyes and uplifted brows, "
+            f"STRICTLY NO SMILING, NO GRINNING, NO TEETH SHOWING (lips closed naturally in a calm, confident, energetic non-smiling presenter expression). "
+            f"PRODUCT & EXACT 1:1 PHYSICAL SCALE: in the presenter's left hand (viewer's right) at chest level, holding ONLY ONE clean unboxed physical product unit from reference image 2 "
+            f"upright facing camera with fingers never covering the front label (strictly NO extra bottles, NO loose capsules/herbs, NO text banners). {scale_lock} "
+            f"Right hand (viewer's left) open in a poised natural specialist gesture. "
+            f"SETTING: {setting_en}. Zero text overlays, zero watermarks."
+        )
+        common_sk1_vis = (
+            f"Keep the exact 1:1 physical product steady in the presenter's left hand (viewer's right) at the exact size shown in the anchor image "
+            f"(NEVER enlarge, shrink, morph, or swap hands). Bright, fresh, wide-awake, high-energy presenter face WITHOUT smiling "
+            f"(STRICTLY NO SMILING, NO GRINNING, NO LAUGHING) and precise 1:1 lip-sync matching every Vietnamese syllable in {voice_region_txt}. "
+            f"Speak at a clear, steady, energetic conversational pace (~3.7 syllables/sec — NEVER rushed, NEVER swallowing words, "
+            f"pronounce opening and final words crystal-clearly in one continuous smooth breath, closing lips calmly right around 8.8s)."
+        )
+        raw_scenes = [
+            (
+                f"Phần 1: Đi Thẳng Nỗi Đau 1 (Không chào hỏi / Không 'bác nào') — {setting_key}",
+                f"{common_sk1_vis} Leans slightly forward over the consultation table with urgent, direct 1-on-1 specialist gestures of the right hand hitting the pain point from syllable 1.",
+                p1_vo,
+                p1_sub,
+            ),
+            (
+                "Phần 2: Nỗi Đau 2 Trực Diện + Giới Thiệu Sản Phẩm",
+                f"{common_sk1_vis} Gestures naturally with the right hand while listing secondary symptoms, then highlights the exact 1:1 product held cleanly at chest level in the left hand.",
+                p2_vo,
+                p2_sub,
+            ),
+            (
+                "Phần 3: Nguồn Gốc Chuẩn Kiểm Định + Bảng Thành Phần & Cơ Chế Từ Gốc",
+                f"{common_sk1_vis} Speaks with confident specialist authority, counting the key active ingredients/herbs cleanly on the right fingers while holding the 1:1 product steady in the left hand.",
+                p3_vo,
+                p3_sub,
+            ),
+            (
+                "Phần 4: Lời Khuyên Trực Diện + Bấm Bên Tay Trái Chốt Luôn",
+                f"{common_sk1_vis} Nods earnestly on the sincere recommendation, then points the right hand crisply downward toward the bottom-left cart corner on 'bấm vào bên tay trái chốt luôn nhé'.",
+                p4_vo,
+                p4_sub,
+            ),
+        ]
+        for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
+            clean_vo = numbers_to_vietnamese_words(vo)
+            clean_phrases = [[numbers_to_vietnamese_words(str(p_txt)), int(p_w)] for p_txt, p_w in phrases]
+            scenes.append({
+                "scene_number": i,
+                "title": stitle,
+                "duration_sec": dur,
+                "use_product_ref": True,
+                "voice_text": clean_vo.strip('"'),
+                "video_prompt": (
+                    f"Vertical 9:16, {dur}s. {vis} "
+                    f"STRICTLY CLEAN FRAME: absolutely ZERO subtitles, ZERO captions, ZERO Vietnamese text at the bottom, ZERO watermarks. "
+                    f"Vietnamese spoken dialogue: {clean_vo}"
+                ),
+                "subtitle_phrases": clean_phrases,
+            })
+
+    elif tid == "gia_dung" or tid in HOUSEHOLD_TIER_BY_SLUG:
+        if tid == "gia_dung":
+            tier_label, sale_phrase, outside_ref = pick_household_tier_for_price((product or {}).get("price"))
+        else:
+            tier_label, sale_phrase, outside_ref = HOUSEHOLD_TIER_BY_SLUG[tid]
+        anchor_prompt = (
+            f"Close-medium 9:16 photorealistic portrait of {char_app} in neat everyday home attire inside a clean bright living or kitchen corner, "
+            f"holding the exact product from reference image 2 cleanly at chest height toward the camera. "
+            f"Preserve 100% original design and label. Natural daylight, 50mm f/2.0."
+        )
+        raw_scenes = [
+            (
+                "Phần 1: Mở đầu giá ưu đãi & Gọi giỏ hàng",
+                "Same speaker in bright home corner holding exact product naturally, radiant, bright, upbeat enthusiastic eye contact (no frowning) gesturing crisply toward bottom-left cart.",
+                f'"Hôm nay mẫu {short_name} đang có ưu đãi chỉ {sale_phrase} thôi các bác ơi, cả nhà bấm vào giỏ hàng góc trái trên video để xem chi tiết thông số ngay nhé."',
+                [[f"NGÀY CUỐI SĂN SALE {tier_label.upper()}", 7], ["BẤM GIỎ HÀNG GÓC TRÁI XEM NGAY", 7]],
+            ),
+            (
+                "Phần 2: Góc nhìn chuyên gia — Công năng & Hiệu quả",
+                "Same speaker brings exact product closer showing its build clearly while explaining practical function in plain calm tone.",
+                f'"Xét về đồ dùng hằng ngày, {short_name} ghi điểm nhờ thiết kế gọn gàng, chất liệu chắc chắn và dễ thao tác, giúp xử lý việc nhà nhanh gọn nhẹ tay hơn hẳn."',
+                [["THIẾT KẾ GỌN GÀNG CHẤT LIỆU ỔN", 7], ["THAO TÁC NHANH GỌN NHẸ TAY HƠN", 7]],
+            ),
+            (
+                "Phần 3: So sánh giá & Thao tác thực tế",
+                "Same speaker demonstrates holding and handling the product visibly in hand while contrasting everyday value naturally.",
+                f'"Bình thường mua bên ngoài tốn tầm {outside_ref}, đợt ưu đãi này chỉ {sale_phrase} mà cầm trên tay hoàn thiện rất chắc chắn, thao tác sử dụng mượt mà vừa vặn."',
+                [[f"NGOÀI {outside_ref[:22].upper()}", 6], [f"ƯU ĐÃI CHỈ {sale_phrase.upper()}", 6]],
+            ),
+            (
+                "Phần 4: Lời khuyên & Chốt giá tốt hôm nay",
+                "Same speaker maintains a radiant, upbeat, enthusiastic expression (no frowning, no audible laughter) and gestures crisply toward the bottom-left cart icon to close cleanly.",
+                f'"Bác nào muốn sinh hoạt hằng ngày gọn gàng tiện lợi thì chọn ngay em {short_name} này, bấm vào giỏ hàng bên tay trái, giá tốt các bác tham khảo nha."',
+                [["BÁC NÀO MUỐN GỌN GÀNG TIỆN LỢI", 7], ["BẤM GIỎ TRÁI GIÁ TỐT THAM KHẢO NHA", 8]],
+            ),
+        ]
+        for i, (stitle, vis, vo, phrases) in enumerate(raw_scenes[:n_scenes], 1):
+            scenes.append({
+                "scene_number": i,
+                "title": stitle,
+                "duration_sec": dur,
+                "use_product_ref": True,
+                "video_prompt": (
+                    f"[PRODUCTION_CONTEXT] Vertical 9:16, {dur}s. {vis} "
+                    f"CLEAN FRAME: Zero burned-in text, zero subtitles, zero watermarks. "
+                    f"AUDIO & LIP-SYNC ({voice_desc}, vibrant, upbeat, enthusiastic high-energy plain everyday tone, radiant joyful warmth, NO audible laughter, immediate cut at end): {vo}"
                 ),
                 "subtitle_phrases": phrases,
             })
@@ -426,6 +1362,9 @@ def build_default_muse_plan(
             "comment_card": comment_cfg,
             "health_disclaimer": disclaimer_cfg,
             "bgm": {"enabled": False, "file": "", "volume": 0.18},
+            "playback_speed": 1.22,
+            "trim_scene_silence": True,
+            "max_internal_pause_sec": 0.28,
         },
     }
 

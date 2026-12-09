@@ -2,10 +2,10 @@
   "code": "007",
   "id": "suc_khoe_tpcn",
   "folder_name": "Sức khoẻ_TPCN",
-  "name": "Sức Khoẻ & TPCN (6 Khung Kịch Bản AI • Hook Trực Tiếp & Sticker CMT Postfully)",
+  "name": "007 - Đọc Comment (Sức khỏe & Làm đẹp)",
   "subtitle": "Hook Nặng Đời Thường → Nỗi đau → Giải pháp & Thành phần → Khách khen nức nở · Sticker CMT Postfully",
   "badge": "V2.7 • KHÓA FRAME ĐẦU I2V & VOICE MẪU 003",
-  "category": "Sức Khoẻ / Thực Phẩm Chức Năng / Đông Y",
+  "category": "Sức khỏe & Làm đẹp",
   "price_label": "349.000đ • Đã Kích Hoạt",
   "tier_badge": "🩺 HEALTH EXPERT PRO V2.7",
   "author": "Lê Việt Tùng - SkillAutoVeo",
@@ -68,6 +68,26 @@
     {
       "id": "symptom_checklist",
       "label": "🩺 Kịch bản 6: Điểm danh 3 triệu chứng báo động trúng tim đen (Không CMT)"
+    },
+    {
+      "id": "raw_pain_skeptic_cmt",
+      "label": "🔥 Kịch bản 7: Trả Lời CMT Nỗi Đau Thật & Phản Biện Giá / Cà Khịa Lượt Bán (Sticker Postfully)"
+    },
+    {
+      "id": "pain_story_confession_cmt",
+      "label": "💔 Kịch bản 7A: CMT Tâm Sự Nỗi Đau Thầm Kín (Mẫu: Gần 40 chồng chê da sạm...)"
+    },
+    {
+      "id": "skeptic_price_rebuttal_cmt",
+      "label": "🤨 Kịch bản 7B: CMT Trách Giá Màn Hình / Phản Biện Thật (Mẫu: Cô không đồng ý 70K vs 280K...)"
+    },
+    {
+      "id": "sales_shock_reversal_cmt",
+      "label": "😮 Kịch bản 7C: CMT Cà Khịa Đắt Mà Sốc Lượt Bán Khủng (Mẫu: Bán gần 13.000 lượt...)"
+    },
+    {
+      "id": "viral_testimonial_cmt",
+      "label": "💬 Kịch bản 7D: CMT Khen Kết Quả Hóm Hỉnh Đời Thường (Mẫu: Men's Vitality...)"
     }
   ],
   "enable_comment_hook": true,
@@ -76,8 +96,10 @@
   "comment_pos_x": "48",
   "comment_pos_y": 840,
   "postprocess_speech_continuity": true,
-  "max_internal_pause_sec": 0.25,
+  "max_internal_pause_sec": 0.16,
   "speech_tempo": 1.0,
+  "playback_speed": 1.0,
+  "trim_scene_silence": true,
   "overlay_layout": "top_left_compact",
   "overlay_box_size": 310,
   "enable_health_disclaimer": true,
@@ -157,7 +179,7 @@
       "scene": 4,
       "title": "Cảnh 4 (30–40s): BÁN HÀNG — PHẢN HỒI KHÁCH KHEN NỨC NỞ, NEO GIÁ TRỢ GIÁ & CHỐT GIỎ HÀNG",
       "purpose": "[0.0-3.3s] Hướng dẫn liều dùng & quy cách dôi tiết kiệm -> [3.3-6.9s] Nhắc khách phản hồi tích cực khen nức nở + mức trợ giá hời hôm nay -> [6.9-10.0s] Chốt bấm giỏ hàng góc trái.",
-      "camera": "Chuyên gia hướng dẫn liều dùng và chỉ tay thân thiện xuống góc trái màn hình kết thúc trọn vẹn."
+      "camera": "Chuyên gia giữ thần thái tươi tắn rạng rỡ, phấn khởi, giàu năng lượng & cuốn hút (không nhăn mày, không cau có, không cười thành tiếng), nói rõ ràng dứt khoát và chỉ tay về góc trái màn hình rồi chuyển cảnh ngay."
     }
   ],
   "background_presets": [

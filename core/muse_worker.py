@@ -338,6 +338,35 @@ class AccountChromeWorker:
                         return self.cdp_port
                 except Exception:
                     pass
+            # Reuse an already-live Chrome attached to this profile dir (e.g. after server restart)
+            dap = self.profile_dir / "DevToolsActivePort"
+            if dap.is_file():
+                try:
+                    p_str = dap.read_text(encoding="utf-8", errors="ignore").splitlines()[0].strip()
+                    if p_str.isdigit():
+                        p_num = int(p_str)
+                        if requests.get(f"http://127.0.0.1:{p_num}/json/version", timeout=1.5).status_code == 200:
+                            self.cdp_port = p_num
+                            return self.cdp_port
+                except Exception:
+                    pass
+            # Clean up any orphaned Chrome holding this exact profile directory lock
+            if os.name == "nt":
+                try:
+                    tag = f"acc_{self.account_id}"
+                    subprocess.run(
+                        [
+                            "powershell", "-NoProfile", "-Command",
+                            f"Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | "
+                            f"Where-Object {{ $_.CommandLine -like '*{tag}*' }} | "
+                            f"ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}",
+                        ],
+                        capture_output=True,
+                        timeout=8,
+                    )
+                    time.sleep(0.4)
+                except Exception:
+                    pass
             chrome = find_chrome()
             if not chrome:
                 raise MuseGenerationError("Không tìm thấy trình duyệt Chrome/Edge trên máy.")
@@ -452,7 +481,7 @@ class AccountChromeWorker:
             page.send("Page.navigate", {"url": "https://muse.ai/thread/new"})
             # Wait for composer textarea + file input AND Muse VM finished warming up ("Connected")!
             nav_t0 = time.time()
-            ready_deadline = nav_t0 + 70.0
+            ready_deadline = nav_t0 + 90.0
             while time.time() < ready_deadline:
                 if stop_event and stop_event.is_set():
                     raise MuseGenerationError("Tác vụ đã bị dừng.")
@@ -473,7 +502,7 @@ class AccountChromeWorker:
                     or "{}"
                 )
                 elapsed_nav = time.time() - nav_t0
-                if st_ready.get("hasTa") and st_ready.get("hasFi") and (st_ready.get("connected") or (elapsed_nav > 10.0 and not st_ready.get("warming"))):
+                if st_ready.get("hasTa") and st_ready.get("hasFi") and (st_ready.get("connected") or (elapsed_nav > 28.0 and not st_ready.get("warming"))):
                     time.sleep(1.8)
                     break
                 time.sleep(0.8)
@@ -513,7 +542,7 @@ class AccountChromeWorker:
                         time.sleep(1.0)
                         continue
 
-                    up_dead = time.time() + 10.0
+                    up_dead = time.time() + 14.0
                     while time.time() < up_dead:
                         attached_n = int(
                             page.js(
@@ -629,7 +658,7 @@ class AccountChromeWorker:
                 tail = st_info.get("tail") or ""
                 if re.search(r"out of credits|token limit|额度不足|积分不足|达到上限", tail, re.I):
                     raise MuseQuotaError("Tài khoản Muse đã hết hạn mức (token limit / out of credits).")
-                if time.time() - t0 > 35 and re.search(r"Still sending|Delivery not confirmed", tail, re.I):
+                if time.time() - t0 > 60 and re.search(r"Still sending|Delivery not confirmed", tail, re.I):
                     raise MuseGenerationError("Tin nhắn không gửi được lên VM Muse (Still sending).")
                 cur_txt = st_info.get("txt") or ""
                 has_stop = bool(st_info.get("stop"))
@@ -956,7 +985,7 @@ class MuseWorkerPool:
 
             tried = set(exclude_accounts or set())
             last_err: Exception | None = None
-            for _attempt in range(2):
+            for _attempt in range(5):
                 acc = self._acquire_account(expect, exclude_ids=tried, stop_event=stop_event)
                 aid = acc["id"]
                 tried.add(aid)
