@@ -17,6 +17,10 @@ VIDEO_TEMPLATE_FOLDERS = [
     ("021", "gia_dung_thuc_chien", "Gia dụng"),
     ("022", "sk1_chuyen_gia_suc_khoe", "SK 1"),
     ("023", "bat_mach_noi_dau_6_chang", "023 - Bắt Mạch Nỗi Đau"),
+    ("01", "comment_gian_tiep", "01 comment -gián tiếp"),
+    ("02", "truc_tiep", "02 trực tiếp"),
+    ("03", "gia_dung_30_cong_thuc", "03 gia dụng"),
+    ("04", "overlay_broll_3tang", "04 - Overlay B-Roll 3 Tầng"),
 ]
 
 HOUSEHOLD_PRICE_TIERS = [
@@ -151,31 +155,184 @@ class TemplateRegistry:
         dur = int(cfg.get("scene_duration_sec") or 10)
         needs_char = tid not in ("do_an_vat_pov_voice", "do_an_vat", "cooking_pov_storyboard")
         household_slugs = ("gia_dung", "gia_dung_thuc_chien", "gia_dung_30_cong_thuc", "hung_beo", "gia_dung_doi_thoai_tro_gia") + tuple(HOUSEHOLD_TIER_BY_SLUG.keys())
-        continuity = str(cfg.get("continuity_mode") or "").strip() or ("anchor_locked" if tid in ("nha_xuong", "do_an_vat_pov_voice", "suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe", "my_pham_skincare") or tid in household_slugs else "end_frame_chain")
+        continuity = str(cfg.get("continuity_mode") or "").strip() or ("anchor_locked" if tid in ("nha_xuong", "do_an_vat_pov_voice", "suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe", "my_pham_skincare", "overlay_broll_3tang") or tid in household_slugs else "end_frame_chain")
         overlay_layout = cfg.get("overlay_layout") or (
-            "top_left_compact" if (tid in ("suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe") or tid in household_slugs) else ("none" if tid in ("motion_control_video_fashion", "cooking_pov_storyboard", "fashion_transformation") else "top_left")
+            "none" if tid in ("motion_control_video_fashion", "cooking_pov_storyboard", "fashion_transformation", "overlay_broll_3tang") else ("top_left_compact" if (tid in ("suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe") or tid in household_slugs) else "top_left")
         )
-        default_sub = "SUB-001" if (tid in ("nha_xuong", "suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe") or tid in household_slugs) else ("SUB-002" if "do_an_vat" in tid else "SUB-010")
+        default_sub = str(cfg.get("default_subtitle") or "").strip() or ("SUB-002" if tid == "overlay_broll_3tang" else ("SUB-001" if (tid in ("nha_xuong", "suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe") or tid in household_slugs) else ("SUB-002" if "do_an_vat" in tid else "SUB-010")))
         has_sub = bool(cfg.get("has_subtitles", tid not in ("motion_control_video_fashion", "fashion_transformation")))
         docs = [fn for fn in DOC_FILENAMES if (fdir / fn).is_file()]
+
+        # Normalize scene-by-scene blueprint from scene_breakdown[] or script_structure.parts[]
+        scene_items: list[dict[str, Any]] = []
+        if isinstance(cfg.get("scene_breakdown"), list):
+            for idx, sc in enumerate(cfg["scene_breakdown"], 1):
+                if isinstance(sc, dict):
+                    scene_items.append(
+                        {
+                            "scene": sc.get("scene") or idx,
+                            "title": str(sc.get("title") or f"Cảnh {idx}"),
+                            "purpose": str(sc.get("purpose") or sc.get("rule") or ""),
+                            "camera": str(sc.get("camera") or ""),
+                        }
+                    )
+        elif isinstance((cfg.get("script_structure") or {}).get("parts"), list):
+            for idx, pt in enumerate(cfg["script_structure"]["parts"], 1):
+                if isinstance(pt, dict):
+                    scene_items.append(
+                        {
+                            "scene": pt.get("part") or idx,
+                            "title": str(pt.get("title") or f"Phần {idx}"),
+                            "purpose": str(pt.get("rule") or pt.get("purpose") or ""),
+                            "camera": "",
+                        }
+                    )
+
+        # Curated rich fallback presets for compact template_config.json files
+        _RICH_DEFAULTS: dict[str, dict[str, Any]] = {
+            "comment_gian_tiep": {
+                "badge": "01 • 14 MẪU COMMENT VIRAL",
+                "subtitle": "Đọc Comment Viral gián tiếp qua miệng khách • Thẻ white_pill 5.5s • Diễn xuất 3 nhịp",
+                "tags": ["Comment Hook", "14 Mẫu Triệu View", "White Pill 5.5s", "Đa Ngành"],
+                "highlights": [
+                    "6 công thức comment viral xoay vòng (Mắng yêu, Hoảng hốt, Tả thực đòi hộp to, Thách đố, Review xưng Tao, Nỗi đau)",
+                    "Diễn xuất 3 nhịp ở Cảnh 1: đọc trọn 100% chữ trên thẻ → ngước mắt tương tác → bẻ lái vào cơ chế",
+                    "Thẻ bình luận TikTok white_pill tại pos_y=1120 (0.0–5.5s), khóa tay cầm sản phẩm 100%",
+                ],
+                "scene_items": [
+                    {"scene": 1, "title": "Cảnh 1 (0–10s) — Đọc nguyên văn Comment & Phản ứng thật (3 nhịp)", "purpose": "Liếc đọc đủ 100% chữ thẻ white_pill (0–3.2s) → ngước nhìn thẳng camera bật phản ứng tự nhiên (3.3–6.2s) → bẻ lái giải thích căn nguyên.", "camera": "Trung cận ngang ngực, thẻ white_pill nổi bật"},
+                    {"scene": 2, "title": "Cảnh 2 (10–20s) — Xoáy nỗi đau đời thực & Cách dùng siêu gọn", "purpose": "Chạm đúng tình huống khó chịu ai cũng gặp hằng ngày + thao tác sử dụng đơn giản dưới 1 phút.", "camera": "Giữ nguyên tay cầm sản phẩm, góc máy ổn định"},
+                    {"scene": 3, "title": "Cảnh 3 (20–30s) — Cơ chế & Thành phần lõi chuẩn chuyên gia", "purpose": "Phân tích 3–5 thành phần tự nhiên hoặc công nghệ chất liệu cốt lõi, lọc sạch từ cấm y tế.", "camera": "Ánh mắt tự tin, tay còn lại đếm nhịp 1-2-3"},
+                    {"scene": 4, "title": "Cảnh 4 (30–40s) — Bằng chứng xã hội & Chốt mềm góc trái", "purpose": "Nhắc phản hồi tích cực của khách (không nói 5 sao/freeship/giỏ vàng) + mời bấm góc trái giá tốt.", "camera": "Cười ấm áp, chỉ nhẹ xuống góc trái 3 giây cuối"},
+                ],
+            },
+            "truc_tiep": {
+                "badge": "02 • 20 CÔNG THỨC 16.6M VIEW",
+                "subtitle": "20 công thức bán hàng trực tiếp chắt lọc từ >16,6 triệu view • Chuyên gia đời thực",
+                "tags": ["20 Công Thức", "16.6M Views", "Bán Trực Tiếp", "Sức Khỏe & Làm Đẹp"],
+                "highlights": [
+                    "Tổng hợp 20 công thức đỉnh cao (top 7.25M, 3.83M, 3.79M view) xoay vòng không trùng lặp khi chạy SLL",
+                    "DNA thần thái chuyên gia miền Bắc: hook dồn dập 3.9–4.1 âm tiết/s, hạ trầm ấm đoạn phân tích cơ chế",
+                    "Khóa tay cầm sản phẩm + đạo cụ nguyên liệu thật trên bàn, lọc an toàn kép Muse AI & TikTok Shop",
+                ],
+                "scene_items": [
+                    {"scene": 1, "title": "Cảnh 1 (0–10s) — Hook Khắc Tinh / Thách Đố / Triệu Chứng", "purpose": "Khóa chân người xem trong 3 giây đầu bằng nguyên liệu dân gian quen hoặc câu thách đố sắc nét.", "camera": "Mắt nhìn thẳng ống kính, nghiêng nhẹ về trước"},
+                    {"scene": 2, "title": "Cảnh 2 (10–20s) — Bắt mạch gốc rễ & Đập thói quen xử lý ngọn", "purpose": "Chỉ ra nguyên nhân sâu xa và bác bỏ cách làm tạm thời chưa hiệu quả để tạo niềm tin chuyên gia.", "camera": "Tay tự do xua nhẹ phủ định, nét mặt thấu cảm"},
+                    {"scene": 3, "title": "Cảnh 3 (20–30s) — Giải pháp, Cơ chế & 4–5 Thành phần chủ lực", "purpose": "Giới thiệu tên sản phẩm + liệt kê đủ thành phần / công nghệ tác động tận gốc vấn đề.", "camera": "Giữ rõ nhãn sản phẩm ngang ngực + slide ảnh góc"},
+                    {"scene": 4, "title": "Cảnh 4 (30–40s) — Liệu trình cụ thể & Mở rộng đối tượng", "purpose": "Hướng dẫn cách dùng sáng–tối gọn gàng + nêu rõ những ai dùng cực hợp để khách tự soi mình.", "camera": "Đếm nhịp rõ ràng, thần thái chân thành"},
+                    {"scene": 5, "title": "Cảnh 5 (40–50s) — Cơn mưa lời khen & Chốt giỏ hàng góc trái", "purpose": "Khẳng định độ lành tính dùng bền lâu + hậu vị giác quan, chốt mềm bấm góc trái.", "camera": "Gật đầu đồng thuận, ánh mắt quả quyết ấm áp"},
+                ],
+            },
+            "gia_dung_30_cong_thuc": {
+                "badge": "03 • 30 CÔNG THỨC GIA DỤNG",
+                "subtitle": "30 công thức gia dụng thực chiến từ Top 30 video >7,05M view • Demo vật lý + FOMO",
+                "tags": ["30 Công Thức", "7.05M Views", "Gia Dụng", "Demo ASMR"],
+                "highlights": [
+                    "Chắt lọc 100% từ Top 30 video cao view nhất (2.47M, 1.44M, 1.30M, 993K view) chia theo từng mức giá",
+                    "5 kỹ thuật hình ảnh signature: đếm bậc giá, diễn hài nỗi đau 2s, close-up chất liệu, xòe combo quạt",
+                    "Chuẩn hóa 100% con số thành chữ Tiếng Việt & lọc sạch từ cấm chính sách (freeship, giỏ vàng...)",
+                ],
+                "scene_items": [
+                    {"scene": 1, "title": "Cảnh 1 (0–10s) — Hook Sốc Giá / Thanh Minh Ưu Đãi / Nỗi Đau Hài", "purpose": "Đẩy nhịp nhanh sôi nổi (4.0–4.3 âm tiết/s), đánh thẳng vào mức giá hời hoặc cảnh phiền toái nhà bếp.", "camera": "Khung trung cận không gian bếp/bàn gỗ sáng rõ"},
+                    {"scene": 2, "title": "Cảnh 2 (10–20s) — Demo vật lý trực quan & Cận chất liệu", "purpose": "Thao tác thực tế ngay trước ống kính (kéo, xoay 360°, bẻ, gõ) để người xem thấy rõ độ tiện và bền.", "camera": "Cận sản phẩm rõ chi tiết + slide ảnh góc"},
+                    {"scene": 3, "title": "Cảnh 3 (20–30s) — Đếm 3 công năng & So giá cửa hàng ngoài", "purpose": "Chỉ tay đếm đủ 3 lợi ích trọn bộ, đối chiếu giá mua ngoài cao gấp 2–3 lần để bật cảm giác hời.", "camera": "Xòe combo / đếm ngón tay nhịp dứt khoát"},
+                    {"scene": 4, "title": "Cảnh 4 (30–40s) — FOMO trong hôm nay & Chốt góc trái", "purpose": "Nhắc qua ngày mai về lại mức giá cũ, mời bấm góc trái màn hình tham khảo sớm.", "camera": "Nhấn nhịp chắc nịch, chỉ góc trái tự nhiên"},
+                ],
+            },
+            "ban_tra_chuyen_gia": {
+                "tags": ["Bàn Trà 5 Bước", "Cận Cảnh Nửa Dưới", "Cắt Sát Chữ", "Sạch Policy"],
+                "highlights": [
+                    "Bố cục ngồi bàn trà/quầy kệ mộc mạc uy tín + dòng miễn trừ cố định trên đỉnh màn hình",
+                    "Cắt sát chữ cuối câu chuyển cảnh ngay (trim_scene_silence=true, pause 0.12s) giữ nhịp cuốn hút",
+                    "Xen kẽ ảnh cận cảnh kết cấu ruột sản phẩm (viên nang, gel, kem) lớn 760px ở nửa dưới màn hình",
+                ],
+                "scene_items": [
+                    {"scene": 1, "title": "Bước 1 (0–10s) — Hook điểm mặt biểu hiện khó chịu đời thường", "purpose": "Liệt kê 3–4 biểu hiện sát sườn khi ăn uống/thức khuya/đi nắng để gom đúng tệp người cần.", "camera": "Ngồi bàn trà mộc mạc, ánh sáng ấm tự nhiên"},
+                    {"scene": 2, "title": "Bước 2 (10–20s) — Khoét sâu bất tiện lặp lại hằng ngày", "purpose": "Mô tả vòng lặp mệt mỏi mỗi khi tình huống kích hoạt xảy ra, tuyệt đối không dùng từ bệnh lý.", "camera": "Trung cận biểu cảm thấu hiểu, tay đặt bàn trà"},
+                    {"scene": 3, "title": "Bước 3 (20–30s) — Đưa giải pháp + Công nghệ/Xuất xứ + Cận kết cấu", "purpose": "Giới thiệu tên SP, tiêu chuẩn/xuất xứ nổi bật và dạng bào chế (viên/gel/serum) kèm ảnh cận nửa dưới.", "camera": "Overlay cận kết cấu SP 760px nửa dưới màn hình"},
+                    {"scene": 4, "title": "Bước 4 (30–40s) — Gom tệp phù hợp & Liều dùng Sáng–Tối cụ thể", "purpose": "Nhắc gọn 3 biểu hiện và hướng dẫn chính xác liều uống hoặc cách thoa Sáng–Tối mỗi ngày.", "camera": "Tay cầm rõ sản phẩm, nhịp giọng chắc chắn"},
+                    {"scene": 5, "title": "Bước 5 (40–50s) — Lời khuyên sinh hoạt khoa học & Chốt giỏ trái", "purpose": "Dặn ăn ngủ điều độ để hỗ trợ tốt hơn + chốt 'bấm vào giỏ hàng bên tay trái, giá tốt tham khảo nha'.", "camera": "Gật đầu thân tình, kết thúc gọn sát chữ"},
+                ],
+            },
+            "chuyen_gia_thu_thi": {
+                "badge": "020 • THỦ THỈ 4 PHẦN",
+                "subtitle": "4 phần liền mạch như một hơi thở • Giọng chuyên gia thủ thỉ xưng 'các bác' • Tốc độ 1.22x",
+                "description": "Template 020 (Chuyên Gia Thủ Thỉ 4 Phần): Kết hợp chiều sâu chuyên môn với giọng tâm sự mộc mạc gần gũi xưng 'các bác'. Bốn phần nối nhau mượt không ngắt gãy: Hook nỗi đau 1 → Hook nỗi đau 2 + lộ tên SP → Phân tích chuyên sâu cơ chế/thành phần → Lời khuyên chân thành + chốt deal bên tay trái.",
+                "tags": ["Thủ Thỉ 4 Phần", "Liền Mạch", "Tốc Độ 1.22x", "Mỹ Phẩm & Sức Khỏe"],
+                "highlights": [
+                    "Cấu trúc 4 phần liền mạch như 1 hơi thở: Phần 1 mở lửng không chốt để kéo mượt sang Phần 2",
+                    "Tốc độ phát 1.22x + cắt khoảng lặng (max_internal_pause 0.28s) tạo nhịp cuốn hút không tụt retention",
+                    "Phân tích chuyên sâu thành phần/công nghệ ở Phần 3, kết thúc gọn 2 vế (lời khuyên + chốt deal góc trái)",
+                ],
+                "scene_items": [
+                    {"scene": 1, "title": "Phần 1 (0–10s) — Hook nỗi đau 1 (~180 ký tự • 1 câu mở)", "purpose": "Mở bằng 'Bác nào...' đánh trúng nỗi đau và nguyên nhân gốc; KHÔNG chốt dừng để câu mở mượt sang Phần 2.", "camera": "Góc gần ấm áp như hai người bạn tâm sự"},
+                    {"scene": 2, "title": "Phần 2 (10–20s) — Hook nỗi đau 2 + Lộ tên giải pháp", "purpose": "Mở bằng 'Nếu còn bác nào...' xoáy thêm nhóm nỗi đau thứ hai rồi giới thiệu trực tiếp tên sản phẩm.", "camera": "Đưa sản phẩm vào khung rõ nhãn, giữ nguyên tay"},
+                    {"scene": 3, "title": "Phần 3 (20–30s) — Góc nhìn chuyên gia phân tích cơ chế sâu", "purpose": "Phân tích sắc nét thành phần/chất liệu/công nghệ cốt lõi và lý do giải quyết trúng đích nỗi đau.", "camera": "Slide ảnh góc trên trái + cử chỉ giải thích"},
+                    {"scene": 4, "title": "Phần 4 (30–40s) — 2 Vế gọn rõ: Lời khuyên + Chốt deal góc trái", "purpose": "Vế 1 khuyên nên dùng sớm để cải thiện; Vế 2 chốt gọn 'Hôm nay đang có giá tốt, bác bấm bên tay trái chốt luôn nhé'.", "camera": "Ánh mắt chân thành, nhịp kết nhanh dứt khoát"},
+                ],
+            },
+        }
+        fb = _RICH_DEFAULTS.get(tid, {})
+        if not scene_items and fb.get("scene_items"):
+            scene_items = list(fb["scene_items"])
+        elif not scene_items and (fdir / "KICH_BAN.md").is_file():
+            try:
+                md_txt = (fdir / "KICH_BAN.md").read_text(encoding="utf-8", errors="replace")
+                for m in re.finditer(r"^\s*\d+\.\s+\*\*([^*]+)\*\*\s*[:\-–—]?\s*(.*)$", md_txt, flags=re.M):
+                    if len(scene_items) >= 6:
+                        break
+                    scene_items.append(
+                        {
+                            "scene": len(scene_items) + 1,
+                            "title": m.group(1).strip(),
+                            "purpose": m.group(2).strip()[:220],
+                            "camera": "",
+                        }
+                    )
+            except Exception:
+                pass
+
         return {
             "code": str(cfg.get("code") or code),
             "id": f"{code}_{tid}",
             "slug": tid,
             "folder": folder,
             "name": cfg.get("name") or folder,
+            "subtitle": str(cfg.get("subtitle") or fb.get("subtitle") or ""),
+            "badge": str(cfg.get("badge") or cfg.get("tier_badge") or fb.get("badge") or f"{code} • TEMPLATE"),
+            "description": str(cfg.get("description") or fb.get("description") or ""),
             "category": cfg.get("category") or "Tổng hợp",
+            "tags": list(cfg.get("tags") or fb.get("tags") or []),
+            "highlights": list(cfg.get("highlights") or fb.get("highlights") or []),
+            "preferred_character_keys": list(cfg.get("preferred_character_keys") or []),
             "scenes_per_video": scenes,
             "scene_duration_sec": dur,
             "total_duration_sec": scenes * dur,
             "aspect_ratio": cfg.get("video_aspect") or "9:16",
+            "video_resolution": str(cfg.get("video_resolution") or "1080p • 30 FPS"),
+            "playback_speed": float(cfg.get("playback_speed") or 1.0),
+            "voice_clone_unify": bool(cfg.get("voice_clone_unify", False)),
+            "voice_clone_cfg_rate": cfg.get("voice_clone_cfg_rate"),
+            "trim_scene_silence": bool(cfg.get("trim_scene_silence", False)),
+            "max_internal_pause_sec": cfg.get("max_internal_pause_sec"),
             "needs_character": needs_char,
             "continuity_mode": continuity,
             "has_subtitles": has_sub,
             "default_subtitle_id": default_sub,
             "overlay_layout": overlay_layout,
-            "enable_comment_card": bool(cfg.get("enable_comment_card", tid == "suc_khoe_tpcn")),
+            "broll_overlay": dict(cfg.get("broll_overlay") or {}),
+            "enable_comment_card": bool(cfg.get("enable_comment_card", cfg.get("enable_comment_hook", tid == "suc_khoe_tpcn"))),
             "enable_health_disclaimer": bool(cfg.get("enable_health_disclaimer", tid in ("suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia"))),
+            "scene_items": scene_items,
+            "workflow_steps": list(cfg.get("workflow_steps") or []),
+            "setting_modes": list(cfg.get("setting_modes") or []),
+            "background_presets": list(cfg.get("background_presets") or []),
+            "script_mode_options": list(cfg.get("script_mode_options") or []),
+            "script_structure": cfg.get("script_structure") or {},
+            "sample_products": list(cfg.get("sample_products") or []),
+            "demo_video_caption": str(cfg.get("demo_video_caption") or ""),
+            "ai_agent_command_example": str(cfg.get("ai_agent_command_example") or ""),
+            "reference_url": str(cfg.get("reference_url") or ""),
             "docs": docs,
         }
 
@@ -196,7 +353,18 @@ class TemplateRegistry:
             p = fdir / fn
             if p.is_file():
                 docs_content[fn] = p.read_text(encoding="utf-8", errors="replace")
-        return {**meta, "config": cfg, "docs_content": docs_content}
+        return {
+            **meta,
+            "config": cfg,
+            "docs_content": docs_content,
+            "global_mandatory_rules": (
+                "BẮT BUỘC CHO MỌI SẢN PHẨM GIA DỤNG & ĐỒ VẬT VẬT LÝ (ÁP DỤNG MỌI TEMPLATE CŨ & MỚI — Standard #20): "
+                "1) Nếu mô tả/thông số sản phẩm có kích thước thật → BẮT BUỘC hiển thị dòng gọn 'KT: <D>x<R>x<C>cm' "
+                "(VD: 'KT: 5x5x5cm') ở góc dưới màn hình (Fontsize 34, nền tối mờ dễ đọc để AI TikTok OCR quét chuẩn). "
+                "2) BẮT BUỘC đề cập trực tiếp thông số kích thước thật vào lời thoại kịch bản giới thiệu bằng chữ tiếng Việt chuẩn TTS "
+                "(VD: 'kích thước thực tế dài năm, rộng năm, cao năm xen-ti-mét')."
+            ),
+        }
 
     def save_video_template_doc(self, code_or_id: str, filename: str, content: str) -> dict[str, Any]:
         meta, fdir = self.resolve_video_template(code_or_id)
@@ -209,6 +377,19 @@ class TemplateRegistry:
             json.loads(content)  # validate JSON
         (fdir / filename).write_text(content, encoding="utf-8")
         return {"ok": True, "template_id": meta["id"], "filename": filename, "bytes": len(content.encode("utf-8"))}
+
+    def set_demo_video_path(self, code_or_id: str, video_path: str) -> dict[str, Any]:
+        meta, fdir = self.resolve_video_template(code_or_id)
+        if not meta or not fdir:
+            raise ValueError(f"Không tìm thấy template: {code_or_id}")
+        cfg_p = fdir / "template_config.json"
+        cfg = _load_json(cfg_p, {})
+        if video_path:
+            cfg["demo_video_path"] = video_path
+        else:
+            cfg.pop("demo_video_path", None)
+        cfg_p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+        return {"ok": True, "template_id": meta["id"], "demo_video_path": video_path}
 
     def list_role_skills(self) -> list[dict[str, Any]]:
         rdir = self.base_dir / "role_skills"
@@ -1335,6 +1516,30 @@ def build_default_muse_plan(
                 "subtitle_phrases": [[f"{short_name.upper()[:28]}", 6]] if template_meta["has_subtitles"] else [],
             })
 
+    # Standard #20 Global Enforcement: If product has real dimensions in metadata,
+    # auto-populate bottom-corner OCR badge `KT: ...` AND ensure intro script mentions dimensions!
+    from .post_processor import auto_build_product_dimension_strip, extract_spoken_dimension_vietnamese
+
+    auto_dim_badge = auto_build_product_dimension_strip(product)
+    spoken_dim_vn = extract_spoken_dimension_vietnamese(product)
+    if auto_dim_badge and spoken_dim_vn and scenes:
+        all_vo = " ".join(str(s.get("voice_text") or "") for s in scenes).lower()
+        if not any(k in all_vo for k in ("kích thước", "xen-ti-mét", "mi-li-mét", "đường kính", "chiều dài")):
+            target_sc = scenes[1] if len(scenes) >= 2 else scenes[0]
+            dim_sentence = f"Sản phẩm có {spoken_dim_vn}, cầm rất vừa tay và chuẩn thông số thật nhé."
+            if target_sc.get("voice_text"):
+                target_sc["voice_text"] = f"{str(target_sc['voice_text']).rstrip()} {dim_sentence}".strip()
+            else:
+                target_sc["voice_text"] = dim_sentence
+            if target_sc.get("video_prompt") and dim_sentence not in str(target_sc["video_prompt"]):
+                target_sc["video_prompt"] = f"{target_sc['video_prompt']} [DIMENSION_SPOKEN_LOCK: {dim_sentence}]"
+
+    prod_dim_cfg: dict[str, Any] = (
+        {"enabled": True, "text": auto_dim_badge, "alignment": 3, "font_size": 34}
+        if auto_dim_badge
+        else {"enabled": False, "text": ""}
+    )
+
     return {
         "template_id": template_meta["id"],
         "continuity_mode": template_meta["continuity_mode"],
@@ -1360,12 +1565,14 @@ def build_default_muse_plan(
                 "box_size": 310 if template_meta["overlay_layout"] == "top_left_compact" else 390,
                 "images": ((product or {}).get("images") or [])[:5],
             },
+            "broll_overlay": dict(template_meta.get("broll_overlay") or {"enabled": False, "overlays": []}),
             "comment_card": comment_cfg,
             "health_disclaimer": disclaimer_cfg,
+            "product_dimensions": prod_dim_cfg,
             "bgm": {"enabled": False, "file": "", "volume": 0.18},
-            "playback_speed": 1.22,
+            "playback_speed": float(template_meta.get("playback_speed") or 1.22) if template_meta.get("slug") == "overlay_broll_3tang" else 1.22,
             "trim_scene_silence": True,
-            "max_internal_pause_sec": 0.28,
+            "max_internal_pause_sec": float(template_meta.get("max_internal_pause_sec") or 0.28) if template_meta.get("slug") == "overlay_broll_3tang" else 0.28,
         },
     }
 

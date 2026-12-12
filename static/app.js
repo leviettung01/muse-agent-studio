@@ -23,15 +23,31 @@ const STATE = {
   ttapiActiveTag: "",
   lastKaloMarkdown: "",
   kaloPollTimer: null,
+  videoOverview: null,
+  overviewVideos: [],
+  galleryVideos: [],
+  videoPageOffset: 0,
+  videoPageLimit: 36,
+  videoSearchTimer: null,
+  cinemaList: [],
+  cinemaIdx: 0,
+  tplFilterCat: "",
+  tplSearchQ: "",
+  showcaseTpl: null,
+  showcaseTab: "overview",
+  showcaseDocFile: "",
+  showcaseDocEditing: false,
+  showcaseDemoIdx: 0,
 };
 
 const TAB_TITLES = {
   overview: "Tổng Quan Hệ Thống",
+  videos: "Tổng Quát Video Final (Thư Viện & Trình Phát 1080p)",
   accounts: "Quản Lý Tài Khoản Muse & Proxy",
   characters: "Kho Nhân Vật KOC (nv1–nv9)",
   products: "Sản Phẩm & Auto-Crawl Theo ID",
   research: "Research TikTok API (KaloData + ChoCode 145 Endpoints)",
-  templates: "Kho Template Skill-Video-Veo",
+  templates: "Kho Template Skill-Video-Veo & Video Demo",
   jobs: "Hàng Chờ Sản Xuất Video SLL",
   agent: "API & Kết Nối AI Agent (MCP)",
 };
@@ -43,6 +59,11 @@ function esc(s) {
 function fileUrl(p) {
   if (!p) return "";
   return `/api/v1/file?path=${encodeURIComponent(p)}`;
+}
+
+function thumbUrl(p) {
+  if (!p) return "";
+  return `/api/v1/videos/thumb?path=${encodeURIComponent(p)}`;
 }
 
 function toast(msg, kind = "ok") {
@@ -85,6 +106,8 @@ function switchTab(tab) {
   document.querySelectorAll("#sidebar-nav .nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
   document.getElementById("topbar-title").textContent = TAB_TITLES[tab] || tab;
+  if (tab === "overview") loadVideoOverview(0, true);
+  if (tab === "videos") loadVideoOverview(STATE.videoPageOffset, false);
   if (tab === "research") {
     loadTikTokApiStatus(false);
     switchTikTokSubTab(STATE.ttapiSubTab);
@@ -135,7 +158,7 @@ async function bootstrap() {
 }
 
 async function refreshAll() {
-  await Promise.all([
+  await Promise.allSettled([
     loadHealth(),
     loadAccounts(),
     loadProxies(),
@@ -143,32 +166,43 @@ async function refreshAll() {
     loadProducts(),
     loadCoreTemplates(),
     loadJobs(),
+    loadVideoOverview(0, true),
   ]);
   if (STATE.currentTab === "templates") loadTemplateSubTab(STATE.tplSubTab);
-  if (STATE.currentTab === "agent") { loadAgentSettings(); loadMcpAudit(); }
+  if (STATE.currentTab === "agent") { loadAgentSettings(); loadMcpAudit(); loadTelegramTasks(); }
 }
 
 async function loadHealth() {
   try {
     const h = await api("/api/v1/health");
+    const fvEl = document.getElementById("kpi-final-videos");
+    if (fvEl) fvEl.textContent = `${h.final_videos_count ?? 0} video`;
+    const fvMeta = document.getElementById("kpi-final-videos-meta");
+    if (fvMeta) fvMeta.textContent = `${h.final_videos_size_gb ?? 0} GB · Thuần .mp4 (không SRT)`;
+    const ovBtn = document.getElementById("ov-total-vid-btn");
+    if (ovBtn) ovBtn.textContent = h.final_videos_count ?? 0;
+
     document.getElementById("kpi-accs").textContent = `${h.accounts_live} / ${h.accounts_total}`;
     document.getElementById("kpi-accs-meta").textContent = `Proxy: ${h.proxies_total} · Backend: ${h.resolved_backend}`;
     document.getElementById("kpi-jobs").textContent = `${h.active_jobs} job · ${h.active_muse_slots} luồng`;
     document.getElementById("kpi-jobs-meta").textContent = `Tổng: ${h.jobs_total} · Hoàn tất: ${h.jobs_completed}`;
-    document.getElementById("kpi-assets").textContent = `${h.characters_count} KOC`;
-    document.getElementById("kpi-assets-meta").textContent = `${h.products_count} sản phẩm · ${h.templates.video_templates} video template`;
-    document.getElementById("kpi-gpu").textContent = h.gpu_encoder || "libx264";
-    document.getElementById("kpi-disk").textContent = `Ổ đĩa trống: ${h.disk_free_gb} GB · MCP ${h.mcp_enabled ? "BẬT" : "TẮT"}`;
+    document.getElementById("kpi-assets").textContent = `${h.characters_count} KOC · ${h.products_count} SP`;
+    if (document.getElementById("kpi-gpu")) document.getElementById("kpi-gpu").textContent = h.gpu_encoder || "libx264";
+    document.getElementById("kpi-disk").textContent = `Ổ trống: ${h.disk_free_gb} GB · ${h.gpu_encoder || "libx264"} · MCP ${h.mcp_enabled ? "BẬT" : "TẮT"}`;
 
     document.getElementById("sb-backend").textContent = `Backend: ${h.resolved_backend}`;
     document.getElementById("sb-gpu").textContent = `Encoder: ${h.gpu_encoder}`;
     document.getElementById("dot-gpu").className = `dot ${h.gpu_encoder && h.gpu_encoder !== "libx264" ? "live" : "warn"}`;
 
+    if (document.getElementById("badge-videos")) document.getElementById("badge-videos").textContent = h.final_videos_count ?? 0;
     document.getElementById("badge-accounts").textContent = h.accounts_total;
     document.getElementById("badge-chars").textContent = h.characters_count;
     document.getElementById("badge-prods").textContent = h.products_count;
     document.getElementById("badge-tpls").textContent = h.templates.video_templates;
     document.getElementById("badge-jobs").textContent = h.jobs_total;
+    if (document.getElementById("tpl-video-tab-lbl")) {
+      document.getElementById("tpl-video-tab-lbl").textContent = `🎬 Video Templates (${h.templates.video_templates})`;
+    }
     if (h.tiktok_api && document.getElementById("badge-ttapi")) {
       const ready = (h.tiktok_api.kalodata_configured ? 1 : 0) + (h.tiktok_api.chocode_configured ? 1 : 0);
       document.getElementById("badge-ttapi").textContent = ready > 0 ? `${ready}/2` : String(h.tiktok_api.chocode_endpoints || 145);
@@ -516,25 +550,30 @@ async function loadCoreTemplates() {
 async function loadTemplateSubTab(sub) {
   const box = document.getElementById("tpl-content");
   if (sub === "video") {
-    box.innerHTML = `<div class="tpl-grid">${STATE.videoTemplates.map((t) => `
-      <div class="card">
-        <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
-          <span class="pill green mono">#${esc(t.code)}</span>
-          <span class="pill cyan">${t.scenes_per_video} cảnh × ${t.scene_duration_sec}s (${t.total_duration_sec}s)</span>
+    if (!STATE.videoTemplates.length) {
+      try { await loadCoreTemplates(); } catch {}
+    }
+    const cats = [...new Set(STATE.videoTemplates.map((t) => t.category || "Tổng hợp"))];
+    const chipHtml = [
+      `<button class="chip-btn ${!STATE.tplFilterCat ? "active" : ""}" onclick="setTplCatFilter('')">Tất cả (${STATE.videoTemplates.length})</button>`,
+      ...cats.map((c) => {
+        const cnt = STATE.videoTemplates.filter((t) => (t.category || "Tổng hợp") === c).length;
+        return `<button class="chip-btn ${STATE.tplFilterCat === c ? "active" : ""}" onclick="setTplCatFilter('${esc(c).replace(/'/g, "\\'")}')">${esc(c)} (${cnt})</button>`;
+      }),
+    ].join("");
+    box.innerHTML = `
+      <div class="card" style="margin-bottom:14px">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:10px">
+          <div>
+            <h3 class="card-title">🎬 Kho Video Templates Chuyên Sâu &amp; Video Demo Thực Tế</h3>
+            <div class="card-sub">Bấm vào ảnh Demo hoặc "Xem Chi Tiết &amp; Demo" để xem video mẫu, cấu trúc từng phân cảnh, bối cảnh, quy tắc kịch bản &amp; gắn demo tùy chỉnh</div>
+          </div>
+          <input class="input" id="tpl-search-input" style="max-width:290px" value="${esc(STATE.tplSearchQ || "")}" placeholder="🔍 Tìm mã #023, tên mẫu, tag..." oninput="onTplSearchInput(this.value)" />
         </div>
-        <h3 class="card-title" style="margin-bottom:4px">${esc(t.name)}</h3>
-        <div class="card-sub" style="margin-bottom:10px">${esc(t.category)} · ${esc(t.continuity_mode)} · Slide: ${esc(t.overlay_layout)}</div>
-        <div class="flex-row" style="margin-bottom:12px">
-          ${t.needs_character ? '<span class="pill">Có KOC</span>' : '<span class="pill amber">POV Không Mặt</span>'}
-          ${t.has_subtitles ? `<span class="pill mono">${esc(t.default_subtitle_id)}</span>` : '<span class="pill">No Sub</span>'}
-          ${t.enable_comment_card ? '<span class="pill cyan">Comment Card</span>' : ''}
-          ${t.enable_health_disclaimer ? '<span class="pill amber">Khuyến cáo TPCN</span>' : ''}
-        </div>
-        <div class="flex-row">
-          <button class="btn btn-primary btn-sm" style="flex:1" onclick="openCreateJobModal({template_id:'${esc(t.id)}'})">🎬 Dùng Template</button>
-          <button class="btn btn-sm" onclick="openTemplateDocModal('${esc(t.id)}')">📄 Sửa Quy Tắc (${t.docs.length})</button>
-        </div>
-      </div>`).join("")}</div>`;
+        <div class="chip-row" id="tpl-cat-chips" style="margin-bottom:0">${chipHtml}</div>
+      </div>
+      <div class="tpl-pro-grid" id="tpl-pro-grid"></div>`;
+    renderVideoTemplatesGrid();
   } else if (sub === "subtitles") {
     box.innerHTML = `<div class="tpl-grid">${STATE.subtitles.map((s) => {
       const st = s.settings || s;
@@ -1874,5 +1913,669 @@ async function runUniversalChoCodeCall() {
     btn.disabled = false; btn.textContent = "🚀 Gọi Endpoint";
   }
 }
+
+// ---------------- Video Overview Gallery & Cinema Player ----------------
+function debouncedLoadVideos() {
+  if (STATE.videoSearchTimer) clearTimeout(STATE.videoSearchTimer);
+  STATE.videoSearchTimer = setTimeout(() => loadVideoOverview(0, false), 260);
+}
+
+function resetVideoFilters() {
+  if (document.getElementById("vo-search")) document.getElementById("vo-search").value = "";
+  if (document.getElementById("vo-char")) document.getElementById("vo-char").value = "";
+  if (document.getElementById("vo-tpl")) document.getElementById("vo-tpl").value = "";
+  if (document.getElementById("vo-date")) document.getElementById("vo-date").value = "all";
+  if (document.getElementById("vo-sort")) document.getElementById("vo-sort").value = "newest";
+  loadVideoOverview(0, false);
+}
+
+function jumpToVideosFilter({ character = "", template = "" } = {}) {
+  switchTab("videos");
+  setTimeout(() => {
+    if (document.getElementById("vo-char")) document.getElementById("vo-char").value = character;
+    if (document.getElementById("vo-tpl")) document.getElementById("vo-tpl").value = template;
+    loadVideoOverview(0, false);
+  }, 50);
+}
+
+function buildVideoCardHtml(v, idx, sourceKey) {
+  const poster = thumbUrl(v.path);
+  const verBadge = v.version_tag ? `<span class="glass-tag cyan mono">${esc(v.version_tag)}</span>` : "";
+  const tplLbl = v.template_code ? `#${esc(v.template_code)}` : esc((v.template_name || "").slice(0, 14));
+  return `<div class="vid-card">
+    <div class="vid-poster" onclick="openVideoPlayer('${sourceKey}', ${idx})">
+      <img src="${poster}" alt="${esc(v.filename)}" loading="lazy" onerror="this.style.opacity='0'" />
+      <div class="vid-poster-scrim"></div>
+      <div class="vid-badge-tl">
+        <span class="glass-tag emerald mono">${esc(v.character_id)}</span>
+        ${verBadge}
+      </div>
+      <div class="vid-badge-tr">
+        <span class="glass-tag mono">${v.size_mb} MB</span>
+      </div>
+      <div class="vid-play-btn">▶</div>
+      <div class="vid-badge-bl">
+        <span class="mono" style="opacity:0.9">${tplLbl || "MP4"}</span>
+        <span style="opacity:0.85">${esc((v.date_str || "").split(" ")[0])}</span>
+      </div>
+    </div>
+    <div class="vid-body">
+      <div class="vid-title" title="${esc(v.product_title || v.filename)}">${esc(v.product_title || v.filename)}</div>
+      <div class="vid-meta-row">
+        <span class="mono">${esc(v.product_id || v.filename.slice(0, 18))}</span>
+        <span>${esc((v.product_price || "").replace(/\s*\([^)]*\)/g, ""))}</span>
+      </div>
+      <div class="vid-actions">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="openVideoPlayer('${sourceKey}', ${idx})">▶ Xem</button>
+        <a class="btn btn-cyan btn-sm" href="${fileUrl(v.path)}" download title="Tải MP4">⬇</a>
+        ${v.job_id ? `<button class="btn btn-sm" onclick="openJobDrawer('${esc(v.job_id)}')" title="Chi tiết Job & Remux 2s">⚡</button>` : ""}
+        <button class="btn btn-danger btn-sm" onclick="deleteFinalVideo('${esc(v.path).replace(/\\/g, "\\\\")}', '${esc(v.filename)}')" title="Xóa video">✕</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderOverviewAnalytics(data) {
+  const st = data.stats || {};
+  const trend = data.daily_trend || [];
+  const maxDay = Math.max(1, ...trend.map((d) => d.count));
+  const trendBox = document.getElementById("ov-trend-chart");
+  if (trendBox) {
+    trendBox.innerHTML = trend.map((d) => {
+      const hPct = Math.max(4, Math.round((d.count / maxDay) * 100));
+      return `<div class="trend-col" title="${esc(d.date)}: ${d.count} video">
+        <div class="trend-bar-val">${d.count > 0 ? d.count : ""}</div>
+        <div class="trend-bar" style="height:${d.count > 0 ? hPct : 3}%;opacity:${d.count > 0 ? 1 : 0.25}"></div>
+        <div class="trend-lbl">${esc(d.label)}</div>
+      </div>`;
+    }).join("");
+  }
+  const tSub = document.getElementById("ov-trend-sub");
+  if (tSub) tSub.textContent = `Hôm nay: ${st.videos_today || 0} · 7 ngày: ${st.videos_7d || 0} · 30 ngày: ${st.videos_30d || 0} video`;
+
+  const chBox = document.getElementById("ov-char-dist");
+  if (chBox) {
+    const chs = (data.by_character || []).slice(0, 6);
+    chBox.innerHTML = chs.length
+      ? chs.map((c) => `
+        <div class="dist-row" onclick="jumpToVideosFilter({character:'${esc(c.id)}'})">
+          <div class="dist-head">
+            <span class="dist-name"><span class="mono" style="color:#34d399">${esc(c.id)}</span> · ${esc(c.name)}</span>
+            <span class="dist-meta">${c.count} vid (${c.pct}%) · ${(c.size_mb / 1024).toFixed(2)} GB</span>
+          </div>
+          <div class="dist-track"><div class="dist-fill" style="width:${Math.max(3, c.pct)}%"></div></div>
+        </div>`).join("")
+      : `<div class="card-sub">Chưa có video nào.</div>`;
+  }
+
+  const tpBox = document.getElementById("ov-tpl-dist");
+  if (tpBox) {
+    const tps = (data.by_template || []).slice(0, 6);
+    tpBox.innerHTML = tps.length
+      ? tps.map((t) => `
+        <div class="dist-row" onclick="jumpToVideosFilter({template:'${esc(t.id)}'})">
+          <div class="dist-head">
+            <span class="dist-name">${t.code ? `<span class="mono" style="color:#7dd3fc">#${esc(t.code)}</span> ` : ""}${esc(t.name)}</span>
+            <span class="dist-meta">${t.count} vid (${t.pct}%)</span>
+          </div>
+          <div class="dist-track"><div class="dist-fill cyan" style="width:${Math.max(3, t.pct)}%"></div></div>
+        </div>`).join("")
+      : `<div class="card-sub">Chưa có dữ liệu mẫu.</div>`;
+  }
+
+  STATE.overviewVideos = (data.videos || []).slice(0, 10);
+  const ovGrid = document.getElementById("overview-video-grid");
+  if (ovGrid) {
+    ovGrid.innerHTML = STATE.overviewVideos.length
+      ? STATE.overviewVideos.map((v, i) => buildVideoCardHtml(v, i, "overview")).join("")
+      : `<div class="empty-state" style="grid-column:1/-1">Chưa có video nào trong <span class="mono">data/final_videos/</span>.</div>`;
+  }
+}
+
+async function loadVideoOverview(offset = 0, overviewOnly = false) {
+  STATE.videoPageOffset = offset;
+  const search = overviewOnly ? "" : (document.getElementById("vo-search")?.value || "").trim();
+  const character = overviewOnly ? "" : (document.getElementById("vo-char")?.value || "");
+  const template = overviewOnly ? "" : (document.getElementById("vo-tpl")?.value || "");
+  const dateRange = overviewOnly ? "all" : (document.getElementById("vo-date")?.value || "all");
+  const sort = overviewOnly ? "newest" : (document.getElementById("vo-sort")?.value || "newest");
+  const limit = overviewOnly ? 12 : STATE.videoPageLimit;
+
+  const qs = new URLSearchParams({
+    search,
+    character,
+    template,
+    date_range: dateRange,
+    sort,
+    limit: String(limit),
+    offset: String(offset),
+  });
+
+  try {
+    const data = await api(`/api/v1/videos/overview?${qs.toString()}`);
+    STATE.videoOverview = data;
+    const st = data.stats || {};
+
+    if (overviewOnly || (!search && !character && !template && dateRange === "all" && offset === 0)) {
+      renderOverviewAnalytics(data);
+    }
+
+    // Update Video Overview KPIs & filter controls
+    if (document.getElementById("vo-kpi-total")) {
+      document.getElementById("vo-kpi-total").textContent = `${st.total_videos || 0} video`;
+      document.getElementById("vo-kpi-recent").textContent = `${st.videos_today || 0} / ${st.videos_7d || 0}`;
+      document.getElementById("vo-kpi-30d").textContent = `30 ngày gần nhất: ${st.videos_30d || 0} video`;
+      document.getElementById("vo-kpi-prods").textContent = `${st.unique_products_count || 0} SP`;
+      document.getElementById("vo-kpi-koc-tpl").textContent = `${st.characters_active || 0} KOC · ${st.templates_used || 0} Template`;
+      document.getElementById("vo-kpi-size").textContent = `${st.total_size_gb || 0} GB`;
+      document.getElementById("vo-kpi-matched").textContent = `Khớp bộ lọc: ${data.total_matched || 0} video`;
+    }
+
+    // Populate KOC chips & dropdowns preserving selection
+    const curCh = document.getElementById("vo-char")?.value || "";
+    const curTp = document.getElementById("vo-tpl")?.value || "";
+    const chChips = document.getElementById("vo-char-chips");
+    if (chChips) {
+      chChips.innerHTML = [
+        `<button class="chip-btn ${!curCh ? "active" : ""}" onclick="selectVideoCharChip('')">Tất cả (${st.total_videos || 0})</button>`,
+        ...(data.by_character || []).map((c) =>
+          `<button class="chip-btn ${curCh === c.id ? "active" : ""}" onclick="selectVideoCharChip('${esc(c.id)}')">${esc(c.id)} · ${esc(c.name)} (${c.count})</button>`
+        ),
+      ].join("");
+    }
+    const chSel = document.getElementById("vo-char");
+    if (chSel) {
+      chSel.innerHTML = `<option value="">Tất cả KOC (${(data.by_character || []).length})</option>` +
+        (data.by_character || []).map((c) => `<option value="${esc(c.id)}" ${curCh === c.id ? "selected" : ""}>${esc(c.id)} — ${esc(c.name)} (${c.count})</option>`).join("");
+    }
+    const tpSel = document.getElementById("vo-tpl");
+    if (tpSel) {
+      tpSel.innerHTML = `<option value="">Tất cả Template (${(data.by_template || []).length})</option>` +
+        (data.by_template || []).map((t) => `<option value="${esc(t.id)}" ${curTp === t.id ? "selected" : ""}>${t.code ? "#" + esc(t.code) + " — " : ""}${esc(t.name)} (${t.count})</option>`).join("");
+    }
+
+    if (!overviewOnly || STATE.currentTab === "videos" || !STATE.galleryVideos.length) {
+      STATE.galleryVideos = data.videos || [];
+      const grid = document.getElementById("vo-video-grid");
+      if (grid) {
+        grid.innerHTML = STATE.galleryVideos.length
+          ? STATE.galleryVideos.map((v, i) => buildVideoCardHtml(v, i, "gallery")).join("")
+          : `<div class="card empty-state" style="grid-column:1/-1">Không có video nào khớp bộ lọc hiện tại.</div>`;
+      }
+      renderVideoPagination(data.total_matched || 0, offset, limit);
+    }
+  } catch (e) {
+    console.error("loadVideoOverview error:", e);
+  }
+}
+
+function selectVideoCharChip(cid) {
+  if (document.getElementById("vo-char")) document.getElementById("vo-char").value = cid;
+  loadVideoOverview(0, false);
+}
+
+function renderVideoPagination(total, offset, limit) {
+  const box = document.getElementById("vo-pagination");
+  if (!box) return;
+  if (total <= limit) { box.innerHTML = ""; return; }
+  const curPage = Math.floor(offset / limit) + 1;
+  const totalPages = Math.ceil(total / limit);
+  const prevOff = Math.max(0, offset - limit);
+  const nextOff = offset + limit;
+  box.innerHTML = `
+    <button class="btn btn-sm" ${curPage <= 1 ? "disabled" : ""} onclick="loadVideoOverview(${prevOff}, false)">← Trang trước</button>
+    <span class="pill mono">Trang ${curPage} / ${totalPages} (${total} video)</span>
+    <button class="btn btn-sm" ${curPage >= totalPages ? "disabled" : ""} onclick="loadVideoOverview(${nextOff}, false)">Trang sau →</button>`;
+}
+
+function openVideoPlayer(sourceKey, idx) {
+  let list = [];
+  if (sourceKey === "overview") list = STATE.overviewVideos || [];
+  else if (sourceKey === "gallery") list = STATE.galleryVideos || [];
+  else if (sourceKey === "tpl_demos") list = (STATE.showcaseTpl?.demo_videos || []).map((d) => ({
+    ...d,
+    product_title: d.job_name || d.filename,
+    template_id: STATE.showcaseTpl?.id || "",
+    template_name: STATE.showcaseTpl?.name || "",
+    date_str: d.created_at ? new Date(d.created_at * 1000).toLocaleString("vi-VN") : "",
+  }));
+  if (!list.length) return;
+  STATE.cinemaList = list;
+  STATE.cinemaIdx = Math.max(0, Math.min(list.length - 1, idx));
+  renderCinemaCurrent();
+  openModal("modal-video-player");
+}
+
+function renderCinemaCurrent() {
+  const v = STATE.cinemaList[STATE.cinemaIdx];
+  if (!v) return;
+  const vidEl = document.getElementById("cinema-video-el");
+  vidEl.src = `${fileUrl(v.path)}&t=${Date.now()}`;
+  vidEl.play().catch(() => {});
+
+  const tplOpts = STATE.videoTemplates.map((t) =>
+    `<option value="${esc(t.id)}" ${t.id === v.template_id ? "selected" : ""}>#${esc(t.code)} — ${esc(t.name)}</option>`
+  ).join("");
+  const escapedPath = esc(v.path).replace(/\\/g, "\\\\");
+
+  document.getElementById("cinema-inspector").innerHTML = `
+    <div class="card-header" style="margin-bottom:4px">
+      <div>
+        <div class="flex-row" style="margin-bottom:4px">
+          <span class="pill green mono">${esc(v.character_id || "KOC")}</span>
+          ${v.version_tag ? `<span class="pill cyan mono">${esc(v.version_tag)}</span>` : ""}
+          <span class="pill mono">${STATE.cinemaIdx + 1} / ${STATE.cinemaList.length}</span>
+        </div>
+        <h3 class="card-title">${esc(v.product_title || v.filename)}</h3>
+      </div>
+      <button class="btn btn-sm" onclick="closeVideoPlayer()">✕</button>
+    </div>
+
+    ${v.product_thumb ? `<div class="flex-row" style="background:#0c121d;border:1px solid var(--border);border-radius:9px;padding:8px">
+      <img src="${fileUrl(v.product_thumb)}" style="width:52px;height:52px;object-fit:cover;border-radius:7px" />
+      <div style="min-width:0;flex:1">
+        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.product_title)}</div>
+        <div class="card-sub mono">${esc(v.product_id)} ${v.product_price ? "· " + esc(v.product_price) : ""}</div>
+      </div>
+    </div>` : ""}
+
+    <div class="meta-kv-grid">
+      <div class="meta-kv"><div class="meta-kv-k">Product ID</div><div class="meta-kv-v mono">${esc(v.product_id || "—")}</div></div>
+      <div class="meta-kv"><div class="meta-kv-k">Template</div><div class="meta-kv-v">${esc(v.template_name || v.template_id || "—")}</div></div>
+      <div class="meta-kv"><div class="meta-kv-k">Dung lượng</div><div class="meta-kv-v mono">${v.size_mb || 0} MB</div></div>
+      <div class="meta-kv"><div class="meta-kv-k">Ngày tạo</div><div class="meta-kv-v">${esc(v.date_str || "—")}</div></div>
+      <div class="meta-kv" style="grid-column:1/-1"><div class="meta-kv-k">Tên tệp MP4</div><div class="meta-kv-v mono" style="font-size:11.5px">${esc(v.rel_path || v.filename)}</div></div>
+    </div>
+
+    <div class="flex-row">
+      <a class="btn btn-primary btn-sm" style="flex:1" href="${fileUrl(v.path)}" download>⬇ Tải Video MP4</a>
+      ${v.product_id ? `<button class="btn btn-sm" onclick="copyText('${esc(v.product_id)}')">Copy SP ID</button>` : ""}
+      <button class="btn btn-sm" onclick="copyText('${escapedPath}')">Copy Path</button>
+    </div>
+
+    <div class="flex-row">
+      ${v.job_id ? `<button class="btn btn-cyan btn-sm" style="flex:1" onclick="closeVideoPlayer(); openJobDrawer('${esc(v.job_id)}')">⚡ Mở Chi Tiết Job &amp; Remux 2s</button>` : ""}
+      ${v.product_id ? `<button class="btn btn-sm" onclick="closeVideoPlayer(); openCreateJobModal({product_id:'${esc(v.product_id)}', template_id:'${esc(v.template_id || "")}', character_id:'${esc(v.character_id || "")}'})">🎬 Tạo Bản Mới</button>` : ""}
+    </div>
+
+    <div class="card" style="background:#0c121d;padding:10px 12px">
+      <label class="label">⭐ Gắn Video Này Làm Demo Cho Template</label>
+      <div class="flex-row" style="flex-wrap:nowrap">
+        <select class="select" id="cinema-demo-tpl" style="flex:1">${tplOpts}</select>
+        <button class="btn btn-amber btn-sm" onclick="assignCinemaVideoAsDemo('${escapedPath}')">Gắn Demo</button>
+      </div>
+    </div>
+
+    <div class="flex-row" style="justify-content:flex-end;margin-top:auto">
+      <button class="btn btn-danger btn-sm" onclick="deleteFinalVideo('${escapedPath}', '${esc(v.filename)}', true)">🗑️ Xóa Video Này</button>
+    </div>
+  `;
+}
+
+function stepCinemaVideo(delta) {
+  if (!STATE.cinemaList.length) return;
+  STATE.cinemaIdx = (STATE.cinemaIdx + delta + STATE.cinemaList.length) % STATE.cinemaList.length;
+  renderCinemaCurrent();
+}
+
+function closeVideoPlayer() {
+  const vidEl = document.getElementById("cinema-video-el");
+  if (vidEl) { vidEl.pause(); vidEl.removeAttribute("src"); vidEl.load(); }
+  closeModal("modal-video-player");
+}
+
+async function assignCinemaVideoAsDemo(videoPath) {
+  const tid = document.getElementById("cinema-demo-tpl")?.value;
+  if (!tid) return;
+  try {
+    await api(`/api/v1/templates/video/${encodeURIComponent(tid)}/demo-select`, {
+      method: "POST",
+      body: JSON.stringify({ video_path: videoPath }),
+    });
+    toast(`✅ Đã gắn làm video demo cho template ${tid}!`);
+    await loadCoreTemplates();
+    if (STATE.currentTab === "templates") loadTemplateSubTab("video");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+async function deleteFinalVideo(pathStr, filename, fromCinema = false) {
+  if (!confirm(`Xóa vĩnh viễn video ${filename} khỏi thư mục final_videos?`)) return;
+  try {
+    await api(`/api/v1/videos/file?path=${encodeURIComponent(pathStr)}`, { method: "DELETE" });
+    toast(`Đã xóa ${filename}.`);
+    if (fromCinema) closeVideoPlayer();
+    await loadVideoOverview(STATE.videoPageOffset, false);
+    await loadHealth();
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// ---------------- Rich Templates Grid & Showcase Modal ----------------
+function setTplCatFilter(cat) {
+  STATE.tplFilterCat = cat;
+  loadTemplateSubTab("video");
+}
+
+function onTplSearchInput(q) {
+  STATE.tplSearchQ = q;
+  renderVideoTemplatesGrid();
+}
+
+function renderVideoTemplatesGrid() {
+  const grid = document.getElementById("tpl-pro-grid");
+  if (!grid) return;
+  const q = (STATE.tplSearchQ || "").trim().toLowerCase();
+  const list = STATE.videoTemplates.filter((t) => {
+    if (STATE.tplFilterCat && (t.category || "Tổng hợp") !== STATE.tplFilterCat) return false;
+    if (q) {
+      const hay = `${t.code} ${t.id} ${t.name} ${t.subtitle || ""} ${t.description || ""} ${(t.tags || []).join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!list.length) {
+    grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1">Không có Video Template nào khớp từ khóa.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((t) => {
+    const hasDemo = !!t.demo_video_path;
+    const poster = hasDemo ? thumbUrl(t.demo_video_path) : "";
+    const kocs = (t.preferred_character_keys || []).slice(0, 4).join(", ");
+    const tags = (t.tags || []).slice(0, 3).map((tg) => `<span class="pill" style="font-size:10.5px">${esc(tg)}</span>`).join("");
+    return `<div class="tpl-pro-card">
+      <div class="tpl-demo-thumb" onclick="openTemplateShowcase('${esc(t.id)}', 'overview')" title="Bấm xem video demo &amp; chi tiết mẫu">
+        ${hasDemo
+          ? `<img src="${poster}" alt="Demo ${esc(t.name)}" loading="lazy" onerror="this.style.opacity='0'" />
+             <div class="vid-poster-scrim"></div>
+             <div class="vid-badge-tl"><span class="glass-tag ${t.demo_source === "custom" ? "emerald" : "cyan"}">${t.demo_source === "custom" ? "⭐ Demo Chuẩn" : "▶ Demo Thực Tế"}</span></div>
+             <div class="vid-play-btn" style="width:42px;height:42px;font-size:16px">▶</div>
+             <div class="vid-badge-bl"><span class="mono">${t.rendered_count || 0} video</span><span>${t.total_duration_sec}s</span></div>`
+          : `<div class="tpl-demo-empty"><div style="font-size:24px">🎬</div><div>Chưa có video demo</div><span class="pill">Bấm để tải lên</span></div>`
+        }
+      </div>
+      <div class="tpl-pro-body">
+        <div class="flex-row" style="justify-content:space-between">
+          <div class="flex-row" style="gap:5px">
+            <span class="pill green mono">#${esc(t.code)}</span>
+            ${t.badge ? `<span class="pill amber" style="font-size:10.5px">${esc(t.badge.slice(0, 26))}</span>` : ""}
+          </div>
+          <span class="pill cyan mono">${t.scenes_per_video}×${t.scene_duration_sec}s</span>
+        </div>
+        <h3 class="card-title" style="font-size:14px;cursor:pointer" onclick="openTemplateShowcase('${esc(t.id)}', 'overview')">${esc(t.name)}</h3>
+        ${t.subtitle ? `<div style="font-size:11.5px;color:#7dd3fc;font-weight:500">${esc(t.subtitle.slice(0, 95))}</div>` : ""}
+        <div class="tpl-pro-desc">${esc(t.description || `Danh mục: ${t.category} · ${t.continuity_mode} · Overlay: ${t.overlay_layout}`)}</div>
+        <div class="tpl-spec-strip">
+          <span class="pill" style="font-size:10.5px">${esc(t.category)}</span>
+          ${t.playback_speed && t.playback_speed !== 1 ? `<span class="pill cyan mono" style="font-size:10.5px">${t.playback_speed}x</span>` : ""}
+          ${t.voice_clone_unify ? `<span class="pill green" style="font-size:10.5px">🎙️ Seed-VC${t.voice_clone_cfg_rate ? " " + t.voice_clone_cfg_rate : ""}</span>` : ""}
+          ${kocs ? `<span class="pill mono" style="font-size:10.5px">KOC: ${esc(kocs)}</span>` : ""}
+          ${t.enable_comment_card ? `<span class="pill cyan" style="font-size:10.5px">💬 CMT Card</span>` : ""}
+          ${t.enable_health_disclaimer ? `<span class="pill amber" style="font-size:10.5px">🩺 TPCN</span>` : ""}
+          ${tags}
+        </div>
+        <div class="flex-row" style="margin-top:auto;padding-top:4px">
+          <button class="btn btn-cyan btn-sm" style="flex:1" onclick="openTemplateShowcase('${esc(t.id)}', 'overview')">▶ Chi Tiết &amp; Demo</button>
+          <button class="btn btn-primary btn-sm" onclick="openCreateJobModal({template_id:'${esc(t.id)}'})">🎬 Dùng Mẫu</button>
+          <button class="btn btn-sm" onclick="openTemplateShowcase('${esc(t.id)}', 'docs')" title="Xem &amp; sửa quy tắc Markdown">📄 ${t.docs.length}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function openTemplateShowcase(tid, initialTab = "overview") {
+  try {
+    const d = await api(`/api/v1/templates/video/${encodeURIComponent(tid)}`);
+    STATE.showcaseTpl = d;
+    STATE.showcaseTab = initialTab;
+    STATE.showcaseDemoIdx = 0;
+    STATE.showcaseDocEditing = false;
+    const docKeys = [...Object.keys(d.docs_content || {}), "template_config.json"];
+    STATE.showcaseDocFile = docKeys[0] || "template_config.json";
+    renderTemplateShowcase();
+    openModal("modal-tpl-showcase");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+function closeTemplateShowcase() {
+  const v = document.getElementById("tpl-demo-video-el");
+  if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+  closeModal("modal-tpl-showcase");
+}
+
+function selectShowcaseDemo(idx) {
+  STATE.showcaseDemoIdx = idx;
+  renderTemplateShowcase();
+}
+
+function switchShowcaseTab(tab) {
+  STATE.showcaseTab = tab;
+  STATE.showcaseDocEditing = false;
+  renderTemplateShowcase();
+}
+
+function selectShowcaseDoc(fn) {
+  STATE.showcaseDocFile = fn;
+  STATE.showcaseDocEditing = false;
+  renderTemplateShowcase();
+}
+
+function toggleShowcaseDocEdit(editing) {
+  STATE.showcaseDocEditing = editing;
+  renderTemplateShowcase();
+}
+
+async function saveShowcaseDoc() {
+  const d = STATE.showcaseTpl;
+  if (!d || !STATE.showcaseDocFile) return;
+  const content = document.getElementById("sc-doc-textarea")?.value ?? "";
+  try {
+    await api(`/api/v1/templates/video/${encodeURIComponent(d.id)}/doc`, {
+      method: "PUT",
+      body: JSON.stringify({ filename: STATE.showcaseDocFile, content }),
+    });
+    if (STATE.showcaseDocFile === "template_config.json") d.config = JSON.parse(content);
+    else d.docs_content[STATE.showcaseDocFile] = content;
+    STATE.showcaseDocEditing = false;
+    toast(`✅ Đã lưu ${STATE.showcaseDocFile}!`);
+    renderTemplateShowcase();
+  } catch (e) { toast(e.message, "err"); }
+}
+
+async function uploadTemplateDemoFile(inputEl) {
+  const d = STATE.showcaseTpl;
+  if (!d || !inputEl.files || !inputEl.files[0]) return;
+  const fd = new FormData();
+  fd.append("file", inputEl.files[0]);
+  toast("⏳ Đang tải lên video demo cho template...");
+  try {
+    await api(`/api/v1/templates/video/${encodeURIComponent(d.id)}/demo-upload`, { method: "POST", body: fd });
+    toast("✅ Đã tải lên video demo thành công!");
+    await loadCoreTemplates();
+    if (STATE.currentTab === "templates") renderVideoTemplatesGrid();
+    await openTemplateShowcase(d.id, STATE.showcaseTab);
+  } catch (e) { toast(e.message, "err"); }
+}
+
+async function clearTemplateCustomDemo() {
+  const d = STATE.showcaseTpl;
+  if (!d) return;
+  await api(`/api/v1/templates/video/${encodeURIComponent(d.id)}/demo-video`, { method: "DELETE" });
+  toast("Đã gỡ video demo tùy chỉnh (quay về tự động chọn từ video thực tế).");
+  await loadCoreTemplates();
+  if (STATE.currentTab === "templates") renderVideoTemplatesGrid();
+  await openTemplateShowcase(d.id, STATE.showcaseTab);
+}
+
+function renderTemplateShowcase() {
+  const d = STATE.showcaseTpl;
+  if (!d) return;
+  const demos = d.demo_videos || [];
+  const curDemo = demos[STATE.showcaseDemoIdx] || demos[0] || null;
+
+  const demoSwitcher = demos.length > 1
+    ? `<div class="chip-row" style="margin-bottom:0">${demos.map((dm, i) =>
+        `<button class="chip-btn ${i === STATE.showcaseDemoIdx ? "active" : ""}" onclick="selectShowcaseDemo(${i})">${dm.is_custom ? "⭐ Demo" : `Mẫu #${i + 1}`}${dm.character_id ? " · " + esc(dm.character_id) : ""}</button>`
+      ).join("")}</div>`
+    : "";
+
+  const leftHtml = `
+    <div class="tpl-showcase-left">
+      <div class="flex-row" style="justify-content:space-between">
+        <span class="pill green mono">#${esc(d.code)} · ${d.rendered_count || 0} video đã tạo</span>
+        ${curDemo ? `<span class="pill cyan mono">${curDemo.size_mb} MB</span>` : ""}
+      </div>
+      <div class="tpl-showcase-player">
+        ${curDemo
+          ? `<video id="tpl-demo-video-el" controls playsinline preload="metadata" poster="${thumbUrl(curDemo.path)}" src="${fileUrl(curDemo.path)}"></video>`
+          : `<div class="empty-state">🎬 Chưa có video demo<div class="card-sub" style="margin-top:6px">Tải lên file .mp4 mẫu bên dưới hoặc gắn từ Thư Viện Video</div></div>`
+        }
+      </div>
+      ${curDemo ? `<div class="card-sub" style="line-height:1.45"><b>${esc(curDemo.job_name || curDemo.filename)}</b>${curDemo.product_id ? ` · SP <span class="mono">${esc(curDemo.product_id)}</span>` : ""}</div>` : ""}
+      ${demoSwitcher}
+      <div class="flex-row">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="closeTemplateShowcase(); openCreateJobModal({template_id:'${esc(d.id)}'})">🎬 Tạo Video Mẫu Này</button>
+        <label class="btn btn-cyan btn-sm" style="cursor:pointer;margin:0">
+          📤 Tải Demo
+          <input type="file" accept="video/mp4,video/webm,video/quicktime" style="display:none" onchange="uploadTemplateDemoFile(this)" />
+        </label>
+      </div>
+      ${curDemo && curDemo.is_custom ? `<button class="btn btn-sm" onclick="clearTemplateCustomDemo()">↺ Bỏ Demo Tùy Chỉnh</button>` : ""}
+    </div>`;
+
+  let rightBody = "";
+  if (STATE.showcaseTab === "overview") {
+    const kocs = (d.preferred_character_keys || []).join(", ") || "Tự do (nv1..nv9)";
+    const hlHtml = (d.highlights || []).length
+      ? `<div class="card" style="background:#0c121d"><div class="label">✨ Điểm Nổi Bật Của Mẫu</div><ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#cbd5e1;line-height:1.55">${d.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></div>`
+      : "";
+    const aiCmd = d.ai_agent_command_example
+      ? `<div class="card" style="background:#0c121d"><div class="flex-row" style="justify-content:space-between;margin-bottom:6px"><span class="label" style="margin:0">🤖 Lệnh mẫu cho AI Agent / Telegram</span><button class="btn btn-sm" onclick="copyText('${esc(d.ai_agent_command_example).replace(/'/g, "\\'")}')">Copy</button></div><div class="mono" style="font-size:12px;color:#6ee7b7">${esc(d.ai_agent_command_example)}</div></div>`
+      : "";
+    rightBody = `
+      ${d.description ? `<div style="font-size:13px;line-height:1.6;color:#e2e8f0">${esc(d.description)}</div>` : ""}
+      ${(d.tags || []).length ? `<div class="flex-row">${d.tags.map((tg) => `<span class="pill cyan">${esc(tg)}</span>`).join("")}</div>` : ""}
+      <div class="meta-kv-grid">
+        <div class="meta-kv"><div class="meta-kv-k">Cấu trúc &amp; Thời lượng</div><div class="meta-kv-v">${d.scenes_per_video} cảnh × ${d.scene_duration_sec}s (~${d.total_duration_sec}s)</div></div>
+        <div class="meta-kv"><div class="meta-kv-k">Độ phân giải &amp; Tỷ lệ</div><div class="meta-kv-v">${esc(d.video_resolution)} (${esc(d.aspect_ratio)})</div></div>
+        <div class="meta-kv"><div class="meta-kv-k">Chế độ nối cảnh</div><div class="meta-kv-v mono">${esc(d.continuity_mode)}</div></div>
+        <div class="meta-kv"><div class="meta-kv-k">Tốc độ &amp; Cắt lặng</div><div class="meta-kv-v">${d.playback_speed}x · ${d.trim_scene_silence ? `Trim lặng (${d.max_internal_pause_sec ?? 0.3}s)` : "Giữ nguyên"}</div></div>
+        <div class="meta-kv"><div class="meta-kv-k">Đồng nhất giọng (Seed-VC)</div><div class="meta-kv-v">${d.voice_clone_unify ? `✅ Bật (cfg ${d.voice_clone_cfg_rate ?? 0.6})` : "Chuẩn Rubberband / Muse"}</div></div>
+        <div class="meta-kv"><div class="meta-kv-k">Bố cục Ảnh Góc &amp; Sub</div><div class="meta-kv-v">${esc(d.overlay_layout)} · ${d.has_subtitles ? esc(d.default_subtitle_id) : "Không sub"}</div></div>
+        <div class="meta-kv"><div class="meta-kv-k">KOC khuyên dùng</div><div class="meta-kv-v mono">${esc(kocs)}</div></div>
+        <div class="meta-kv"><div class="meta-kv-k">Sticker CMT / TPCN</div><div class="meta-kv-v">${d.enable_comment_card ? "💬 Có Comment Card" : "Không CMT"} · ${d.enable_health_disclaimer ? "🩺 Có Khuyến cáo" : "Không khuyến cáo"}</div></div>
+      </div>
+      ${hlHtml}
+      ${aiCmd}
+    `;
+  } else if (STATE.showcaseTab === "scenes") {
+    const scenesHtml = (d.scene_items || []).length
+      ? d.scene_items.map((sc) => `
+        <div class="scene-step-card">
+          <div class="scene-step-title">${esc(sc.title)}</div>
+          ${sc.purpose ? `<div class="scene-step-body">${esc(sc.purpose)}</div>` : ""}
+          ${sc.camera ? `<div class="scene-step-cam">🎥 ${esc(sc.camera)}</div>` : ""}
+        </div>`).join("")
+      : `<div class="card-sub">Mẫu này định nghĩa kịch bản trực tiếp trong tệp <span class="mono">KICH_BAN.md</span> (xem tab Quy Tắc &amp; Prompt).</div>`;
+
+    const wfHtml = (d.workflow_steps || []).length
+      ? `<div class="label" style="margin-top:12px">⚙️ Quy Trình Sản Xuất (${d.workflow_steps.length} bước)</div>` +
+        d.workflow_steps.map((w) => `
+          <div class="scene-step-card cyan">
+            <div class="scene-step-title">${esc(w.icon || "•")} ${esc(w.title || "")}</div>
+            <div class="scene-step-body">${esc(w.detail || "")}</div>
+          </div>`).join("")
+      : "";
+
+    const settingsList = (d.setting_modes || []).length ? d.setting_modes : (d.background_presets || []);
+    const bgHtml = settingsList.length
+      ? `<div class="label" style="margin-top:12px">🏠 Bối Cảnh Quay Chuẩn (${settingsList.length})</div>` +
+        settingsList.map((b) => `
+          <div class="card" style="background:#0c121d;padding:9px 12px;margin-bottom:6px">
+            <div style="font-weight:600;font-size:12.5px;color:#34d399">${esc(b.name || b.style || b.id || "")}</div>
+            <div class="card-sub" style="margin-top:3px">${esc(b.setting || b.setting_en || "")}</div>
+          </div>`).join("")
+      : "";
+
+    const modesHtml = (d.script_mode_options || []).length
+      ? `<div class="label" style="margin-top:12px">🎲 Các Biến Thể Kịch Bản (${d.script_mode_options.length})</div>
+         <div class="flex-row">${d.script_mode_options.map((m) => `<span class="pill" style="font-size:11px">${esc(m.label || m.id)}</span>`).join("")}</div>`
+      : "";
+
+    rightBody = `<div class="label">🎬 Phân Bổ Từng Phân Cảnh</div>${scenesHtml}${wfHtml}${bgHtml}${modesHtml}`;
+  } else if (STATE.showcaseTab === "docs") {
+    const docKeys = [...Object.keys(d.docs_content || {}), "template_config.json"];
+    const curVal = STATE.showcaseDocFile === "template_config.json"
+      ? JSON.stringify(d.config || {}, null, 2)
+      : (d.docs_content?.[STATE.showcaseDocFile] || "");
+    const fTabs = docKeys.map((fn) =>
+      `<button class="chip-btn ${fn === STATE.showcaseDocFile ? "active" : ""}" onclick="selectShowcaseDoc('${esc(fn)}')">${esc(fn)}</button>`
+    ).join("");
+    rightBody = `
+      <div class="flex-row" style="justify-content:space-between">
+        <div class="chip-row" style="margin-bottom:0">${fTabs}</div>
+        <div class="flex-row">
+          ${STATE.showcaseDocEditing
+            ? `<button class="btn btn-sm" onclick="toggleShowcaseDocEdit(false)">Hủy</button>
+               <button class="btn btn-primary btn-sm" onclick="saveShowcaseDoc()">💾 Lưu Thay Đổi</button>`
+            : `<button class="btn btn-cyan btn-sm" onclick="toggleShowcaseDocEdit(true)">✏️ Chỉnh Sửa</button>`
+          }
+        </div>
+      </div>
+      ${STATE.showcaseDocEditing
+        ? `<textarea class="textarea" id="sc-doc-textarea" rows="18">${esc(curVal)}</textarea>`
+        : (STATE.showcaseDocFile.endsWith(".json")
+          ? `<pre class="code-box" style="max-height:500px;overflow:auto">${esc(curVal)}</pre>`
+          : `<div class="md-report" style="max-height:500px">${renderSimpleMarkdown(curVal)}</div>`)
+      }`;
+  } else if (STATE.showcaseTab === "videos") {
+    rightBody = demos.length
+      ? `<div class="vid-grid compact">${demos.map((dm, idx) => `
+          <div class="vid-card">
+            <div class="vid-poster" onclick="selectShowcaseDemo(${idx})">
+              <img src="${thumbUrl(dm.path)}" loading="lazy" onerror="this.style.opacity='0'" />
+              <div class="vid-poster-scrim"></div>
+              <div class="vid-badge-tl"><span class="glass-tag ${dm.is_custom ? "emerald" : "cyan"}">${dm.is_custom ? "⭐ Demo" : esc(dm.character_id || "MP4")}</span></div>
+              <div class="vid-badge-tr"><span class="glass-tag mono">${dm.size_mb} MB</span></div>
+              <div class="vid-play-btn" style="width:40px;height:40px;font-size:15px">▶</div>
+            </div>
+            <div class="vid-body">
+              <div class="vid-title">${esc(dm.job_name || dm.filename)}</div>
+              <div class="flex-row">
+                <button class="btn btn-primary btn-sm" style="flex:1" onclick="selectShowcaseDemo(${idx})">▶ Phát Bên Trái</button>
+                <button class="btn btn-cyan btn-sm" onclick="openVideoPlayer('tpl_demos', ${idx})">⛶</button>
+              </div>
+            </div>
+          </div>`).join("")}</div>`
+      : `<div class="empty-state">Chưa có video nào được tạo từ mẫu này. Hãy bấm <b>Tạo Video Mẫu Này</b> hoặc <b>📤 Tải Demo</b> bên trái!</div>`;
+  }
+
+  const rightHtml = `
+    <div class="tpl-showcase-right">
+      <div class="card-header" style="margin-bottom:2px">
+        <div>
+          <h2 class="card-title" style="font-size:16.5px">#${esc(d.code)} — ${esc(d.name)}</h2>
+          <div class="card-sub">${esc(d.subtitle || `Thư mục: templates/${d.folder}`)}</div>
+        </div>
+        <button class="btn btn-sm" onclick="closeTemplateShowcase()">✕</button>
+      </div>
+      <div class="subtabs" style="margin-bottom:4px">
+        <button class="subtab ${STATE.showcaseTab === "overview" ? "active" : ""}" onclick="switchShowcaseTab('overview')">📋 Tổng Quan &amp; Thông Số</button>
+        <button class="subtab ${STATE.showcaseTab === "scenes" ? "active" : ""}" onclick="switchShowcaseTab('scenes')">🎬 Cấu Trúc Cảnh &amp; Bối Cảnh</button>
+        <button class="subtab ${STATE.showcaseTab === "docs" ? "active" : ""}" onclick="switchShowcaseTab('docs')">📖 Quy Tắc &amp; Prompt (${Object.keys(d.docs_content || {}).length})</button>
+        <button class="subtab ${STATE.showcaseTab === "videos" ? "active" : ""}" onclick="switchShowcaseTab('videos')">🎥 Video Mẫu (${demos.length})</button>
+      </div>
+      ${rightBody}
+    </div>`;
+
+  document.getElementById("tpl-showcase-body").innerHTML = leftHtml + rightHtml;
+}
+
+window.addEventListener("keydown", (ev) => {
+  const modalOpen = document.getElementById("modal-video-player")?.classList.contains("open");
+  if (!modalOpen) return;
+  if (ev.key === "Escape") closeVideoPlayer();
+  else if (ev.key === "ArrowLeft") stepCinemaVideo(-1);
+  else if (ev.key === "ArrowRight") stepCinemaVideo(1);
+});
 
 window.addEventListener("DOMContentLoaded", bootstrap);

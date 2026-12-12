@@ -262,7 +262,7 @@ def test_e2e_orchestrator_real_ffmpeg_1080p_and_fast_remux_and_idempotency(clien
         assert job["status"] == "completed", f"Job lỗi: {job.get('error')}"
         assert len(job["scenes"]) == 3
         assert pathlib.Path(job["final_video_path"]).is_file()
-        assert pathlib.Path(job["final_srt_path"]).is_file()
+        assert not pathlib.Path(job["final_video_path"]).with_suffix(".srt").exists(), "Không được xuất file .srt trong final_videos"
 
         pr = probe_video(job["final_video_path"])
         assert pr["width"] == 1080 and pr["height"] == 1920

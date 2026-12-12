@@ -1,7 +1,7 @@
 # Muse Agent Studio — Multi-Account Bulk Video AI + MCP Server
 
 Hệ thống sản xuất video Affiliate / Review **hàng loạt (SLL), đa luồng, đa tài khoản** trên nền **Muse AI**, tích hợp sẵn:
-- **Giao diện Web quản trị 8 tab** (`http://127.0.0.1:18630`) dễ nhìn, theo dõi tiến độ từng phân cảnh thời gian thực qua WebSocket.
+- **Giao diện Web quản trị 9 tab** (`http://127.0.0.1:18630`) chuyên nghiệp: **Tổng Quan** & **Tổng Quát Video** (thống kê sản lượng 14 ngày, phân bổ KOC/Template, tìm kiếm/lọc đa tiêu chí, **xem trực tiếp video 1080p ngay trên trang** qua Cinema Player), và theo dõi tiến độ từng phân cảnh thời gian thực qua WebSocket.
 - **Tích hợp trọn bộ Research TikTok API 2 nền tảng (`leviettung01/tiktok-api` — thuần Python, không cần Node.js)**:
   - **KaloData (KaloPilot AI)**: lọc sản phẩm thắng 7/30 ngày, tỷ lệ đơn/video, Ads ROAS, tự động bật `trial_mode` (1 category, `<= 10` dòng) và lưu lịch sử multi-turn.
   - **ChoCode TikTok App API (145 Endpoints)**: soi PDP & biến thể SKU, % hoa hồng Affiliate thực tế, đánh giá khách mua (reviews), quét kênh KOL/Creator, tra cứu offline 145 endpoint (0 quota), tải video `.mp4` gốc không logo vào `data/research_downloads/` và làm nguồn fallback crawl sản phẩm trực tiếp.
@@ -11,14 +11,14 @@ Hệ thống sản xuất video Affiliate / Review **hàng loạt (SLL), đa lu�
   - `run_studio_guardian.bat` (`scripts/studio_guardian.py` + `scripts/check_daumegym31.py`): tiến trình giám sát nền **0-Token Guardian** thay thế các cron đánh thức AI (báo cáo tiến độ ban ngày `08:00–20:00 VN`, cảnh báo khi `< 5` tài khoản live, theo dõi kênh TikTok mỗi 2 giờ) giúp Antigravity ngủ hoàn toàn không tốn token khi render/rảnh.
 - **Kho tài nguyên đồng bộ sẵn từ `Skill-Video-Veo`**:
   - **9 Nhân vật KOC** (`nv1`..`nv9`) kèm ảnh chân dung gốc & hồ sơ giọng vùng miền.
-  - **8 Video Templates** (`#001`..`#008`), **16 mẫu phụ đề Karaoke ASS** (`SUB-001`..`SUB-016`), **252 mẫu OOTD**, **24 mẫu Thumbnail**, **7 Character Sheets**, và catalog **221 sản phẩm** mẫu.
+  - **14 Video Templates thực chiến** (`#01`..`#03`, `#007`..`#023`) chi tiết từng phân cảnh, thông số kỹ thuật, bối cảnh & **Video Demo phát trực tiếp** (tự động ghép từ video đã render + hỗ trợ tải lên / gắn video demo riêng), cùng **16 mẫu phụ đề Karaoke ASS** (`SUB-001`..`SUB-016`), **252 mẫu OOTD**, **24 mẫu Thumbnail**, **7 Character Sheets**, và catalog **221 sản phẩm** mẫu.
 - **Tối ưu thực chiến cho Muse AI**:
   - Ghép **Ảnh gốc dùng chung (Shared Anchor Cache)** cho cả 3 phiên bản `v1/v2/v3` của cùng 1 sản phẩm.
   - Chạy đa tài khoản qua Chrome CDP cô lập hồ sơ, chờ VM `Connected`, tự giữ phiên Keepalive 48h, hàng đợi slot an toàn (`1 img / 2 video` mỗi tài khoản).
   - Tự phát hiện từ chối văn bản trong 2 giây + **leo thang 3 tầng prompt (6 góc kịch bản đa dạng)** để tránh lặp và giữ tỷ lệ đậu cao.
   - Tự khôi phục hàng đợi & **giữ lại các phân cảnh đã xong** nếu máy/server khởi động lại.
   - Hậu kỳ FFmpeg 1-pass tăng tốc GPU (`h264_nvenc` / `h264_amf` / fallback `libx264`): upscale `1080×1920`, chỉnh tốc độ giữ tông giọng (`playback_speed: 1.15`), chèn slide ảnh sản phẩm góc màn hình, thẻ bình luận TikTok (Postfully), phụ đề Karaoke ASS & dòng cảnh báo TPCN 2 dòng.
-  - Đặt tên file xuất tự động theo chuẩn **`<idsanpham>_<nvX>_v<ver>.mp4`** (và `.srt` cùng tên).
+  - Đặt tên file xuất tự động theo chuẩn **`<idsanpham>_<nvX>_v<ver>.mp4`** gọn gàng trong `data/final_videos/` (burn phụ đề trực tiếp từ file `.ass` tạm, không xuất kèm file `.srt` thừa).
 
 ---
 
@@ -89,7 +89,8 @@ muse_agent_studio/
 │   ├── telegram_bot_handler.py # Bộ phân tích lệnh Slash + Tiếng Việt tự nhiên
 │   ├── telegram_orchestrator.py# Điều phối 2 pool Research (4 luồng) & Render (4 luồng) song song
 │   ├── schemas/                # OpenAPI 3.0 schema offline cho 145 endpoints ChoCode
-│   ├── template_registry.py    # Nạp toàn bộ Video Templates, 16 ASS Subtitles, 252 OOTD, 24 Thumbnails
+│   ├── template_registry.py    # Nạp toàn bộ 14 Video Templates chi tiết + Video Demo, 16 ASS Subtitles, 252 OOTD, 24 Thumbnails
+│   ├── video_catalog.py        # Quét tổng quát video final, thống kê 14 ngày, tạo cache thumbnail FFmpeg & gắn Video Demo template
 │   └── mcp_server.py           # JSON-RPC 2.0 MCP Server (37 tools + resources)
 ├── scripts/
 │   ├── studio_guardian.py      # 0-Token Guardian thay thế AI cron (tiết kiệm token Antigravity)

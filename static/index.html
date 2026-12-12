@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Muse Agent Studio — Quản Trị Video AI Đa Luồng</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261212v2" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,6 +21,10 @@
       <nav class="nav" id="sidebar-nav">
         <button class="nav-item active" data-tab="overview">
           <span>📊</span><span>Tổng Quan</span>
+        </button>
+        <button class="nav-item" data-tab="videos">
+          <span>🎞️</span><span>Tổng Quát Video</span>
+          <span class="nav-badge" id="badge-videos">0</span>
         </button>
         <button class="nav-item" data-tab="accounts">
           <span>🔑</span><span>Tài Khoản & Proxy</span>
@@ -78,6 +82,11 @@
         <!-- TAB 1: OVERVIEW -->
         <section class="tab-panel active" id="tab-overview">
           <div class="kpi-grid">
+            <div class="kpi-card" style="cursor:pointer" onclick="switchTab('videos')">
+              <div class="kpi-label">Tổng Video Final Đã Tạo</div>
+              <div class="kpi-val" id="kpi-final-videos">0</div>
+              <div class="kpi-meta" id="kpi-final-videos-meta">Đang quét kho final_videos...</div>
+            </div>
             <div class="kpi-card">
               <div class="kpi-label">Tài khoản Muse sẵn sàng</div>
               <div class="kpi-val" id="kpi-accs">0 / 0</div>
@@ -89,14 +98,56 @@
               <div class="kpi-meta" id="kpi-jobs-meta">Hoàn tất: 0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Kho KOC & Sản Phẩm</div>
+              <div class="kpi-label">Kho KOC · SP · Ổ Trống</div>
               <div class="kpi-val" id="kpi-assets">9 KOC</div>
-              <div class="kpi-meta" id="kpi-assets-meta">0 sản phẩm đã crawl</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">GPU Encoder & Ổ trống</div>
-              <div class="kpi-val" id="kpi-gpu">...</div>
               <div class="kpi-meta" id="kpi-disk">Ổ đĩa trống: ... GB</div>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="card">
+              <div class="card-header" style="margin-bottom:4px">
+                <div>
+                  <h2 class="card-title">📈 Sản Lượng Video 14 Ngày Qua</h2>
+                  <div class="card-sub" id="ov-trend-sub">Thống kê tự động từ kho data/final_videos</div>
+                </div>
+                <button class="btn btn-sm" onclick="switchTab('videos')">Chi tiết →</button>
+              </div>
+              <div class="trend-chart" id="ov-trend-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px">
+                <div>
+                  <h2 class="card-title">🧑 Phân Bổ Theo Nhân Vật (KOC)</h2>
+                  <div class="card-sub">Bấm vào KOC để lọc nhanh video</div>
+                </div>
+              </div>
+              <div class="dist-list" id="ov-char-dist"></div>
+            </div>
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px">
+                <div>
+                  <h2 class="card-title">📚 Top Video Templates</h2>
+                  <div class="card-sub">Số lượng video theo từng mẫu</div>
+                </div>
+              </div>
+              <div class="dist-list" id="ov-tpl-dist"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🎬 Video Final Mới Nhất — Xem Trực Tiếp Ngay</h2>
+                <div class="card-sub">Bấm vào bất kỳ video nào để mở trình phát Cinema 1080p, tải MP4 hoặc Fast Remux 2s</div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-cyan btn-sm" onclick="switchTab('videos')">🎞️ Mở Toàn Bộ Thư Viện (<span id="ov-total-vid-btn">0</span>) →</button>
+                <button class="btn btn-primary btn-sm" onclick="openCreateJobModal()">+ Tạo Video / SLL</button>
+              </div>
+            </div>
+            <div class="vid-grid compact" id="overview-video-grid">
+              <div class="empty-state" style="grid-column:1/-1">Đang tải danh sách video mới nhất...</div>
             </div>
           </div>
 
@@ -105,35 +156,102 @@
               <div class="card-header">
                 <div>
                   <h2 class="card-title">Thao Tác Nhanh</h2>
-                  <div class="card-sub">Đồng bộ tài khoản cũ, crawl sản phẩm theo ID và chạy video SLL</div>
+                  <div class="card-sub">Điều phối nhanh Research, Crawl ID, Kho Template &amp; Chạy SLL</div>
                 </div>
               </div>
               <div class="flex-row">
                 <button class="btn btn-primary" onclick="openCreateJobModal()">🎬 Tạo Video / Lô SLL</button>
-                <button class="btn btn-cyan" onclick="importLegacyAccounts()">📥 Đồng bộ Acc & Proxy cũ</button>
+                <button class="btn btn-cyan" onclick="switchTab('videos')">🎞️ Tổng Quát Video</button>
                 <button class="btn" onclick="switchTab('research')">🔎 Research TikTok API</button>
-                <button class="btn" onclick="switchTab('products')">🛍️ Crawl Sản Phẩm Bằng ID</button>
-                <button class="btn" onclick="switchTab('agent')">🤖 Lấy Config MCP cho AI</button>
+                <button class="btn" onclick="switchTab('templates')">📚 Kho Template &amp; Demo</button>
+                <button class="btn" onclick="switchTab('products')">🛍️ Crawl SP Bằng ID</button>
+                <button class="btn" onclick="switchTab('agent')">🤖 Config MCP (37 tools)</button>
               </div>
               <div class="spacer"></div>
               <div class="card-sub" style="line-height:1.65">
-                • <b>9 Nhân vật KOC</b> (<span class="mono">nv1..nv9</span>) & toàn bộ <b>Video Template + 16 Phụ đề ASS + 24 Thumbnail + 252 Fashion OOTD</b> từ <span class="mono">Skill-Video-Veo</span> đã được tích hợp sẵn.<br />
-                • Tích hợp sẵn <b>Dual-Platform TikTok API (KaloData AI + ChoCode 145 Endpoints)</b>: lọc sản phẩm thắng 7 ngày, soi SKU/Hoa hồng Affiliate/Review khách mua, quét kênh KOL & tải MP4 không logo.<br />
-                • Hỗ trợ điều khiển hoàn toàn từ AI Agent ngoài (Antigravity, Claude Code, Cursor, Codex, OpenClaw) qua <b>REST API (/api/v1/*)</b> và <b>MCP Server (/mcp — 33 công cụ)</b>.
+                • Thư mục xuất <span class="mono">data/final_videos/</span> chỉ chứa thuần tệp <b>.mp4 1080×1920</b> sạch (đã bỏ xuất tệp <span class="mono">.srt</span>).<br />
+                • Tích hợp <b>Dual-Platform TikTok API (KaloData AI + ChoCode 145 Endpoints)</b>, <b>Đa Subagent Telegram song song</b> và <b>MCP Server (/mcp — 37 công cụ)</b>.
               </div>
             </div>
 
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Video Gần Đây</h2>
-                  <div class="card-sub">Bấm vào từng dòng để xem clip & Remux 2s</div>
+                  <h2 class="card-title">Job Render Gần Đây</h2>
+                  <div class="card-sub">Bấm vào từng dòng để xem từng phân cảnh &amp; Remux 2s</div>
                 </div>
                 <button class="btn btn-sm" onclick="switchTab('jobs')">Xem tất cả →</button>
               </div>
               <div id="overview-recent-jobs" class="empty-state">Chưa có job nào.</div>
             </div>
           </div>
+        </section>
+
+        <!-- TAB 1.5: VIDEO OVERVIEW & GALLERY -->
+        <section class="tab-panel" id="tab-videos">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Tổng Số Video Final (.mp4)</div>
+              <div class="kpi-val" id="vo-kpi-total">0</div>
+              <div class="kpi-meta" id="vo-kpi-total-meta">Thư mục data/final_videos (không SRT)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Sản Lượng Hôm Nay / 7 Ngày</div>
+              <div class="kpi-val" id="vo-kpi-recent">0 / 0</div>
+              <div class="kpi-meta" id="vo-kpi-30d">30 ngày gần nhất: 0 video</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Sản Phẩm Đã Có Video</div>
+              <div class="kpi-val" id="vo-kpi-prods">0 SP</div>
+              <div class="kpi-meta" id="vo-kpi-koc-tpl">0 KOC · 0 Mẫu Template</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Tổng Dung Lượng Kho Video</div>
+              <div class="kpi-val" id="vo-kpi-size">0 GB</div>
+              <div class="kpi-meta" id="vo-kpi-matched">Đang hiển thị: 0 video</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-header" style="margin-bottom:10px">
+              <div>
+                <h2 class="card-title">🎞️ Thư Viện &amp; Bộ Lọc Tổng Quát Video Final</h2>
+                <div class="card-sub">Tìm theo Product ID, tên sản phẩm, KOC, Template hoặc thời gian — xem trực tiếp 1080p ngay trên giao diện</div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-sm" onclick="resetVideoFilters()">↺ Xóa bộ lọc</button>
+                <button class="btn btn-cyan btn-sm" onclick="loadVideoOverview()">↻ Quét lại đĩa</button>
+              </div>
+            </div>
+            <div class="chip-row" id="vo-char-chips" style="margin-bottom:10px"></div>
+            <div class="filter-toolbar">
+              <input class="input" id="vo-search" placeholder="🔍 Tìm Product ID, tên SP, tên file, template..." oninput="debouncedLoadVideos()" />
+              <select class="select" id="vo-char" onchange="loadVideoOverview(0)">
+                <option value="">Tất cả KOC</option>
+              </select>
+              <select class="select" id="vo-tpl" onchange="loadVideoOverview(0)">
+                <option value="">Tất cả Template</option>
+              </select>
+              <select class="select" id="vo-date" onchange="loadVideoOverview(0)">
+                <option value="all">Mọi thời gian</option>
+                <option value="today">Hôm nay</option>
+                <option value="7d">7 ngày qua</option>
+                <option value="30d">30 ngày qua</option>
+              </select>
+              <select class="select" id="vo-sort" onchange="loadVideoOverview(0)">
+                <option value="newest">Mới nhất trước</option>
+                <option value="oldest">Cũ nhất trước</option>
+                <option value="largest">Dung lượng lớn nhất</option>
+                <option value="smallest">Dung lượng nhỏ nhất</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="vid-grid" id="vo-video-grid">
+            <div class="empty-state" style="grid-column:1/-1">Đang tải kho video...</div>
+          </div>
+
+          <div class="flex-row" id="vo-pagination" style="justify-content:center;margin-top:16px"></div>
         </section>
 
         <!-- TAB 2: ACCOUNTS & PROXIES -->
@@ -599,7 +717,7 @@
         <!-- TAB 5: TEMPLATES HUB -->
         <section class="tab-panel" id="tab-templates">
           <div class="subtabs" id="tpl-subtabs">
-            <button class="subtab active" data-sub="video">🎬 Video Templates (8)</button>
+            <button class="subtab active" data-sub="video" id="tpl-video-tab-lbl">🎬 Video Templates (14)</button>
             <button class="subtab" data-sub="subtitles">💬 Phụ Đề ASS (16)</button>
             <button class="subtab" data-sub="role_skills">🧠 Role Skills (9)</button>
             <button class="subtab" data-sub="char_sheets">🪪 Character Sheets (7)</button>
@@ -995,6 +1113,27 @@
     </div>
   </div>
 
+  <!-- MODAL: CINEMA VIDEO PLAYER LIGHTBOX -->
+  <div class="modal-backdrop" id="modal-video-player" onclick="if(event.target===this) closeVideoPlayer()">
+    <div class="modal modal-cinema">
+      <div class="cinema-layout">
+        <div class="cinema-stage">
+          <button class="cinema-nav prev" onclick="stepCinemaVideo(-1)" title="Video trước (←)">‹</button>
+          <video id="cinema-video-el" controls playsinline></video>
+          <button class="cinema-nav next" onclick="stepCinemaVideo(1)" title="Video sau (→)">›</button>
+        </div>
+        <div class="cinema-inspector" id="cinema-inspector"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RICH TEMPLATE DETAIL & VIDEO DEMO SHOWCASE -->
+  <div class="modal-backdrop" id="modal-tpl-showcase" onclick="if(event.target===this) closeTemplateShowcase()">
+    <div class="modal modal-tpl-showcase">
+      <div class="tpl-showcase-layout" id="tpl-showcase-body"></div>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIGURE TIKTOK API KEYS (KALODATA + CHOCODE) -->
   <div class="modal-backdrop" id="modal-ttapi-keys">
     <div class="modal">
@@ -1038,6 +1177,6 @@
   </div>
 
   <div class="toast-wrap" id="toast-wrap"></div>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=20261212v2"></script>
 </body>
 </html>

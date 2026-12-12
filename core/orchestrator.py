@@ -11,7 +11,7 @@ import requests
 
 from .config import JOBS_DIR, OUTPUT_DIR, PROJECTS_DIR, STRICT_PRODUCT_SCALE_LOCK, estimate_product_physical_scale, load_settings, numbers_to_vietnamese_words, push_log
 from .muse_worker import MUSE_POOL, MuseRefusalError
-from .post_processor import extract_end_frame, probe_video, render_final_video
+from .post_processor import audit_tiktok_aigc_compliance, extract_end_frame, probe_video, render_final_video
 from .product_crawler import crawl_product
 from .store import STORE
 from .template_registry import REGISTRY, build_default_muse_plan
@@ -225,6 +225,9 @@ class JobOrchestrator:
             anchor_cfg["prompt"] = f"{base_ap} {scale_hint}"
         scenes_spec: list[dict[str, Any]] = cfg.get("scenes") or default_plan["scenes"]
         post_cfg = self._merge_post_cfg(default_plan["post_production"], cfg.get("post_production") or {}, prod_images)
+        aigc_warns = audit_tiktok_aigc_compliance(product, scenes_spec, post_cfg)
+        for aw in aigc_warns:
+            push_log(f"[AIGC Shield][{job_id}] {aw}", "warn")
 
         # Persist resolved config & initial scene slots (PRESERVE any already-completed scenes on resume/retry!)
         prev_by_num = {int(s.get("scene_number") or 0): s for s in (job.get("scenes") or [])}
@@ -870,15 +873,17 @@ class JobOrchestrator:
         char_dir.mkdir(parents=True, exist_ok=True)
         stem = self._build_final_stem(job, out_root, char_dir)
         out_mp4 = char_dir / f"{stem}.mp4"
-        out_srt = char_dir / f"{stem}.srt"
 
+        eff_post_cfg = dict(post_cfg or {})
+        if cid and not eff_post_cfg.get("character_id"):
+            eff_post_cfg["character_id"] = cid
         try:
             render_info = render_final_video(
                 scene_paths=scene_paths,
                 scenes_meta=sorted(scenes_state, key=lambda x: x["scene_number"]),
-                post_cfg=post_cfg,
+                post_cfg=eff_post_cfg,
                 output_mp4=out_mp4,
-                output_srt=out_srt,
+                output_srt=None,
             )
         finally:
             with self._lock:

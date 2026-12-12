@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import pathlib
+import re
 import secrets
 import shutil
 import threading
@@ -38,14 +39,23 @@ from core.config import (
     set_main_loop,
     unregister_ws,
 )
+from core.broll_researcher import allocate_broll_for_variants, list_broll_vault_summary, research_product_broll
 from core.mcp_server import handle_mcp_rpc, read_mcp_audit
 from core.muse_worker import MUSE_POOL
 from core.orchestrator import ORCHESTRATOR
+from core.post_processor import apply_broll_overlay_to_video
 from core.product_crawler import crawl_product
 from core.proxy_forwarder import check_proxy_health, parse_proxy_line
 from core.store import STORE, parse_bulk_cookie_lines, parse_cookie_input
 from core.telegram_orchestrator import TELEGRAM_ORCHESTRATOR, analyze_incoming_routing
 from core.template_registry import REGISTRY, build_default_muse_plan
+from core.video_catalog import (
+    attach_template_demos,
+    delete_final_video_file,
+    get_final_videos_quick_counts,
+    get_or_create_video_thumb,
+    scan_final_videos_overview,
+)
 from core.tiktok_api import (
     CHOCODE,
     KALO,
@@ -104,6 +114,17 @@ if CHARACTERS_ASSET_DIR.is_dir():
     app.mount("/assets/characters", StaticFiles(directory=str(CHARACTERS_ASSET_DIR)), name="character_assets")
 
 
+@app.middleware("http")
+async def _no_stale_static_cache(request: Request, call_next):
+    response = await call_next(request)
+    p = request.url.path
+    if p == "/" or p.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
+
 # ---------------- Auth Helpers ----------------
 def _extract_bearer(req: Request) -> str:
     auth_h = req.headers.get("authorization") or ""
@@ -127,7 +148,8 @@ def _is_loopback(request: Request) -> bool:
 
 def _safe_resolved_file(raw_path: str) -> pathlib.Path:
     p = pathlib.Path(raw_path).resolve()
-    allowed_roots = [DATA_DIR.resolve(), ASSETS_DIR.resolve(), TEMPLATES_DIR.resolve()]
+    out_root = pathlib.Path(load_settings().get("output_dir") or OUTPUT_DIR).resolve()
+    allowed_roots = [DATA_DIR.resolve(), ASSETS_DIR.resolve(), TEMPLATES_DIR.resolve(), out_root]
     if not any(p == r or r in p.parents for r in allowed_roots):
         raise HTTPException(status_code=403, detail="Đường dẫn nằm ngoài thư mục dữ liệu cho phép.")
     if not p.is_file():
@@ -141,7 +163,21 @@ def ui_index():
     idx = STATIC_DIR / "index.html"
     if not idx.is_file():
         return HTMLResponse("<h1>Muse Agent Studio</h1><p>Thiếu tệp static/index.html</p>")
-    return HTMLResponse(idx.read_text(encoding="utf-8"))
+    html = idx.read_text(encoding="utf-8")
+    css_f = STATIC_DIR / "styles.css"
+    js_f = STATIC_DIR / "app.js"
+    css_v = str(int(css_f.stat().st_mtime)) if css_f.is_file() else str(_BOOT_TS)
+    js_v = str(int(js_f.stat().st_mtime)) if js_f.is_file() else str(_BOOT_TS)
+    html = re.sub(r'/static/styles\.css(?:\?v=[^"\']*)?', f"/static/styles.css?v={css_v}", html)
+    html = re.sub(r'/static/app\.js(?:\?v=[^"\']*)?', f"/static/app.js?v={js_v}", html)
+    return HTMLResponse(
+        html,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
 
 
 @app.get("/api/v1/ui-bootstrap")
@@ -169,9 +205,10 @@ def serve_local_file(path: str = Query(...)):
 def health():
     accs = STORE.list_accounts(include_secrets=False)
     live_accs = [a for a in accs if a["enabled"] and a["ok"] is not False and a["has_session"]]
-    jobs = STORE.list_jobs(limit=200)
+    jobs = STORE.list_jobs(limit=5000)
     du = shutil.disk_usage(OUTPUT_DIR)
     st = load_settings()
+    vid_counts = get_final_videos_quick_counts()
     return {
         "status": "ok",
         "version": "1.0.0",
@@ -184,6 +221,8 @@ def health():
         "jobs_total": len(jobs),
         "jobs_completed": sum(1 for j in jobs if j["status"] == "completed"),
         "jobs_running": sum(1 for j in jobs if j["status"] in ("running", "queued")),
+        "final_videos_count": vid_counts["final_videos_count"],
+        "final_videos_size_gb": vid_counts["final_videos_size_gb"],
         "templates": REGISTRY.summary_counts(),
         "tiktok_api": get_tiktok_api_summary(),
         "gpu_encoder": detect_gpu_encoder(),
@@ -625,7 +664,8 @@ def templates_summary():
 
 @app.get("/api/v1/templates/video", dependencies=[Depends(require_api_auth)])
 def templates_video_list():
-    return {"templates": REGISTRY.list_video_templates()}
+    tpls = attach_template_demos(REGISTRY.list_video_templates())
+    return {"templates": tpls}
 
 
 @app.get("/api/v1/templates/video/{tid}", dependencies=[Depends(require_api_auth)])
@@ -633,7 +673,88 @@ def templates_video_detail(tid: str):
     d = REGISTRY.get_video_template_detail(tid)
     if not d:
         raise HTTPException(status_code=404, detail=f"Không tìm thấy template {tid}")
-    return d
+    enriched = attach_template_demos([d])[0]
+    return enriched
+
+
+@app.post("/api/v1/templates/video/{tid}/demo-upload", dependencies=[Depends(require_api_auth)])
+async def templates_video_demo_upload(tid: str, file: UploadFile = File(...)):
+    meta, fdir = REGISTRY.resolve_video_template(tid)
+    if not meta or not fdir:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy template {tid}")
+    ext = pathlib.Path(file.filename or "demo.mp4").suffix.lower() or ".mp4"
+    if ext not in (".mp4", ".mov", ".webm"):
+        raise HTTPException(status_code=400, detail="Chỉ hỗ trợ tệp video .mp4, .mov, .webm")
+    dst = fdir / f"demo{ext}"
+    dst.write_bytes(await file.read())
+    REGISTRY.set_demo_video_path(meta["id"], str(dst.resolve()))
+    push_log(f"Đã tải lên video demo cho Template #{meta['code']} ({dst.name})", "info", "templates")
+    return {"ok": True, "template_id": meta["id"], "demo_video_path": str(dst.resolve())}
+
+
+@app.post("/api/v1/templates/video/{tid}/demo-select", dependencies=[Depends(require_api_auth)])
+def templates_video_demo_select(tid: str, payload: dict[str, Any] = Body(...)):
+    raw_p = str(payload.get("video_path") or "").strip()
+    if not raw_p:
+        raise HTTPException(status_code=400, detail="Cần truyền video_path.")
+    p = _safe_resolved_file(raw_p)
+    try:
+        res = REGISTRY.set_demo_video_path(tid, str(p))
+        push_log(f"Đã gắn video demo {p.name} cho Template {tid}", "info", "templates")
+        return res
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.delete("/api/v1/templates/video/{tid}/demo-video", dependencies=[Depends(require_api_auth)])
+def templates_video_demo_clear(tid: str):
+    try:
+        return REGISTRY.set_demo_video_path(tid, "")
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+# ---------------- Final Videos Overview & Cached Poster Thumbnails ----------------
+@app.get("/api/v1/videos/overview", dependencies=[Depends(require_api_auth)])
+async def videos_overview_api(
+    search: str = "",
+    character: str = "",
+    template: str = "",
+    date_range: str = "all",
+    sort: str = "newest",
+    limit: int = 48,
+    offset: int = 0,
+):
+    return await asyncio.to_thread(
+        scan_final_videos_overview,
+        search,
+        character,
+        template,
+        date_range,
+        sort,
+        limit,
+        offset,
+    )
+
+
+@app.get("/api/v1/videos/thumb")
+async def video_thumb_api(path: str = Query(...)):
+    thumb = await asyncio.to_thread(get_or_create_video_thumb, path)
+    if not thumb or not thumb.is_file():
+        raise HTTPException(status_code=404, detail="Không tạo được ảnh thumbnail cho video.")
+    return FileResponse(str(thumb), media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.delete("/api/v1/videos/file", dependencies=[Depends(require_api_auth)])
+def delete_final_video_api(path: str = Query(...)):
+    try:
+        res = delete_final_video_file(path)
+        push_log(f"Đã xóa video final: {pathlib.Path(path).name}", "warn", "videos")
+        return res
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
 @app.put("/api/v1/templates/video/{tid}/doc", dependencies=[Depends(require_api_auth)])
@@ -820,6 +941,80 @@ def delete_job_api(jid: str):
     if not STORE.delete_job(jid):
         raise HTTPException(status_code=404, detail="Không tìm thấy job.")
     return {"ok": True, "deleted": jid}
+
+
+# ---------------- B-Roll 3-Layer Overlay Research & Face-Safe Compositor (Template 04) ----------------
+@app.get("/api/v1/broll/vault", dependencies=[Depends(require_api_auth)])
+def broll_vault_api():
+    return {"ok": True, **list_broll_vault_summary()}
+
+
+@app.post("/api/v1/broll/research", dependencies=[Depends(require_api_auth)])
+async def broll_research_api(payload: dict[str, Any] = Body(...)):
+    pid = str(payload.get("product_id") or "").strip()
+    pname = str(payload.get("product_name") or "").strip()
+    if not pid and not pname:
+        raise HTTPException(status_code=400, detail="Cần truyền product_id hoặc product_name.")
+    prod = STORE.get_product(pid) if pid else None
+    if prod and not pname:
+        pname = str(prod.get("title") or "")
+    prod_imgs = list(payload.get("product_images") or (prod or {}).get("images") or [])
+    res = await asyncio.to_thread(
+        research_product_broll,
+        product_id=pid,
+        product_name=pname,
+        symptom_queries=payload.get("symptom_queries") or [],
+        ingredient_queries=payload.get("ingredient_queries") or [],
+        product_images=prod_imgs,
+        target_total_videos=int(payload.get("target_total_videos") or 8),
+        product_video_quota=int(payload.get("product_video_quota") or 5),
+        symptom_video_quota=int(payload.get("symptom_video_quota") if payload.get("symptom_video_quota") is not None else 2),
+        ingredient_video_quota=int(payload.get("ingredient_video_quota") if payload.get("ingredient_video_quota") is not None else 2),
+        force_refresh=bool(payload.get("force_refresh", False)),
+        make_sheets=bool(payload.get("make_sheets", True)),
+    )
+    n_var = int(payload.get("variant_count") or 3)
+    plans = allocate_broll_for_variants(
+        segments=res.get("segments") or [],
+        variant_count=n_var,
+        video_duration_sec=float(payload.get("video_duration_sec") or 34.0),
+        has_comment_card=bool(payload.get("has_comment_card", False)),
+        beats_per_video=int(payload.get("beats_per_video") or 7),
+        pdp_image_segments=res.get("pdp_image_segments") or [],
+    )
+    res["variant_plans"] = plans
+    return res
+
+
+@app.post("/api/v1/broll/apply", dependencies=[Depends(require_api_auth)])
+async def broll_apply_api(payload: dict[str, Any] = Body(...)):
+    base_video = str(payload.get("base_video_path") or "").strip()
+    out_video = str(payload.get("output_mp4") or "").strip()
+    overlays = payload.get("overlays") or []
+    if not base_video or not overlays:
+        raise HTTPException(status_code=400, detail="Cần truyền base_video_path và danh sách overlays.")
+    if not out_video:
+        bp = pathlib.Path(base_video)
+        out_video = str(bp.with_name(f"{bp.stem}_overlay{bp.suffix}"))
+    try:
+        info = await asyncio.to_thread(
+            apply_broll_overlay_to_video,
+            base_video_path=base_video,
+            output_mp4=out_video,
+            overlays=overlays,
+            character_id=str(payload.get("character_id") or ""),
+            has_subtitles=bool(payload.get("has_subtitles", True)),
+            has_comment_card=bool(payload.get("has_comment_card", False)),
+            comment_card_end_sec=float(payload.get("comment_card_end_sec") or 5.5),
+            card_w=int(payload.get("card_w") or 680),
+            card_h=int(payload.get("card_h") or 560),
+            avoid_speaker_face=bool(payload.get("avoid_speaker_face", True)),
+            subtitle_cfg=payload.get("subtitle"),
+            scenes_meta=payload.get("scenes_meta"),
+        )
+        return {"ok": True, **info}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 # ---------------- TikTok & TikTok Shop Dual-Platform API (KaloData + ChoCode 145 Endpoints) ----------------

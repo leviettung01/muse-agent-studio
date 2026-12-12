@@ -32,7 +32,8 @@
   "overlay_box_size": 310,
   "enable_comment_hook": false,
   "enable_health_disclaimer": false,
-  "has_subtitles": false,
+  "has_subtitles": true,
+  "default_subtitle": "SUB-002",
   "tags": [
     "023",
     "Bắt Mạch Nỗi Đau",

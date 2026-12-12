@@ -30,7 +30,8 @@ description: Điều khiển Muse Agent Studio (http://127.0.0.1:18630) qua REST
    - **Tầng 2 (ChoCode)**: gọi `tiktok_enrich_product(product_id="<PID>", include_reviews=true, download_videos=true, save_to_warehouse=true)` hoặc `chocode_shop_product` / `chocode_creator` / `chocode_video` để lấy hoa hồng Affiliate thực tế, SKU, nỗi đau từ đánh giá khách mua và tải video KOL gốc không logo vào `data/research_downloads/`.
 1. **Kiểm tra sức khỏe & tài khoản Muse**: gọi `muse_get_health` hoặc `GET /api/v1/health`. Nếu `accounts_live == 0`, nạp cookie hàng loạt tại `POST /api/v1/accounts/import-bulk` rồi chạy `POST /api/v1/accounts/keepalive`.
 2. **Crawl sản phẩm theo Product ID**: gọi `muse_product_crawl(product_input="<PRODUCT_ID_OR_URL>", method="auto"|"spaiauto"|"chocode")` → tự động thử SPAI Auto → Catalog 221 SP → **ChoCode TikTok App API** → PDP Meta → Chrome CDP → nhận `title`, `price`, `description`, và mảng ảnh `images` (`prod_1.jpg`..`prod_N.jpg`).
-3. **Chọn Nhân vật KOC (`nv1`..`nv9`) & Template (`#001`..`#008`)**:
+3. **Chọn Nhân vật KOC (`nv1`..`nv9`) & Template (`#01`..`#04`, `#007`..`#023`, 15 templates có sẵn Video Demo — bao gồm Template `04 - Overlay B-Roll 3 Tầng Pro`)**:
+   - **BẮT BUỘC cho MỌI sản phẩm gia dụng & đồ vật (tất cả Template cũ & mới — Standard #20):** nếu mô tả sản phẩm có kích thước thật → phải hiển thị dòng **`KT: <D>x<R>x<C>cm`** (VD: `KT: 5x5x5cm`, `Fontsize 34`, góc dưới màn hình dễ quét OCR TikTok) **VÀ** đề cập trực tiếp thông số kích thước bằng khẩu ngữ tiếng Việt chuẩn TTS trong lời thoại kịch bản giới thiệu.
    - `muse_characters_list()` để xem 9 nhân vật KOC có sẵn (`nv1`..`nv9`).
    - `muse_template_get_detail(template_id="007_suc_khoe_tpcn")` để đọc `ROLE_SKILL.md`, `KICH_BAN.md`, `RENDER.md`.
 4. **Soạn kịch bản phân cảnh 10s tối ưu cho Muse AI**:
@@ -40,7 +41,7 @@ description: Điều khiển Muse Agent Studio (http://127.0.0.1:18630) qua REST
 5. **Khởi tạo Job đơn hoặc Lô SLL**:
    - 1 video: `muse_job_create` / `POST /api/v1/jobs` (kèm `Idempotency-Key`).
    - Chạy SLL nhiều sản phẩm song song: `muse_job_batch_create` / `POST /api/v1/jobs/batch`.
-   - File xuất Final tự động đặt tên chuẩn **`<product_id>_<nvX>_v<version>.mp4`** + `.srt` trong `data/final_videos/`.
+   - File xuất Final tự động đặt tên chuẩn **`<product_id>_<nvX>_v<version>.mp4`** trong `data/final_videos/` (phụ đề được burn trực tiếp qua `.ass` tạm trong `work_dir`, không xuất file `.srt` vào `data/final_videos/`).
 6. **Theo dõi, Retry giữ cảnh đã xong, hoặc Fast Remux**:
    - Poll `muse_job_status(job_id=...)` tới khi `status == "completed"`.
    - Chạy lại job lỗi (giữ nguyên các phân cảnh đã xong trên đĩa): `POST /api/v1/jobs/{jid}/retry`.

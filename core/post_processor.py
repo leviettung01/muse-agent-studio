@@ -131,6 +131,234 @@ def _format_karaoke_text(text: str, dur: float, anim: str, fade_in: int, fade_ou
     return f"{{\\fad({fade_in},{fade_out})}}{clean}"
 
 
+def auto_build_product_dimension_strip(product: dict[str, Any] | None) -> str:
+    """
+    Standard #20 (TikTok Shop AIGC Compliance — Bottom-Corner OCR Badge):
+    Automatically extract real physical dimensions / specs with units (cm/mm/m/ml/g/size)
+    from product metadata (title + description + specifications) into the crisp compact format
+    `KT: 5x5x5cm` (displayed in the bottom corner, Fontsize 34, dark translucent badge)
+    so TikTok's AI OCR scanner reliably detects declared real dimensions.
+    """
+    if not isinstance(product, dict):
+        return ""
+    title = str(product.get("title") or "")
+    desc = str(product.get("description") or "")
+    specs = product.get("specifications") or []
+    spec_text = " ; ".join(
+        f"{s.get('name', '')}: {s.get('value', '')}"
+        for s in specs if isinstance(s, dict)
+    ) if isinstance(specs, list) else str(specs or "")
+    blob = f"{title}\n{desc}\n{spec_text}"
+    if not blob.strip():
+        return ""
+
+    def _fmt_num(s: str) -> str:
+        val = s.strip().replace(",", ".")
+        return val[:-2] if val.endswith(".0") else val
+
+    # 1. Explicit 3D dimensions: e.g. 5x5x5cm / 11.2 x 9 x 1.5 cm / 20cm × 4cm × 2cm
+    m3 = re.search(
+        r"(\d+(?:[.,]\d+)?)\s*(cm|mm|m)?\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(cm|mm|m)?\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(cm|mm|m)\b",
+        blob, re.IGNORECASE,
+    )
+    if m3:
+        unit = (m3.group(6) or m3.group(4) or m3.group(2) or "cm").lower()
+        return f"KT: {_fmt_num(m3.group(1))}x{_fmt_num(m3.group(3))}x{_fmt_num(m3.group(5))}{unit}"
+
+    # 2. Named 2D/3D pot/bowl dimensions: miệng 36cm x cao 20cm
+    m_pot = re.search(
+        r"miệng\s*(\d+(?:[.,]\d+)?)\s*(cm|mm)\s*[x×*]\s*cao\s*(\d+(?:[.,]\d+)?)\s*(cm|mm)",
+        blob, re.IGNORECASE,
+    )
+    if m_pot:
+        u1, u2 = m_pot.group(2).lower(), m_pot.group(4).lower()
+        if u1 == u2:
+            return f"KT: {_fmt_num(m_pot.group(1))}x{_fmt_num(m_pot.group(3))}{u1}"
+        return f"KT: {_fmt_num(m_pot.group(1))}{u1}x{_fmt_num(m_pot.group(3))}{u2}"
+
+    # 3. Multi-line named measurements (dài, rộng, cao, đường kính)
+    m_len = re.search(r"(?:tổng\s*)?(?:chiều\s*)?dài[^0-9\n]{0,16}(\d+(?:[.,]\d+)?)\s*(cm|mm|m)\b", blob, re.IGNORECASE)
+    m_dia = re.search(r"đường\s*kính(?:\s*mặt)?[^0-9\n]{0,16}(\d+(?:[.,]\d+)?)\s*(cm|mm)\b", blob, re.IGNORECASE)
+    m_wid = re.search(r"(?:chiều\s*)?rộng(?:\s*dây)?[^0-9\n]{0,16}(\d+(?:[.,]\d+)?)\s*(cm|mm|m)\b", blob, re.IGNORECASE)
+    m_hgt = re.search(r"(?:chiều\s*)?cao[^0-9\n]{0,16}(\d+(?:[.,]\d+)?)\s*(cm|mm|m)\b", blob, re.IGNORECASE)
+    if m_len and m_wid and m_hgt:
+        u = m_hgt.group(2).lower()
+        return f"KT: {_fmt_num(m_len.group(1))}x{_fmt_num(m_wid.group(1))}x{_fmt_num(m_hgt.group(1))}{u}"
+    if m_len and m_dia:
+        u_l, u_d = m_len.group(2).lower(), m_dia.group(2).lower()
+        extra = f" (Dây {_fmt_num(m_wid.group(1))}{m_wid.group(2).lower()})" if m_wid else ""
+        return f"KT: Dài {_fmt_num(m_len.group(1))}{u_l} • Mặt {_fmt_num(m_dia.group(1))}{u_d}{extra}"
+    if m_len and (m_wid or m_hgt):
+        other = m_wid or m_hgt
+        u = other.group(2).lower()
+        return f"KT: {_fmt_num(m_len.group(1))}x{_fmt_num(other.group(1))}{u}"
+
+    # 4. Explicit 2D dimensions: e.g. 16 x 8 cm / 36cm x 20cm
+    m2 = re.search(
+        r"(\d+(?:[.,]\d+)?)\s*(cm|mm|m)?\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(cm|mm|m)\b",
+        blob, re.IGNORECASE,
+    )
+    if m2:
+        unit = (m2.group(4) or m2.group(2) or "cm").lower()
+        return f"KT: {_fmt_num(m2.group(1))}x{_fmt_num(m2.group(3))}{unit}"
+
+    # 5. Single explicit physical dimension (e.g. Chảo 28cm, Cao 120cm, Dài 45cm)
+    if m_dia:
+        return f"KT: Ø{_fmt_num(m_dia.group(1))}{m_dia.group(2).lower()}"
+    if m_len:
+        return f"KT: Dài {_fmt_num(m_len.group(1))}{m_len.group(2).lower()}"
+    if m_hgt:
+        return f"KT: Cao {_fmt_num(m_hgt.group(1))}{m_hgt.group(2).lower()}"
+    if m_wid:
+        return f"KT: Rộng {_fmt_num(m_wid.group(1))}{m_wid.group(2).lower()}"
+
+    # 6. Footwear / apparel size range + optional sole/heel height
+    m_sz = re.search(r"size\s*(\d{2})\s*(?:-|–|đến|tới)\s*(\d{2})\b", blob, re.IGNORECASE)
+    if m_sz:
+        extra = ""
+        m_sole = re.search(r"(?:đế\s*(?:dày|cao)|gót\s*cao)\s*(\d+(?:[.,]\d+)?)\s*(cm|mm)\b", blob, re.IGNORECASE)
+        if m_sole:
+            extra = f" (Đế {_fmt_num(m_sole.group(1))}{m_sole.group(2).lower()})"
+        return f"KT: Size {m_sz.group(1)}-{m_sz.group(2)}{extra}"
+
+    # 7. Volume / Weight / Capsule count (ml, lít, g, kg, viên)
+    m_vol = re.search(r"\b(\d+(?:[.,]\d+)?)\s*(ml|lít|kg|gram|gr|g)\b", blob, re.IGNORECASE)
+    m_cnt = re.search(r"(?:hộp|lọ|chai|vỉ|set|bộ)\s*(\d+)\s*(viên|gói|cái|chiếc|bao|miếng)\b", title, re.IGNORECASE)
+    if m_vol and m_cnt:
+        return f"KT: {_fmt_num(m_vol.group(1))}{m_vol.group(2).lower()} • {m_cnt.group(0).strip()}"
+    if m_vol:
+        return f"KT: {_fmt_num(m_vol.group(1))}{m_vol.group(2).lower()}"
+    if m_cnt:
+        return f"KT: {m_cnt.group(0).strip()}"
+    return ""
+
+
+def extract_spoken_dimension_vietnamese(product: dict[str, Any] | None) -> str:
+    """
+    Convert the product's real dimensions into natural Vietnamese TTS-safe spoken text
+    (Standard #7 + #20) so intro scripts explicitly mention the exact dimensions.
+    Example: 'KT: 5x5x5cm' -> 'kích thước thực tế dài năm, rộng năm, cao năm xen-ti-mét'
+    """
+    compact = auto_build_product_dimension_strip(product)
+    if not compact:
+        return ""
+    body = re.sub(r"^KT:\s*", "", compact, flags=re.IGNORECASE).strip()
+    unit_map = {
+        "cm": "xen-ti-mét",
+        "mm": "mi-li-mét",
+        "m": "mét",
+        "ml": "mi-li-lít",
+        "lít": "lít",
+        "kg": "ki-lô-gam",
+        "g": "gam",
+        "gr": "gam",
+        "gram": "gam",
+    }
+    m3 = re.match(r"^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)(cm|mm|m)$", body, re.IGNORECASE)
+    if m3:
+        u = unit_map.get(m3.group(4).lower(), m3.group(4))
+        raw = f"kích thước thực tế dài {m3.group(1)}, rộng {m3.group(2)}, cao {m3.group(3)} {u}"
+        return numbers_to_vietnamese_words(raw)
+    m2 = re.match(r"^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)(cm|mm|m)$", body, re.IGNORECASE)
+    if m2:
+        u = unit_map.get(m2.group(3).lower(), m2.group(3))
+        raw = f"kích thước thực tế {m2.group(1)} nhân {m2.group(2)} {u}"
+        return numbers_to_vietnamese_words(raw)
+    m1 = re.match(r"^(?:Ø|Dài|Cao|Rộng)\s*(\d+(?:\.\d+)?)(cm|mm|m)$", body, re.IGNORECASE)
+    if m1:
+        u = unit_map.get(m1.group(2).lower(), m1.group(2))
+        lbl = "đường kính" if body.startswith("Ø") else body.split()[0].lower()
+        return numbers_to_vietnamese_words(f"kích thước thực tế {lbl} {m1.group(1)} {u}")
+    spoken = body.replace("•", ",").replace("Ø", "đường kính ").replace("(", ", ").replace(")", "")
+    spoken = re.sub(r"\bsize\b", "sai", spoken, flags=re.IGNORECASE)
+    spoken = re.sub(r"(\d)\s*[-–]\s*(\d)", r"\1 đến \2", spoken)
+    for k, v in unit_map.items():
+        spoken = re.sub(rf"(\d)\s*{k}\b", rf"\1 {v}", spoken, flags=re.IGNORECASE)
+    return numbers_to_vietnamese_words(f"kích thước thực tế {spoken}")
+
+
+_SPOKEN_DIM_MARKERS = (
+    "kích thước", "xen-ti-mét", "mi-li-mét", "đường kính", "chiều dài", "chiều rộng",
+    "chiều cao", "dài ", "rộng ", "cao ", "cm", "mm", "size", "sai ", "mi-li-lít",
+    "lít", "gam", "ki-lô-gam", "ký", "viên", "gói",
+)
+
+
+_AIGC_BANNED_PHRASES = (
+    "chữa khỏi", "đặc trị", "trị dứt điểm", "khỏi 100%", "hết hẳn 100%",
+    "cam kết khỏi", "thần dược", "thay thế thuốc", "khỏi bệnh",
+    "bác sĩ khuyên dùng", "bác sĩ chỉ định", "trị mụn vĩnh viễn",
+    "sạch nám", "hết nám sau", "trắng bật tông", "giảm cân cấp tốc",
+    "xóa nếp nhăn tức thì", "shopee", "lazada", "tiki", "zalo", "facebook",
+)
+_HEALTH_SUPP_HINTS = (
+    "thực phẩm bảo vệ sức khỏe", "tpbvsk", "viên uống", "viên nang",
+    "bổ gan", "niệu bảo", "omega", "hoạt huyết", "xương khớp", "dạ dày",
+)
+
+
+def audit_tiktok_aigc_compliance(
+    product: dict[str, Any] | None,
+    scenes: list[dict[str, Any]],
+    post_cfg: dict[str, Any],
+) -> list[str]:
+    """
+    Pre-flight TikTok Shop AIGC compliance shield (Standard #20):
+    1. Auto-populates post_cfg['product_dimensions'] from product metadata if missing.
+    2. Auto-enables health_disclaimer for health supplement products if missing.
+    3. Flags banned medical/off-platform phrases in scene dialogue/subtitles.
+    """
+    warnings: list[str] = []
+    # 1. Auto-populate product_dimensions unless explicitly disabled
+    dim_existing = post_cfg.get("product_dimensions")
+    explicitly_disabled = isinstance(dim_existing, dict) and dim_existing.get("enabled") is False
+    has_dim_text = (
+        (isinstance(dim_existing, str) and bool(dim_existing.strip()))
+        or (isinstance(dim_existing, dict) and bool(str(dim_existing.get("text") or "").strip()))
+    )
+    auto_dim = auto_build_product_dimension_strip(product)
+    if not explicitly_disabled and not has_dim_text:
+        if auto_dim:
+            post_cfg["product_dimensions"] = {
+                "enabled": True,
+                "text": auto_dim,
+                "alignment": 3,
+                "font_size": 34,
+            }
+        else:
+            warnings.append("Chưa trích xuất được kích thước sản phẩm tự động — cần kiểm tra bổ sung thủ công (Standard #20).")
+
+    # 1b. Verify intro script explicitly mentions dimensions when product metadata has dimensions
+    if auto_dim and scenes:
+        all_script = " ".join(
+            f"{sc.get('voice_text', '')} {sc.get('video_prompt', '')} {sc.get('subtitle_phrases', '')}"
+            for sc in scenes
+        ).lower()
+        if not any(m in all_script for m in _SPOKEN_DIM_MARKERS):
+            spoken_hint = extract_spoken_dimension_vietnamese(product)
+            warnings.append(
+                f"Standard #20: Sản phẩm có kích thước thật ({auto_dim}) nhưng kịch bản giới thiệu chưa đề cập thông số! "
+                f"Gợi ý đọc: '{spoken_hint}'."
+            )
+
+    # 2. Auto-enable health disclaimer on health supplements
+    title_desc = f"{(product or {}).get('title', '')} {(product or {}).get('description', '')}".lower()
+    if any(k in title_desc for k in _HEALTH_SUPP_HINTS):
+        disc = dict(post_cfg.get("health_disclaimer") or {})
+        if not disc.get("enabled"):
+            disc["enabled"] = True
+            disc["text"] = disc.get("text") or "Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh."
+            post_cfg["health_disclaimer"] = disc
+
+    # 3. Scan dialogues for high-risk medical / off-platform terms
+    for idx, sc in enumerate(scenes or [], 1):
+        txt = f"{sc.get('voice_text', '')} {sc.get('subtitle_phrases', '')}".lower()
+        for bad in _AIGC_BANNED_PHRASES:
+            if bad in txt:
+                warnings.append(f"Cảnh {idx} chứa cụm từ rủi ro TikTok Shop: '{bad}'")
+    return warnings
+
+
 def build_ass_and_srt(
     scene_durations: list[float],
     scenes: list[dict[str, Any]],
@@ -140,6 +368,7 @@ def build_ass_and_srt(
     ass_out: pathlib.Path,
     srt_out: pathlib.Path | None = None,
     health_disclaimer: dict[str, Any] | None = None,
+    product_dimensions: dict[str, Any] | str | None = None,
 ) -> list[tuple[float, float, str]]:
     raw_preset = REGISTRY.get_subtitle_preset(sub_template_id) or REGISTRY.get_subtitle_preset("SUB-001") or {}
     preset = {**raw_preset, **(raw_preset.get("settings") or {})}
@@ -172,6 +401,20 @@ def build_ass_and_srt(
     out_ass = _hex_to_ass_color(out_hex if border_style == 1 else back_hex, 0 if border_style == 1 else (100 - max(20, back_opacity)))
     back_ass = _hex_to_ass_color(back_hex, 100 - back_opacity if back_opacity > 0 else 75)
 
+    has_health = bool(health_disclaimer and health_disclaimer.get("enabled") and health_disclaimer.get("text"))
+    dim_text = ""
+    dim_align = 3  # Bottom-right corner (1 = bottom-left, 2 = bottom-center, 3 = bottom-right)
+    dim_font_size = 34
+    if isinstance(product_dimensions, str):
+        dim_text = product_dimensions.strip()
+    elif isinstance(product_dimensions, dict) and product_dimensions.get("enabled", True):
+        dim_text = str(product_dimensions.get("text") or "").strip()
+        if product_dimensions.get("alignment") in (1, 2, 3):
+            dim_align = int(product_dimensions["alignment"])
+        if product_dimensions.get("font_size"):
+            dim_font_size = max(26, min(44, int(product_dimensions["font_size"])))
+    dim_margin_v = 96 if has_health else 54
+
     lines = [
         "[Script Info]",
         "ScriptType: v4.00+",
@@ -182,16 +425,20 @@ def build_ass_and_srt(
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: Default,{font_name},{font_size},{prim_ass},{sec_ass},{out_ass},{back_ass},{bold},0,0,0,100,100,0,0,{border_style},{outline_w:.1f},{shadow_d:.1f},{alignment},{margin_h},{margin_h},{margin_v},1",
-        f"Style: HealthDisc,Arial,28,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2.6,0,2,36,36,46,1",
+        f"Style: HealthDisc,Arial,28,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2.6,0,2,36,36,42,1",
+        f"Style: DimSpec,Arial,{dim_font_size},&H00FFFFFF,&H00FFFFFF,&H55000000,&H80000000,-1,0,0,0,100,100,0,0,3,8.0,0,{dim_align},34,34,{dim_margin_v},1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
 
     total_dur = sum(scene_durations)
-    if health_disclaimer and health_disclaimer.get("enabled") and health_disclaimer.get("text"):
+    if has_health:
         dtxt = str(health_disclaimer["text"]).replace("\n", "\\N")
         lines.append(f"Dialogue: 1,{_fmt_ass_ts(0.0)},{_fmt_ass_ts(total_dur)},HealthDisc,,0,0,0,,{dtxt}")
+    if dim_text:
+        dim_ass = dim_text.replace("\n", "\\N")
+        lines.append(f"Dialogue: 1,{_fmt_ass_ts(0.0)},{_fmt_ass_ts(total_dur)},DimSpec,,0,0,0,,{dim_ass}")
 
     cues: list[tuple[float, float, str]] = []
     t_cursor = 0.0
@@ -199,8 +446,20 @@ def build_ass_and_srt(
         sc = scenes[idx] if idx < len(scenes) else {}
         phrases = sc.get("subtitle_phrases") or []
         if not phrases and sc.get("voice_text"):
-            chunks = [c.strip() for c in re.split(r"[.,!?;]+", str(sc["voice_text"])) if c.strip()]
-            phrases = [[c, max(1, len(c.split()))] for c in chunks]
+            raw_clauses = [c.strip() for c in re.split(r"[.,!?;]+", str(sc["voice_text"])) if c.strip()]
+            # Smart CapCut chunking: break long clauses (>6 words) into crisp 4-6 word visual beats
+            phrases = []
+            for cl in raw_clauses:
+                ws = cl.split()
+                if len(ws) <= 6:
+                    phrases.append([cl, max(1, len(ws))])
+                else:
+                    n_parts = max(2, math.ceil(len(ws) / 5.0))
+                    step_w = math.ceil(len(ws) / n_parts)
+                    for k in range(0, len(ws), step_w):
+                        sub_ws = ws[k : k + step_w]
+                        if sub_ws:
+                            phrases.append([" ".join(sub_ws), len(sub_ws)])
         if phrases:
             norm_p = []
             for item in phrases:
@@ -1248,6 +1507,157 @@ def render_final_video(
                 v_cur = f"vm{j}"
                 next_in += 1
 
+        # 2.5. Dynamic 3-Layer B-Roll Video/Image Card Overlay (Template 04 / Standard #19)
+        # Strictly enforces Speaker Face-Safe placement (NEVER covers speaking KOC face/chin, comment card, or subtitles).
+        broll_cfg = post_cfg.get("broll_overlay") or {}
+        broll_items = [
+            it for it in (broll_cfg.get("overlays") or [])
+            if isinstance(it, dict) and str(it.get("src") or "").strip() and pathlib.Path(str(it["src"])).is_file()
+        ]
+        broll_box_info: dict[str, Any] = {}
+        if broll_cfg.get("enabled", bool(broll_items)) and broll_items:
+            from .broll_researcher import compute_face_safe_card_box, detect_speaker_face_bounds
+
+            cmt_peek = post_cfg.get("comment_card") or {}
+            cmt_end_guard = float(cmt_peek.get("end_sec") or 5.5) + 0.10 if cmt_peek.get("enabled") else 0.0
+            sub_peek = post_cfg.get("subtitle") or {}
+            disc_peek = post_cfg.get("health_disclaimer") or {}
+            dim_peek = post_cfg.get("product_dimensions")
+            has_dim_peek = bool(
+                (isinstance(dim_peek, str) and dim_peek.strip())
+                or (isinstance(dim_peek, dict) and dim_peek.get("enabled", True) and str(dim_peek.get("text") or "").strip())
+            )
+            avoid_face = bool(broll_cfg.get("avoid_speaker_face", True))
+            char_id_hint = str(broll_cfg.get("character_id") or post_cfg.get("character_id") or "")
+            if avoid_face:
+                face_info = detect_speaker_face_bounds(scene_paths, target_w=W, target_h=H, character_id=char_id_hint)
+                chin_y = int(face_info["chin_y"])
+            else:
+                chin_y = int(broll_cfg.get("chin_y") or 780)
+
+            broll_box_info = compute_face_safe_card_box(
+                chin_y=chin_y,
+                canvas_w=W,
+                canvas_h=H,
+                requested_w=int(broll_cfg.get("card_w") or 680),
+                requested_h=int(broll_cfg.get("card_h") or 560),
+                has_subtitles=bool(sub_peek.get("enabled", True)),
+                has_health_disclaimer=bool(disc_peek.get("enabled")),
+                has_product_dimensions=has_dim_peek,
+                min_chin_clearance=int(broll_cfg.get("min_chin_clearance") or 68),
+                min_sub_clearance=int(broll_cfg.get("min_sub_clearance") or 68),
+                explicit_cy=broll_cfg.get("card_y"),
+            )
+            cw_b = broll_box_info["cw"]
+            ch_b = broll_box_info["ch"]
+            cx_b = broll_box_info["cx"]
+            cy_b = broll_box_info["cy"]
+            radius_b = int(broll_cfg.get("radius") or 34)
+            pad_b = int(broll_cfg.get("shadow_pad") or 28)
+            fade_b = float(broll_cfg.get("fade_sec") or 0.25)
+
+            # Filter/clamp any B-Roll beat that collides with the active Comment Card window or exceeds total_dur
+            valid_beats: list[dict[str, Any]] = []
+            for it in broll_items[:12]:
+                os_t = float(it.get("out_start") or 0.0)
+                od_t = max(0.8, float(it.get("out_dur") or 2.4))
+                if cmt_end_guard > 0 and os_t < cmt_end_guard:
+                    shift = cmt_end_guard - os_t
+                    if od_t - shift < 1.0:
+                        continue
+                    os_t = cmt_end_guard
+                    od_t = round(od_t - shift, 2)
+                if os_t >= total_dur - 0.8:
+                    continue
+                od_t = round(min(od_t, total_dur - os_t - 0.15), 2)
+                if od_t < 0.7:
+                    continue
+                valid_beats.append({**it, "_os": os_t, "_od": od_t})
+
+            if valid_beats:
+                mask_p, frame_p = _make_broll_mask_and_frame(cw_b, ch_b, work_dir, radius=radius_b, pad=pad_b)
+                b_in_indices: list[int] = []
+                for it in valid_beats:
+                    src_p = pathlib.Path(str(it["src"]))
+                    is_img = str(it.get("media_type") or "").lower() == "image" or src_p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
+                    if is_img:
+                        inputs.extend(["-loop", "1", "-t", f"{it['_od']:.2f}", "-i", str(src_p)])
+                    else:
+                        ss_t = max(0.0, float(it.get("ss") or 0.0))
+                        pts_m = max(0.5, min(2.0, float(it.get("pts_mult") or 1.05)))
+                        rd_t = max(0.5, float(it.get("read_dur") or (it["_od"] * pts_m + 0.2)))
+                        inputs.extend(["-ss", f"{ss_t:.2f}", "-t", f"{rd_t:.2f}", "-i", str(src_p)])
+                    b_in_indices.append(next_in)
+                    next_in += 1
+
+                inputs.extend(["-loop", "1", "-i", str(mask_p)])
+                m_idx = next_in
+                next_in += 1
+                inputs.extend(["-loop", "1", "-i", str(frame_p)])
+                f_idx = next_in
+                next_in += 1
+
+                n_b = len(valid_beats)
+                if n_b == 1:
+                    fparts.append(f"[{m_idx}:v]format=gray[brm1]")
+                    fparts.append(f"[{f_idx}:v]format=rgba[brf1]")
+                else:
+                    fparts.append(f"[{m_idx}:v]format=gray,split={n_b}" + "".join(f"[brm{i}]" for i in range(1, n_b + 1)))
+                    fparts.append(f"[{f_idx}:v]format=rgba,split={n_b}" + "".join(f"[brf{i}]" for i in range(1, n_b + 1)))
+
+                for i, (it, bin_i) in enumerate(zip(valid_beats, b_in_indices), 1):
+                    src_p = pathlib.Path(str(it["src"]))
+                    is_img = str(it.get("media_type") or "").lower() == "image" or src_p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
+                    os_t = it["_os"]
+                    od_t = it["_od"]
+                    oe_t = os_t + od_t
+                    fo_st = max(fade_b + 0.05, od_t - fade_b)
+                    crop_e = str(it.get("crop_expr") or "").strip()
+                    crop_prefix = f"{crop_e}," if crop_e else ""
+                    if is_img:
+                        # Smooth Ken Burns subtle zoom-in (1.0 -> 1.07x) for static product/illustration B-Roll
+                        n_fr = max(15, int(round(od_t * fps)))
+                        fparts.append(
+                            f"[{bin_i}:v]{crop_prefix}"
+                            f"scale={cw_b * 2}:{ch_b * 2}:force_original_aspect_ratio=increase:flags=lanczos,"
+                            f"crop={cw_b * 2}:{ch_b * 2},"
+                            f"zoompan=z='min(1.08,1.0+0.07*on/{n_fr})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n_fr}:s={cw_b}x{ch_b}:fps={fps},"
+                            f"trim=duration={od_t:.2f},setpts=PTS-STARTPTS,eq=contrast=1.02:saturation=1.04,format=rgba[brc{i}_rgb]"
+                        )
+                    else:
+                        pts_m = max(0.5, min(2.0, float(it.get("pts_mult") or 1.05)))
+                        pts_expr = f"(PTS-STARTPTS)/{pts_m:.3f}" if abs(pts_m - 1.0) > 0.005 else "PTS-STARTPTS"
+                        fparts.append(
+                            f"[{bin_i}:v]{crop_prefix}"
+                            f"scale={cw_b}:{ch_b}:force_original_aspect_ratio=increase:flags=lanczos,"
+                            f"crop={cw_b}:{ch_b},setpts={pts_expr},fps={fps},trim=duration={od_t:.2f},"
+                            f"eq=contrast=1.03:saturation=1.05,format=rgba[brc{i}_rgb]"
+                        )
+                    fparts.append(f"[brc{i}_rgb][brm{i}]alphamerge[brc{i}_rnd]")
+                    fparts.append(
+                        f"[brc{i}_rnd]fade=t=in:st=0:d={fade_b:.2f}:alpha=1,"
+                        f"fade=t=out:st={fo_st:.2f}:d={fade_b:.2f}:alpha=1,"
+                        f"setpts=PTS+{os_t:.2f}/TB[brc{i}_rdy]"
+                    )
+                    fparts.append(
+                        f"[brf{i}]trim=duration={od_t:.2f},fps={fps},setpts=PTS-STARTPTS,"
+                        f"fade=t=in:st=0:d={fade_b:.2f}:alpha=1,"
+                        f"fade=t=out:st={fo_st:.2f}:d={fade_b:.2f}:alpha=1,"
+                        f"setpts=PTS+{os_t:.2f}/TB[brf{i}_rdy]"
+                    )
+                    fparts.append(
+                        f"[{v_cur}][brc{i}_rdy]overlay={cx_b}:{cy_b}:enable='between(t,{os_t:.2f},{oe_t:.2f})':eof_action=pass[brtmp{i}]"
+                    )
+                    fparts.append(
+                        f"[brtmp{i}][brf{i}_rdy]overlay={cx_b - pad_b}:{cy_b - pad_b}:enable='between(t,{os_t:.2f},{oe_t:.2f})':eof_action=pass[brv{i}]"
+                    )
+                    v_cur = f"brv{i}"
+                push_log(
+                    f"[B-Roll] Đã ghép {n_b} nhịp overlay 3 tầng an toàn mặt KOC (chin_y={broll_box_info['chin_y']}, card={cw_b}x{ch_b} tại y={cy_b}, gap={broll_box_info['chin_gap']}px).",
+                    "info",
+                    "ffmpeg",
+                )
+
         # 3. TikTok Postfully Comment Card Overlay
         cmt_cfg = post_cfg.get("comment_card") or {}
         if cmt_cfg.get("enabled"):
@@ -1265,10 +1675,15 @@ def render_final_video(
             v_cur = "vcmt_out"
             next_in += 1
 
-        # 4. ASS Karaoke Subtitles + Optional Health Disclaimer Layer 1
+        # 4. ASS Karaoke Subtitles + Optional Health Disclaimer + Product Dimensions Strip (Standard #20)
         sub_cfg = post_cfg.get("subtitle") or {}
         disc_cfg = post_cfg.get("health_disclaimer") or {}
-        if sub_cfg.get("enabled", True) or disc_cfg.get("enabled"):
+        dim_cfg = post_cfg.get("product_dimensions")
+        has_dim = bool(
+            (isinstance(dim_cfg, str) and dim_cfg.strip())
+            or (isinstance(dim_cfg, dict) and dim_cfg.get("enabled", True) and str(dim_cfg.get("text") or "").strip())
+        )
+        if sub_cfg.get("enabled", True) or disc_cfg.get("enabled") or has_dim:
             ass_p = work_dir / "subs.ass"
             build_ass_and_srt(
                 scene_durs,
@@ -1279,6 +1694,7 @@ def render_final_video(
                 ass_p,
                 srt_out=output_srt,
                 health_disclaimer=disc_cfg if disc_cfg.get("enabled") else None,
+                product_dimensions=dim_cfg if has_dim else None,
             )
             fparts.append(f"[{v_cur}]ass='{_escape_ffmpeg_path(str(ass_p))}'[vsub]")
             v_cur = "vsub"
@@ -1362,7 +1778,106 @@ def render_final_video(
             "video_path": str(output_mp4),
             "srt_path": str(output_srt) if output_srt and output_srt.is_file() else "",
             "encoder": used_enc,
+            "broll_box": broll_box_info,
             **final_probe,
         }
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def _make_broll_mask_and_frame(
+    cw: int,
+    ch: int,
+    work_dir: pathlib.Path,
+    radius: int = 34,
+    pad: int = 28,
+) -> tuple[pathlib.Path, pathlib.Path]:
+    """Build rounded-corner alpha mask + crisp white border + soft drop shadow frame PNGs."""
+    mask_img = Image.new("L", (cw, ch), 0)
+    ImageDraw.Draw(mask_img).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=radius, fill=255)
+    mask_path = work_dir / f"broll_mask_{cw}x{ch}.png"
+    mask_img.save(mask_path)
+
+    fw, fh = cw + 2 * pad, ch + 2 * pad
+    shadow = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [pad, pad + 6, pad + cw - 1, pad + ch - 1 + 6],
+        radius=radius,
+        fill=(0, 0, 0, 145),
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=14))
+    sp = shadow.load()
+    mp = mask_img.load()
+    for y in range(ch):
+        for x in range(cw):
+            if mp[x, y] > 200:
+                sp[pad + x, pad + y] = (0, 0, 0, 0)
+
+    border = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+    ImageDraw.Draw(border).rounded_rectangle(
+        [pad - 2, pad - 2, pad + cw + 1, pad + ch + 1],
+        radius=radius + 2,
+        outline=(255, 255, 255, 242),
+        width=5,
+    )
+    frame_path = work_dir / f"broll_frame_{cw}x{ch}.png"
+    Image.alpha_composite(shadow, border).save(frame_path)
+    return mask_path, frame_path
+
+
+def apply_broll_overlay_to_video(
+    base_video_path: str | pathlib.Path,
+    output_mp4: str | pathlib.Path,
+    overlays: list[dict[str, Any]],
+    character_id: str = "",
+    has_subtitles: bool = True,
+    has_comment_card: bool = False,
+    comment_card_end_sec: float = 5.5,
+    card_w: int = 680,
+    card_h: int = 560,
+    avoid_speaker_face: bool = True,
+    subtitle_cfg: dict[str, Any] | None = None,
+    scenes_meta: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """
+    Fast-Remux standalone utility: apply 3-layer face-safe B-Roll overlays (and optional
+    ASS Karaoke subtitles) onto ANY already-rendered MP4 video without touching Muse AI.
+    """
+    base_p = pathlib.Path(base_video_path)
+    out_p = pathlib.Path(output_mp4)
+    if not base_p.is_file():
+        raise FileNotFoundError(f"Không tìm thấy video gốc: {base_p}")
+    pr = probe_video(base_p)
+    post_cfg: dict[str, Any] = {
+        "target_resolution": f"{pr['width']}x{pr['height']}",
+        "fps": 30,
+        "playback_speed": 1.0,
+        "trim_scene_silence": False,
+        "smooth_transitions": False,
+        "voice_clone_unify": False,
+        "voice_consistency_match": False,
+        "audio_loudnorm": False,
+        "product_slide_overlay": {"enabled": False, "layout": "none", "images": []},
+        "comment_card": {"enabled": False, "end_sec": comment_card_end_sec if has_comment_card else 0.0},
+        "subtitle": subtitle_cfg or {"enabled": False},
+        "broll_overlay": {
+            "enabled": True,
+            "character_id": character_id,
+            "avoid_speaker_face": avoid_speaker_face,
+            "card_w": card_w,
+            "card_h": card_h,
+            "overlays": overlays,
+        },
+    }
+    if has_comment_card:
+        # Preserve comment window guard without re-drawing an already burned-in comment card
+        for it in post_cfg["broll_overlay"]["overlays"]:
+            if float(it.get("out_start") or 0.0) < comment_card_end_sec + 0.1:
+                it["out_start"] = round(comment_card_end_sec + 0.1, 2)
+    return render_final_video(
+        scene_paths=[str(base_p)],
+        scenes_meta=scenes_meta or [],
+        post_cfg=post_cfg,
+        output_mp4=out_p,
+        output_srt=None,
+    )

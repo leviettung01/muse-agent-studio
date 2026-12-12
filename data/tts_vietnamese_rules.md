@@ -161,11 +161,67 @@ TUYỆT ĐỐI BỎ các câu comment hỏi đáp hiền lành, lịch sự, nh�
 - Với mỗi sản phẩm (dù 3 video, 4 video hay N video): **CHỜ hoàn thiện & đạt QA 10/10 đủ 100% số video của sản phẩm đó**, rồi **gửi liền mạch 1 mạch trọn bộ `N/N` video của sản phẩm đó xong xuôi hết**, sau đó mới chuyển sang gửi trọn bộ sản phẩm tiếp theo để anh Chung duyệt/chọn liền mạch, không bị ngắt quãng hay phải cuộn tìm.
 
 
-## 19. QUY TẮC LỚP PHỦ B-ROLL THỰC TẾ 3 TẦNG — CHUẨN CAPCUT AFFILIATE (Khóa cứng từ chỉ đạo anh Chung msg_id 1409 & 1437)
-- Khi nâng cấp hoặc dựng video có **lớp phủ (B-roll overlay)** để tăng độ tin cậy và thuyết phục khách hàng, sưu tầm & ghép đồng bộ theo đúng nhịp lời thoại tối đa **3 tầng trực quan sạch đẹp** (không dính chữ đè/logo đối thủ, tắt hoàn toàn âm thanh B-roll, giữ nguyên 100% giọng gốc của nhân vật chính):
-  1. **Tầng 1 — Minh họa triệu chứng / vấn đề thực tế:** Khi lời thoại nhắc tới nỗi đau / tình trạng (ví dụ: tiểu buốt, tiểu đêm, đau bụng → ôm bụng; đau đầu → ôm đầu; mặt mụn/nám → minh họa da mặt; đau lưng/mỏi chân...), ghép đoạn minh họa trực quan, tinh tế, 100% sạch chuẩn chính sách TikTok ngay đúng nhịp nhắc.
-  2. **Tầng 2 — Nguyên liệu / thảo mộc / chất liệu thật:** Khi lời thoại nhắc tên cây, lá, hoa, thảo dược hoặc chất liệu (ví dụ: Cây Kim Tiền Thảo, Hoa Kim Ngân, đế đúc EVA, da thật...), ghép cận cảnh nguyên liệu thật sắc nét đúng nhịp đọc thành phần.
-  3. **Tầng 3 — Video sản phẩm thực tế từ các nhà sáng tạo khác trên TikTok:** Sưu tầm các đoạn quay thật đẹp nhất từ nhà sáng tạo/dược sĩ thật (mở hộp, lấy vỉ viên, cận tem nhãn, đi lên chân/bẻ thử đế, cầm dùng thực tế).
-- **Quy chuẩn bố cục khung lớp phủ trên `1080×1920`:**
-  - Khung chữ nhật bo góc (`radius: 34px`), viền trắng mảnh (`5px`), đổ bóng mềm (`blur 14px`), hiệu ứng `fade in / fade out 0.30s`.
-  - Đặt gọn trong vùng an toàn giữa khung hình (`CARD_W=680, CARD_H=580, CARD_Y=805`, tức `y = 805..1385`) — luôn chừa tối thiểu `~70px` thoáng dưới cằm nhân vật và `~80px` thoáng trên phụ đề karaoke; **TUYỆT ĐỐI không che mặt, không che thẻ comment (`0.0–5.5s`), không che phụ đề và khuyến cáo sức khỏe**.
+## 19. QUY TẮC LỚP PHỦ B-ROLL THỰC TẾ 3 TẦNG — TEMPLATE CHÍNH THỨC `04 - Overlay B-Roll 3 Tầng Pro` (Khóa cứng từ chỉ đạo anh Chung msg_id 1409, 1437 & 12/12/2026)
+- Đã đóng gói hoàn chỉnh thành **Template `04 - Overlay B-Roll 3 Tầng Pro`** (`templates/04 - Overlay B-Roll 3 Tầng/`, `id: 04_overlay_broll_3tang`, engine `core/broll_researcher.py` + `core/post_processor.py`).
+- Khi dựng video có **lớp phủ B-Roll 3 tầng**, sưu tầm & ghép đồng bộ theo nhịp lời thoại tối đa **3 tầng trực quan sạch đẹp** (không dính chữ đè/logo đối thủ, tắt hoàn toàn âm thanh B-roll, giữ nguyên 100% giọng gốc của nhân vật chính):
+  1. **Tầng 1 — Minh họa triệu chứng / vấn đề thực tế:** Khi lời thoại nhắc tới nỗi đau / tình trạng (tiểu đêm, đau bụng, mất ngủ, mỏi vai...), ghép đoạn minh họa trực quan tinh tế, 100% sạch chính sách TikTok (**cấm** nội tạng ghê rợn/máu/vết thương hở/mụn mủ cận cảnh; với triệu chứng nhạy cảm ưu tiên ảnh ẩn dụ sạch + Ken Burns).
+  2. **Tầng 2 — Nguyên liệu / thảo mộc / chất liệu thật:** Cận cảnh cây, lá, hoa, thảo dược hoặc chất liệu sắc nét đúng nhịp đọc thành phần; lưu tái sử dụng trong `data/broll_library/ingredients/`.
+  3. **Tầng 3 — Video sản phẩm thực tế từ ChoCode TikTok API (Pool 6–10 video / SP):** Tải **6–10 video nguồn** (trực tiếp qua CDN 0 tốn thêm quota) rồi lọc cắt **mỗi nguồn chỉ 1–2 đoạn ngắn (`1.8–3.0s`)**, xoay vòng phân bổ khác nhau cho **3–5 video cùng sản phẩm** để tuyệt đối không trùng lặp 100%, ưu tiên góc POV bàn tay (`0%` mặt creator khác).
+- **3 Điều Khoản An Toàn Khung Hình & Chống Lộ Mặt Bắt Buộc:**
+  - **TUYỆT ĐỐI KHÔNG che mặt/cằm nhân vật đang nói (`avoid_speaker_face: true`):** Hệ thống tự động đo tọa độ `chin_y` của KOC đang nói bằng OpenCV YuNet (kèm bảng chuẩn `nv1..nv9`) và khóa `card_y >= chin_y + 68px`, luôn chừa `>= 68px` phía trên phụ đề Karaoke CapCut (`SUB-002`) và thanh kích thước Standard #20.
+  - **TRÁNH TỐI ĐA lộ mặt người khác trong B-Roll (`0% other-person face`):** Quét OpenCV YuNet offline 0đ loại mọi khoảng giây phát hiện khuôn mặt người khác, tự tính `crop_expr` vùng giữa sạch chữ burn-in.
+  - **Không che thẻ comment (`0.0–5.5s`)** và tắt sạch B-Roll trong **3.5–5 giây cuối** để KOC chốt thẳng camera.
+  - Khung chữ nhật bo góc (`radius: 34px`), viền trắng mảnh (`5px`), đổ bóng mềm (`blur 14px`), hiệu ứng `fade in / fade out 0.25s`, đổi tốc độ nhẹ (`1.04–1.08x`) chống quét trùng lặp.
+
+
+## 20. QUY TẮC BẮT BUỘC HIỂN THỊ & ĐỌC KÍCH THƯỚC THỰC TẾ SẢN PHẨM GIA DỤNG / ĐỒ VẬT — ÁP DỤNG MỌI TEMPLATE CŨ & MỚI (Khóa cứng từ chỉ đạo anh Chung ngày 12/12/2026)
+- **Nguyên nhân vi phạm thực tế đã ghi nhận:** Bộ quét tự động của TikTok Shop gắn cờ vi phạm **"Thiếu kích thước sản phẩm trong nội dung do AI tạo"** nếu video quảng bá sản phẩm gia dụng, đồ vật vật lý (đồ chơi, đồng hồ, phụ kiện, ví da, giày dép, chậu cây, kệ, chảo, đồ bếp, hộp/lọ...) có ghi kích thước trong mô tả nhưng video không hiển thị rõ thông số kích thước kèm đơn vị (`cm / mm / m / size`).
+- **Quy chuẩn bảo vệ 3 lớp BẮT BUỘC cho MỌI sản phẩm gia dụng / đồ vật (áp dụng TẤT CẢ template từ `007`..`023` & `01`..`04`):**
+  1. **Lớp 1 — Hiển thị dòng `KT:` gọn sắc nét ở GÓC DƯỚI màn hình (100% AI TikTok OCR-readable):**
+     - Bất kỳ sản phẩm nào có thông số kích thước thật trong mô tả/specifications → BẮT BUỘC gắn dòng ngắn gọn dạng **`KT: 5x5x5cm`** (ví dụ thông số thật: `KT: 11.2x9x1.5cm`, `KT: 36x20cm`, `KT: Dài 40cm`, `KT: Ø28cm`, `KT: Size 38-42 (Đế 3cm)`) ở **góc dưới màn hình** (`Alignment=3` góc dưới phải, `Fontsize=34`, chữ trắng đậm trên nền tối mờ bán trong suốt `BorderStyle=3`, không quá to che hình nhưng đủ lớn & tương phản cao để AI TikTok quét 100% nhận diện được sản phẩm có ghi rõ thông số).
+     - Tự động trích xuất & gắn qua `auto_build_product_dimension_strip()` và `post_production.product_dimensions` trong `core/post_processor.py`.
+  2. **Lớp 2 — BẮT BUỘC đề cập trực tiếp thông số kích thước thật trong lời thoại kịch bản giới thiệu:**
+     - Ngay trong phần giới thiệu/mô tả sản phẩm của kịch bản (Cảnh 1 hoặc Cảnh 2), KOC **phải đọc rõ thông số kích thước thật bằng chữ tiếng Việt chuẩn TTS** (Standard #7: `cm` → `xen-ti-mét`, `mm` → `mi-li-mét`, VD: *"kích thước thực tế dài năm, rộng năm, cao năm xen-ti-mét, cầm rất vừa tay"*).
+     - `audit_tiktok_aigc_compliance()` sẽ tự động cảnh báo nếu sản phẩm có kích thước trong mô tả mà kịch bản quên đề cập.
+  3. **Lớp 3 — Gửi sẵn 1 dòng mô tả kích thước chuẩn trong tin tổng kết Telegram (wrap-up):**
+     - Sau mỗi bộ video sản phẩm vật lý, luôn kèm dòng `📏 Mô tả kích thước chuẩn TikTok:` để chủ kênh chỉ cần copy dán vào mô tả khi đăng TikTok Shop (không thêm vào caption từng video — giữ caption tối giản 2 dòng theo **Standard #17**).
+- **8 Lớp Khiên Chống Vi Phạm Video AI TikTok Shop (`audit_tiktok_aigc_compliance` đã nhúng cứng vào `core/orchestrator.py` & `core/post_processor.py`):**
+  1. **Thiếu kích thước / quy cách vật lý:** Tự động trích xuất từ `info.json` (`D × R × C`, `cm/mm/ml/g/size/viên`) và gắn dải thông số trên khung hình (`DimSpec`) + gửi sẵn dòng mô tả copy.
+  2. **Sai lệch tỷ lệ / biến dạng / thêm phụ kiện ảo:** Khóa cứng Standard #14 (nhãn thật) + #16 (`STRICT_PRODUCT_SCALE_LOCK` 1:1) + #19 (ghép B-Roll quay thật chứng minh sản phẩm thật) + QA 12 khung.
+  3. **Thiếu khai báo AIGC:** Nhắc chủ kênh bật nút gạt chính chủ **"Nội dung do AI tạo"** trong mục Tùy chọn khác khi bấm đăng TikTok.
+  4. **Từ ngữ y tế / cam kết quá đà / Before-After giả bằng AI:** Bộ lọc `audit_tiktok_aigc_compliance` tự động quét từ cấm (`chữa khỏi, đặc trị, trị dứt điểm, khỏi 100%...`) & tự động bật `HealthDisc` cho mọi TPBVSK; tuyệt đối cấm dựng Before/After giả.
+  5. **Bản quyền nhân vật / thương hiệu (IP):** Tuyệt đối không đọc/in tên IP hoạt hình hoặc thương hiệu bảo hộ (`Kuromi, Hello Kitty, Spider-Man, Nike, Dior...`) trong lời thoại/phụ đề nếu không phải Mall chính hãng.
+  6. **Nội dung trùng lặp / B-roll dính watermark:** Cắt sạch 100% logo/chữ đè/ID kênh khác, tắt âm B-roll, 3 kịch bản & nhân vật khác nhau cho mỗi sản phẩm.
+  7. **Nền tảng ngoài / Giá ảo / Kịch bản bi cảm giả:** Cấm nhắc `Shopee, Lazada, Tiki, Zalo, Facebook`, không chốt cứng giá dễ lệch flash-sale, tư vấn tự nhiên chân thực.
+  8. **Đồ chơi & Trẻ em:** Ưu tiên nhân vật người lớn review, luôn có kích thước thực tế (`D × R × C`) & thông số an toàn của shop.
+
+
+## 21. QUY TẮC NHỊP DỰNG NHANH 7–8 CẢNH KHÁC NHAU & ĐA GÓC QUAY (Khóa cứng từ chỉ đạo anh Chung msg_id 1490)
+- Mọi video sản phẩm vật lý / gia dụng / phụ kiện (`~28–35s`) **BẮT BUỘC dựng nhịp nhanh gồm 7–8 cảnh chuyển góc quay khác nhau** (mỗi cảnh trung bình `2,2–3,2 giây`), kết hợp xen kẽ linh hoạt giữa nhân vật chính và đa dạng góc quay sản phẩm thật từ các nguồn TikTok chất lượng cao:
+  1. Toàn cảnh mở hộp / cầm tay giới thiệu
+  2. Cận cảnh macro chất liệu / bề mặt / đường may / họa tiết
+  3. Cận chi tiết bên trong / cấu tạo / ngăn chứa / lỗ thoát nước
+  4. Thao tác test công năng trực tiếp (nhét tiền & thẻ, xoay LED 360°, bẻ/ấn thử độ dày, nhét tờ 500k...)
+  5. Góc nghiêng / độ mỏng / so sánh tỷ lệ thực tế
+  6. Trưng bày các màu sắc / phân loại khác nhau
+  7. Cảnh sử dụng thực tế đời thường (đút túi, đeo tay, trồng cây ban công, trao lì xì...)
+  8. Tổng quan combo / cả bộ sản phẩm + khung CTA kết rõ nét.
+- 3 video của cùng 1 sản phẩm phải có **thứ tự cắt cảnh và tổ hợp góc quay khác nhau rõ rệt**, tuyệt đối không lặp 1 góc quay nhàm chán, và luôn hiển thị thanh thông số kích thước thực tế (Standard #20).
+
+
+## 22. BỘ QUY TẮC CHỐNG VI PHẠM VIDEO AI NGÀNH SỨC KHỎE – MỸ PHẨM – LÀM ĐẸP TIKTOK SHOP (Khóa cứng từ chỉ đạo anh Chung msg_id 1494)
+Áp dụng bắt buộc cho mọi sản phẩm Thực phẩm bảo vệ sức khỏe (TPBVSK/TPCN), Mỹ phẩm, Chăm sóc da, Chăm sóc tóc & Làm đẹp dùng video AI:
+1. **CẤM TUYỆT ĐỐI nhân vật bác sĩ / dược sĩ / chuyên gia y tế AI (No AI Doctors / White Coats):** Không tạo nhân vật AI mặc áo blouse trắng, đeo ống nghe, giả danh bác sĩ, nhà khoa học hay mạo danh cơ quan y tế/Bộ Y tế để khuyên dùng sản phẩm (lỗi cực nặng gây khóa giỏ hàng ngay lập tức). Chỉ dùng nhân vật người tiêu dùng / người chia sẻ đời thường (NV1–NV6).
+2. **CẤM dùng AI / filter dựng kết quả "Trước – Sau" (Before / After) giả hoặc hiệu ứng làm đẹp tức thì:** Tuyệt đối không dùng AI/filter làm mịn da cấp tốc, xóa mụn/nám tức thì, mọc tóc ảo hay bóp dáng sau 1–3 ngày. Với mỹ phẩm, chỉ ghép B-roll quay thật chất kết cấu (kem/serum/gel), thử lên mu bàn tay thật, độ thấm tự nhiên.
+3. **CẤM dùng AI mô phỏng trực tiếp công dụng lên cơ thể / hình ảnh nội tạng gây sốc:** Không dựng hoạt cảnh nội tạng phân hủy, "đào thải độc tố tức thì", hay mô phỏng AI thay đổi cấu trúc cơ thể/tế bào. Minh họa triệu chứng/thảo dược (Chuẩn #19) chỉ dùng hình ảnh tinh tế, sạch sẽ, mang tính gợi ý nhẹ nhàng.
+4. **CẤM TUYỆT ĐỐI từ ngữ y tế & cam kết quá đà (MFE — Misleading Functionality & Effect):**
+   - *TPBVSK/Sức khỏe:* Cấm `chữa khỏi, đặc trị, trị dứt điểm, thay thế thuốc, khỏi bệnh 100%, thần dược, bác sĩ chỉ định, giảm cân cấp tốc`. Chỉ dùng ngôn ngữ đúng bản chất: `hỗ trợ, giúp thanh mát, giúp dễ chịu, bổ sung, chăm sóc sức khỏe hằng ngày`.
+   - *Mỹ phẩm:* Cấm `trị mụn vĩnh viễn, sạch nám 100%, trắng bật tông sau 3 ngày, xóa nếp nhăn tức thì, tái tạo tế bào gốc`. Chỉ dùng: `hỗ trợ làm sạch, dưỡng ẩm, giúp da trông sáng mịn, chăm sóc & bảo vệ bề mặt da`.
+5. **BẮT BUỘC gắn đủ 2 dải thông tin pháp lý trên màn hình video:**
+   - **Dải 1 — Khuyến cáo TPBVSK (`HealthDisc`, xuyên suốt 100% video):** `Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.` (Với mỹ phẩm có kết quả trải nghiệm: `Hiệu quả tùy thuộc vào cơ địa và làn da từng người.`)
+   - **Dải 2 — Quy cách / Dung tích / Trọng lượng thực tế (`DimSpec`, Chuẩn #20):** Ghi rõ `ml / g / số viên / kích thước hộp` đúng 100% nhãn gốc & `info.json` (VD: `Quy cách thực tế: Hộp 20 viên • Dung tích: 160 ml`).
+6. **100% chân thực bao bì, tem nhãn, bảng thành phần & số lượng thật:** Giữ chuẩn tỷ lệ 1:1 ngoài đời (Chuẩn #16), dán nhãn thật sắc nét (Chuẩn #14), và ưu tiên ghép B-roll quay thật trong–ngoài sản phẩm (vỏ hộp, bảng thành phần in trên vỏ, vỉ viên/chất kem thật — Chuẩn #19).
+7. **CẤM dựng chuyện bi cảm giả / hù dọa sức khỏe để chốt đơn:** Không tạo câu chuyện bệnh tật thương tâm giả tạo bằng AI nhằm gây sợ hãi ép mua hàng.
+8. **BẮT BUỘC bật nhãn khai báo "Nội dung do AI tạo" khi đăng tải trên TikTok:** Chủ kênh luôn gạt nút `Tùy chọn khác → Nội dung do AI tạo` khi bấm đăng bài.
+9. **Tuân thủ hồ sơ pháp lý gian hàng VN:** Shop gắn giỏ hàng cần có Phiếu công bố mỹ phẩm / Giấy tiếp nhận đăng ký bản công bố TPBVSK & Giấy xác nhận nội dung quảng cáo trên Seller Center.
+10. **CẤM nhắc giá cứng sai lệch & nền tảng ngoài:** Không nhắc `Shopee, Lazada, Zalo, Facebook, SĐT`; chỉ điều hướng xem thông tin & ưu đãi tại giỏ hàng góc trái.

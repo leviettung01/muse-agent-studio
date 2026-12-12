@@ -3,9 +3,11 @@ import shutil
 import time
 from typing import Any
 
+from .broll_researcher import allocate_broll_for_variants, list_broll_vault_summary, research_product_broll
 from .config import MCP_AUDIT_FILE, OUTPUT_DIR, detect_gpu_encoder, load_settings
 from .muse_worker import MUSE_POOL
 from .orchestrator import ORCHESTRATOR
+from .post_processor import apply_broll_overlay_to_video
 from .product_crawler import crawl_product
 from .store import STORE, parse_cookie_input
 from .telegram_orchestrator import TELEGRAM_ORCHESTRATOR, analyze_incoming_routing
@@ -101,6 +103,9 @@ MCP_TOOLS: list[dict[str, Any]] = [
     {"name": "muse_job_stop", "description": "Dừng khẩn cấp một job đang chạy.", "inputSchema": {"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}}},
     {"name": "muse_thumbnail_generate", "description": "Sinh ảnh Thumbnail viral từ mẫu Thumbnail_Templates bằng Muse AI.", "inputSchema": {"type": "object", "required": ["prompt"], "properties": {"prompt": {"type": "string"}, "product_id": {"type": "string"}, "character_id": {"type": "string"}, "aspect_ratio": {"type": "string"}}}},
     {"name": "muse_subtitles_list", "description": "Liệt kê toàn bộ 16 mẫu phụ đề ASS Karaoke (SUB-001..SUB-016) kèm cấu hình màu và hiệu ứng.", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "muse_broll_vault_list", "description": "Liệt kê kho B-Roll 3 tầng tái sử dụng cục bộ (data/broll_library: products, symptoms, ingredients).", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "muse_broll_research", "description": "Tìm & lọc B-Roll 3 tầng (Template 04) bằng ChoCode TikTok API (6-10 video, tải CDN 0 quota) + OpenCV YuNet lọc 0% mặt người khác & sạch Policy TikTok, tự chia timeline chống trùng cho 3-5 video.", "inputSchema": {"type": "object", "properties": {"product_id": {"type": "string"}, "product_name": {"type": "string"}, "symptom_queries": {"type": "array", "items": {"type": "string"}}, "ingredient_queries": {"type": "array", "items": {"type": "string"}}, "target_total_videos": {"type": "integer"}, "variant_count": {"type": "integer"}, "video_duration_sec": {"type": "number"}, "has_comment_card": {"type": "boolean"}, "beats_per_video": {"type": "integer"}, "force_refresh": {"type": "boolean"}}}},
+    {"name": "muse_broll_apply", "description": "Ghép lớp phủ B-Roll 3 tầng bo góc viền trắng lên video MP4 có sẵn (Fast Remux không tốn credit Muse), tự đo vị trí cằm KOC bằng OpenCV để TUYỆT ĐỐI không che mặt nhân vật đang nói.", "inputSchema": {"type": "object", "required": ["base_video_path", "overlays"], "properties": {"base_video_path": {"type": "string"}, "output_mp4": {"type": "string"}, "character_id": {"type": "string"}, "overlays": {"type": "array", "items": {"type": "object"}}, "has_subtitles": {"type": "boolean"}, "has_comment_card": {"type": "boolean"}, "avoid_speaker_face": {"type": "boolean"}, "subtitle": {"type": "object"}}}},
     # --- Integrated TikTok & TikTok Shop Dual-Platform API (KaloData + ChoCode 145 Endpoints) ---
     {
         "name": "kalodata_ask",
@@ -437,6 +442,49 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> Any:
         return MUSE_POOL.generate("image", args["prompt"], ref_images=refs[:3], aspect_ratio=args.get("aspect_ratio", "9:16"))
     if name == "muse_subtitles_list":
         return REGISTRY.list_subtitles()
+    if name == "muse_broll_vault_list":
+        return list_broll_vault_summary()
+    if name == "muse_broll_research":
+        pid = str(args.get("product_id") or "").strip()
+        pname = str(args.get("product_name") or "").strip()
+        prod = STORE.get_product(pid) if pid else None
+        if prod and not pname:
+            pname = str(prod.get("title") or "")
+        res = research_product_broll(
+            product_id=pid,
+            product_name=pname,
+            symptom_queries=args.get("symptom_queries") or [],
+            ingredient_queries=args.get("ingredient_queries") or [],
+            product_images=list(args.get("product_images") or (prod or {}).get("images") or []),
+            target_total_videos=int(args.get("target_total_videos") or 8),
+            force_refresh=bool(args.get("force_refresh", False)),
+        )
+        res["variant_plans"] = allocate_broll_for_variants(
+            segments=res.get("segments") or [],
+            variant_count=int(args.get("variant_count") or 3),
+            video_duration_sec=float(args.get("video_duration_sec") or 34.0),
+            has_comment_card=bool(args.get("has_comment_card", False)),
+            beats_per_video=int(args.get("beats_per_video") or 7),
+            pdp_image_segments=res.get("pdp_image_segments") or [],
+        )
+        return res
+    if name == "muse_broll_apply":
+        base_v = str(args["base_video_path"])
+        out_v = str(args.get("output_mp4") or "")
+        if not out_v:
+            import pathlib as _pl
+            bp = _pl.Path(base_v)
+            out_v = str(bp.with_name(f"{bp.stem}_overlay{bp.suffix}"))
+        return apply_broll_overlay_to_video(
+            base_video_path=base_v,
+            output_mp4=out_v,
+            overlays=args["overlays"],
+            character_id=str(args.get("character_id") or ""),
+            has_subtitles=bool(args.get("has_subtitles", True)),
+            has_comment_card=bool(args.get("has_comment_card", False)),
+            avoid_speaker_face=bool(args.get("avoid_speaker_face", True)),
+            subtitle_cfg=args.get("subtitle"),
+        )
 
     # --- Integrated KaloData Tools ---
     if name == "kalodata_token_status":

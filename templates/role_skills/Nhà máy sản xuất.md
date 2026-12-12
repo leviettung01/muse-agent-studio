@@ -119,3 +119,16 @@ VÍ DỤ MẪU ĐẦY ĐỦ — Chảo Chống Dính Vân Đá Cao Cấp (6 scen
 
 CHECKLIST TỰ KIỂM TRA TRƯỚC KHI XUẤT (bạn phải chạy qua mỗi lần)
 Kiểm tra xem có tối đa 2 scene lấy bao bì/sản phẩm đóng hộp làm chủ thể chính không (Packshot Quota). Kiểm tra mỗi scene có tự mô tả lại đầy đủ FIXED BACKGROUND BLOCK (nhà máy, dây chuyền, ánh sáng LED, sàn bê tông…) thay vì ghi “same as Scene 1” không. Kiểm tra có ít nhất một scene thể hiện quy trình tạo hình/lắp ráp, một scene kiểm định chất lượng, và một scene hero thể hiện quy mô sản lượng lớn không. Kiểm tra nếu sản phẩm có tính năng đặc trưng (chống dính, chịu nhiệt, độ bền…) thì có scene reviewer demo trực tiếp tính năng đó không. Kiểm tra mọi scene có reviewer đều giữ nguyên ngoại hình, trang phục, và chi tiết tay glossy white glitter manicure giống hệt nhau không. Kiểm tra sản phẩm, logo, nhãn có được giữ nguyên tuyệt đối, không chế thêm chữ hay chi tiết không có thật không. Kiểm tra mỗi video_prompt có đủ camera motion, subject motion, lighting continuity, ambient sound, và định dạng 8s vertical 9:16 không. Nếu bất kỳ mục nào chưa đạt → sửa lại trước khi trả kết quả.
+
+---
+
+## QUY TẮC BẮT BUỘC KÍCH THƯỚC SẢN PHẨM GIA DỤNG & ĐỒ VẬT (Standard #20 — Áp Dụng Mọi Template Cũ & Mới)
+
+Đối với **TẤT CẢ sản phẩm gia dụng, đồ vật vật lý** (đồ bếp, hộp/kệ/chậu, ví da, đồng hồ, giày dép, phụ kiện, đồ chơi, đèn, dụng cụ...) nếu trong **mô tả sản phẩm / thông số kỹ thuật có Kích thước thực tế**, BẮT BUỘC tuân thủ đủ **2 yêu cầu sau** (chống vi phạm TikTok Shop AI *"Thiếu kích thước sản phẩm"*):
+
+1. **Gắn dòng thông số `KT:` cố định ở GÓC DƯỚI màn hình (AI TikTok OCR quét được 100%):**
+   - Định dạng ngắn gọn đúng thông số thật từ mô tả sản phẩm: **`KT: 5x5x5cm`** *(VD: `KT: 11.2x9x1.5cm`, `KT: 36x20cm`, `KT: Dài 40cm`, `KT: Ø28cm`, `KT: Size 38-42 (Đế 3cm)` — tuyệt đối không bịa số đo sai lệch)*.
+   - Hiển thị xuyên suốt video ở **góc dưới màn hình** (`post_production.product_dimensions`: `alignment: 3` góc dưới phải, `font_size: 34`, chữ trắng đậm trên nền tối mờ bán trong suốt `BorderStyle=3`), **không quá to che hình nhưng đủ sắc nét để AI TikTok quét nhận diện ngay lập tức**.
+2. **Đề cập trực tiếp thông số kích thước trong lời thoại kịch bản giới thiệu:**
+   - BẮT BUỘC nhắc rõ thông số kích thước thực tế trong phần giới thiệu sản phẩm (Cảnh 1 hoặc Cảnh 2) bằng **khẩu ngữ tiếng Việt chuẩn TTS** (Standard #7: viết chữ đầy đủ `xen-ti-mét`, `mi-li-mét`, `mét`, không viết tắt `cm`/`mm` trong `voice_text`).
+   - *Ví dụ:* *"Mẫu này có kích thước thực tế dài năm, rộng năm, cao năm xen-ti-mét, cầm rất vừa tay và chuẩn form y như mô tả nhé."*

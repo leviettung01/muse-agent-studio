@@ -23,6 +23,8 @@ MEDIA_DIR = DATA_DIR / "media"
 PROFILES_DIR = DATA_DIR / "chrome_profiles"
 OUTPUT_DIR = DATA_DIR / "final_videos"
 RESEARCH_DOWNLOADS_DIR = DATA_DIR / "research_downloads"
+BROLL_LIBRARY_DIR = DATA_DIR / "broll_library"
+MODELS_DIR = ASSETS_DIR / "models"
 SETTINGS_FILE = DATA_DIR / "settings.json"
 DB_FILE = DATA_DIR / "studio.db"
 MCP_AUDIT_FILE = DATA_DIR / "mcp_audit.jsonl"
@@ -39,6 +41,11 @@ for _d in (
     PROFILES_DIR,
     OUTPUT_DIR,
     RESEARCH_DOWNLOADS_DIR,
+    BROLL_LIBRARY_DIR,
+    BROLL_LIBRARY_DIR / "products",
+    BROLL_LIBRARY_DIR / "symptoms",
+    BROLL_LIBRARY_DIR / "ingredients",
+    MODELS_DIR,
 ):
     _d.mkdir(parents=True, exist_ok=True)
 
