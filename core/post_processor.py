@@ -322,8 +322,8 @@ def audit_tiktok_aigc_compliance(
             post_cfg["product_dimensions"] = {
                 "enabled": True,
                 "text": auto_dim,
-                "alignment": 3,
-                "font_size": 34,
+                "alignment": 2,
+                "font_size": 175,
             }
         else:
             warnings.append("Chưa trích xuất được kích thước sản phẩm tự động — cần kiểm tra bổ sung thủ công (Standard #20).")
@@ -403,8 +403,8 @@ def build_ass_and_srt(
 
     has_health = bool(health_disclaimer and health_disclaimer.get("enabled") and health_disclaimer.get("text"))
     dim_text = ""
-    dim_align = 3  # Bottom-right corner (1 = bottom-left, 2 = bottom-center, 3 = bottom-right)
-    dim_font_size = 34
+    dim_align = 2  # Bottom-center giant condensed white-outlined KT style (locked msg_id 1526-1529)
+    dim_font_size = 175
     if isinstance(product_dimensions, str):
         dim_text = product_dimensions.strip()
     elif isinstance(product_dimensions, dict) and product_dimensions.get("enabled", True):
@@ -412,8 +412,8 @@ def build_ass_and_srt(
         if product_dimensions.get("alignment") in (1, 2, 3):
             dim_align = int(product_dimensions["alignment"])
         if product_dimensions.get("font_size"):
-            dim_font_size = max(26, min(44, int(product_dimensions["font_size"])))
-    dim_margin_v = 96 if has_health else 54
+            dim_font_size = max(120, min(220, int(product_dimensions["font_size"])))
+    dim_margin_v = 86 if has_health else 26
 
     lines = [
         "[Script Info]",
@@ -426,7 +426,7 @@ def build_ass_and_srt(
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: Default,{font_name},{font_size},{prim_ass},{sec_ass},{out_ass},{back_ass},{bold},0,0,0,100,100,0,0,{border_style},{outline_w:.1f},{shadow_d:.1f},{alignment},{margin_h},{margin_h},{margin_v},1",
         f"Style: HealthDisc,Arial,28,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2.6,0,2,36,36,42,1",
-        f"Style: DimSpec,Arial,{dim_font_size},&H00FFFFFF,&H00FFFFFF,&H55000000,&H80000000,-1,0,0,0,100,100,0,0,3,8.0,0,{dim_align},34,34,{dim_margin_v},1",
+        f"Style: DimSpec,Arial,{dim_font_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,62,100,0,0,1,7.0,0,{dim_align},24,24,{dim_margin_v},1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",

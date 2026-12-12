@@ -15,7 +15,9 @@ data/*
 !data/tts_vietnamese_rules.md
 !data/viral_comment_hooks_14.md
 !data/daumegym31_pain_trust_template.md
-scratch/
+!data/watch_channels.json
+!data/broll_library/
+!data/broll_library/**
 *.db
 *.db-wal
 *.db-shm

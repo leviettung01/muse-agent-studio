@@ -178,7 +178,7 @@ TUYỆT ĐỐI BỎ các câu comment hỏi đáp hiền lành, lịch sự, nh�
 - **Nguyên nhân vi phạm thực tế đã ghi nhận:** Bộ quét tự động của TikTok Shop gắn cờ vi phạm **"Thiếu kích thước sản phẩm trong nội dung do AI tạo"** nếu video quảng bá sản phẩm gia dụng, đồ vật vật lý (đồ chơi, đồng hồ, phụ kiện, ví da, giày dép, chậu cây, kệ, chảo, đồ bếp, hộp/lọ...) có ghi kích thước trong mô tả nhưng video không hiển thị rõ thông số kích thước kèm đơn vị (`cm / mm / m / size`).
 - **Quy chuẩn bảo vệ 3 lớp BẮT BUỘC cho MỌI sản phẩm gia dụng / đồ vật (áp dụng TẤT CẢ template từ `007`..`023` & `01`..`04`):**
   1. **Lớp 1 — Hiển thị dòng `KT:` gọn sắc nét ở GÓC DƯỚI màn hình (100% AI TikTok OCR-readable):**
-     - Bất kỳ sản phẩm nào có thông số kích thước thật trong mô tả/specifications → BẮT BUỘC gắn dòng ngắn gọn dạng **`KT: 5x5x5cm`** (ví dụ thông số thật: `KT: 11.2x9x1.5cm`, `KT: 36x20cm`, `KT: Dài 40cm`, `KT: Ø28cm`, `KT: Size 38-42 (Đế 3cm)`) ở **góc dưới màn hình** (`Alignment=3` góc dưới phải, `Fontsize=34`, chữ trắng đậm trên nền tối mờ bán trong suốt `BorderStyle=3`, không quá to che hình nhưng đủ lớn & tương phản cao để AI TikTok quét 100% nhận diện được sản phẩm có ghi rõ thông số).
+     - Bất kỳ sản phẩm nào có thông số kích thước thật trong mô tả/specifications → BẮT BUỘC gắn dòng ngắn gọn dạng **`KT: 8x8x1.5cm`** (ví dụ thông số thật: `KT: 11.2x9x1.5cm`, `KT: 22x4x1.5cm`, `KT: 36x36x20cm`, `KT: 16x8cm`, `KT: Ø28cm`, `KT: Size 34-45`) **cỡ CHỮ CAO TO ĐẬM, MÀU TRẮNG VIỀN ĐEN SẮC NÉT, KHÔNG PHÔNG NỀN HỘP ĐEN** (`BorderStyle=1`, `Primary=#FFFFFF`, `Outline=#000000` dày `7–9px`, chữ cao nén dọc `ScaleX=62%`, `height ≈ 175–205px`, đặt căn giữa sát mép đáy `y = 1700..1900`, nằm gọn dưới phụ đề karaoke — **khóa cứng theo đúng ảnh mẫu anh Chung gửi tại `msg_id: 1526–1529`**).
      - Tự động trích xuất & gắn qua `auto_build_product_dimension_strip()` và `post_production.product_dimensions` trong `core/post_processor.py`.
   2. **Lớp 2 — BẮT BUỘC đề cập trực tiếp thông số kích thước thật trong lời thoại kịch bản giới thiệu:**
      - Ngay trong phần giới thiệu/mô tả sản phẩm của kịch bản (Cảnh 1 hoặc Cảnh 2), KOC **phải đọc rõ thông số kích thước thật bằng chữ tiếng Việt chuẩn TTS** (Standard #7: `cm` → `xen-ti-mét`, `mm` → `mi-li-mét`, VD: *"kích thước thực tế dài năm, rộng năm, cao năm xen-ti-mét, cầm rất vừa tay"*).
@@ -225,3 +225,37 @@ TUYỆT ĐỐI BỎ các câu comment hỏi đáp hiền lành, lịch sự, nh�
 8. **BẮT BUỘC bật nhãn khai báo "Nội dung do AI tạo" khi đăng tải trên TikTok:** Chủ kênh luôn gạt nút `Tùy chọn khác → Nội dung do AI tạo` khi bấm đăng bài.
 9. **Tuân thủ hồ sơ pháp lý gian hàng VN:** Shop gắn giỏ hàng cần có Phiếu công bố mỹ phẩm / Giấy tiếp nhận đăng ký bản công bố TPBVSK & Giấy xác nhận nội dung quảng cáo trên Seller Center.
 10. **CẤM nhắc giá cứng sai lệch & nền tảng ngoài:** Không nhắc `Shopee, Lazada, Zalo, Facebook, SĐT`; chỉ điều hướng xem thông tin & ưu đãi tại giỏ hàng góc trái.
+
+
+## 23. QUY TẮC CHUYỂN CẢNH TOÀN MÀN HÌNH 100% & CHUYỂN ĐỘNG MÁY QUAY — CHỐNG TUYỆT ĐỐI LỖI "NỘI DUNG KHÔNG CÓ TÍNH TƯƠNG TÁC / ẢNH TĨNH" (Khóa cứng từ báo cáo vi phạm TikTok Shop 12/12/2026, msg_id 1545)
+- **Nguyên nhân vi phạm thực tế đã ghi nhận:** Bộ quét độ biến thiên khung hình (scene-change / optical-flow) của TikTok Shop gắn lỗi **"Nội dung không có tính tương tác (Video): sử dụng quá nhiều hình ảnh tĩnh, trình chiếu ảnh, văn bản hoặc có cảnh quay bị lặp lại"** khi video chỉ giữ **1 góc máy nhân vật đứng yên tĩnh suốt 30–35 giây** và chỉ chèn khung PIP nhỏ (~20% diện tích) ở giữa màn hình.
+- **Kiến trúc dựng chống vi phạm 100% BẮT BUỘC cho MỌI video thương mại (Standard #23):**
+  1. **Cắt cảnh TOÀN MÀN HÌNH `1080×1920` (Full-Screen Cutaways — 60–70% thời lượng):** Thay vì giữ nguyên 1 khung nền đứng yên và chỉ ghép ô PIP nhỏ, ít nhất **6–7 cảnh B-Roll quay thật** phải cắt **TOÀN MÀN HÌNH `1080×1920`** (mỗi cảnh `2,3–3,2 giây`, liên tục chuyển đổi góc máy, ánh sáng, bố cục và chuyển động tay thực tế — hoàn toàn không tĩnh, không lặp cảnh!).
+  2. **Đổi góc/cỡ khung (Jump-Cut / Punch-In Zoom) cho các đoạn KOC nói:**
+     - Hook mở đầu (`0–3,2s`): Khung trung `1.00x`.
+     - Nhịp chen giữa (`~14–17s`): Cắt cận nhẹ `1.10x` (tạo cảm giác 2 góc máy thật khác nhau, không bị bot quét là 1 khung lặp lại).
+     - CTA chốt cuối (`~29–35s`): Zoom động mượt nhẹ `1.02x → 1.07x`.
+  3. **Dòng kích thước `KT: ...` thông minh (Standard #20 + #23 kết hợp):** Chữ trắng viền đen sắc nét không nền hộp (`height ≈ 135–160px`, gọn thoáng, không chiếm diện tích quá lớn gây hiểu nhầm "nhiều văn bản tĩnh"), hiển thị rõ nét ở các đoạn giới thiệu & cận sản phẩm (tổng ~14–18s hoặc xuyên suốt các cảnh sản phẩm kết hợp nền video động 100% toàn màn hình).
+
+
+## 24. QUY TẮC 1 BỐI CẢNH – ĐA GÓC QUAY – ĐỔI TƯ THẾ & THAO TÁC CẦM/ĐẶT SẢN PHẨM CHÂN THỰC (Khóa cứng từ chỉ đạo anh Chung msg_id 1584)
+- **Nguyên tắc cốt lõi:** Giữ nguyên **1 bối cảnh phòng đồng nhất**, **cùng nhân vật & trang phục**, **cùng sản phẩm chuẩn tỷ lệ 1:1** xuyên suốt cả video — NHƯNG **chia thành nhiều góc máy khác nhau (per-scene multi-angle anchors)** và **thay đổi rõ tư thế, cử động, thao tác cầm sản phẩm lên / đặt sản phẩm xuống bàn** giữa các phân cảnh để video sống động, chi tiết và chân thực như người thật quay nhiều góc:
+  1. **Cảnh 1 (Mở đầu — Góc trực diện trung cảnh):** Nhân vật ngồi/đứng tự nhiên trong phòng, tay cầm sản phẩm lên ngang ngực giới thiệu, cử chỉ trò chuyện mở tự nhiên (nếu có nhân vật phụ thì tương tác/gật gù đồng cảm ngay bên cạnh).
+  2. **Cảnh 2 (Giữa bài — Đổi góc nghiêng 35°–45° / góc cận bàn trong CÙNG căn phòng):** Chuyển hẳn góc máy nghiêng sang bên & lại gần hơn. Nhân vật thay đổi tư thế (nghiêng người về phía trước/phía bàn hoặc quay sang trò chuyện với bạn diễn), **đặt hộp sản phẩm xuống mặt bàn rồi cầm vỉ/chi tiết sản phẩm lên chỉ dẫn, xoay nhẹ hoặc chạm trực tiếp vào sản phẩm** thay vì cầm cứng một tư thế suốt cả video.
+  3. **Cảnh 3 (Chốt đơn — Đổi góc cận 3/4 ngược lại trong CÙNG căn phòng):** Chuyển góc máy trung-cận hơi chếch bên đối diện, nhân vật đổi tư thế ngồi/đứng thoải mái hơn, **cầm lại sản phẩm lên tay**, mỉm cười chân thực và đưa tay còn lại chỉ nhẹ về phía giỏ hàng góc trái.
+- **Kỹ thuật thực thi:** `core/orchestrator.py` đã hỗ trợ chuẩn `scenes[i]["anchor_path"]` riêng cho từng phân cảnh — luôn tạo bộ ảnh gốc đa góc quay đồng nhất 1 bối cảnh từ ảnh Master Cảnh 1 (giữ chuẩn mặt, phòng, hộp thật + Chuẩn #14 nhãn sắc nét) rồi ghép cùng B-roll quay thật toàn màn hình (Chuẩn #23).
+
+
+## 25. QUY TẮC 100% NỘI DUNG NGUYÊN BẢN — CẤM TUYỆT ĐỐI GHÉP VIDEO CỦA KÊNH TIKTOK KHÁC (Khóa cứng từ cảnh báo -20 điểm ngày 12/12/2026, msg_id 1591)
+- **Nguyên nhân vi phạm `-20 điểm` (`Vi phạm Nội dung không nguyên bản`):** Bộ quét dấu vân tay khung hình (perceptual frame-hash) của TikTok Shop phát hiện ngay lập tức khi video ghép các đoạn clip quay thật tải từ **nhà sáng tạo TikTok khác** lên toàn màn hình (dù đã xóa logo, tắt tiếng hay đổi tốc độ `1.06x`), và đánh lỗi *"khung hình có vẻ đã được sao chép từ một nhà sáng tạo khác"*.
+- **KIẾN TRÚC BẮT BUỘC 100% NGUYÊN BẢN TỪ NAY VỀ SAU (Standard #25):**
+  1. **CẤM TUYỆT ĐỐI (`0%`) lấy/tải/ghép bất kỳ đoạn video B-roll nào từ kênh TikTok của nhà sáng tạo khác!** (Chỉ được dùng link TikTok mẫu để học cấu trúc kịch bản / ý tưởng góc máy, TUYỆT ĐỐI KHÔNG cắt khung hình của họ đưa vào video xuất bản).
+  2. **100% cảnh cận sản phẩm / mở hộp / cầm tay đều do hệ thống tự tạo NGUYÊN BẢN:** Kết hợp **4 phân cảnh AI nguyên bản đồng nhất 1 bối cảnh** (Standard #24):
+     - **Cảnh 1:** Góc rộng/trung nhân vật chính (đứng/ngồi tư vấn) tương tác với sản phẩm & bạn diễn.
+     - **Cảnh 2:** Góc nghiêng 35°–45° cận bàn trong cùng căn phòng (đặt hộp xuống bàn, cầm chi tiết/vỉ sản phẩm chỉ dẫn).
+     - **Cảnh 3 (Cận tay nguyên bản 100%):** Cảnh **macro cận đôi tay nhân vật đặt trên đúng mặt bàn gỗ trong cùng phòng** xoay hộp thật (đã dán nhãn gốc Chuẩn #14), mở vỉ / cầm sản phẩm cận sát — **100% pixel nguyên bản độc quyền**, không trùng với bất kỳ kênh nào trên TikTok!
+     - **Cảnh 4:** Góc trung-cận chốt đơn (cầm lại sản phẩm lên tay, chuyển động tự nhiên & chỉ giỏ hàng góc trái).
+  3. **Chống đồng thời cả 3 lỗi lớn nhất của TikTok Shop:**
+     - Không thiếu kích thước (`Chuẩn #20`: có `KT:` / `Quy cách` rõ nét).
+     - Không lỗi ảnh tĩnh (`Chuẩn #24`: cắt chuyển liên tục 4 góc quay & tư thế khác nhau + nhịp cắt động mượt mỗi 3–5 giây).
+     - Không lỗi sao chép (`Chuẩn #25`: `0%` clip từ kênh khác → 100% nội dung nguyên bản độc quyền!).

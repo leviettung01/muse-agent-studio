@@ -262,6 +262,7 @@ class JobOrchestrator:
                     "use_product_ref": bool(sc.get("use_product_ref", True)),
                     "subtitle_phrases": conv_phrases,
                     "voice_text": raw_vt,
+                    "anchor_path": str(sc.get("anchor_path") or sc.get("image_path") or "").strip(),
                     "status": "completed" if keep_done else "pending",
                     "video_path": prev_vp if keep_done else "",
                     "account_id": str(prev.get("account_id") or "") if keep_done else "",
@@ -277,7 +278,14 @@ class JobOrchestrator:
             return
 
         # Step 4: Anchor Composition (supports shared per-product anchor cache for SLL 3x variants!)
-        anchor_path = str(anchor_cfg.get("image_path") or job.get("anchor_path") or "")
+        anchor_path = str(
+            anchor_cfg.get("image_path")
+            or anchor_cfg.get("custom_anchor_path")
+            or job.get("anchor_path")
+            or ""
+        ).strip()
+        if anchor_path and pathlib.Path(anchor_path).is_file():
+            STORE.update_job(job_id, anchor_path=anchor_path, progress=25.0, stage_msg="Sử dụng ảnh Anchor chuẩn đã chỉ định")
         if not (anchor_path and pathlib.Path(anchor_path).is_file()):
             if anchor_cfg.get("auto_generate", True):
                 reuse_shared = bool(anchor_cfg.get("reuse_shared_anchor", True)) and bool(pid)
@@ -355,8 +363,12 @@ class JobOrchestrator:
                 if stop_ev.is_set():
                     return
                 if sc["status"] != "completed":
-                    extra_prod = [] if anchor_is_composite else (prod_images[:1] if sc["use_product_ref"] else [])
-                    refs = [r for r in ([cur_ref] + extra_prod) if r and pathlib.Path(r).is_file()]
+                    sc_anchor = str(sc.get("anchor_path") or sc.get("image_path") or "").strip()
+                    if sc_anchor and pathlib.Path(sc_anchor).is_file():
+                        refs = [sc_anchor]
+                    else:
+                        extra_prod = [] if anchor_is_composite else (prod_images[:1] if sc["use_product_ref"] else [])
+                        refs = [r for r in ([cur_ref] + extra_prod) if r and pathlib.Path(r).is_file()]
                     self._generate_one_scene(job_id, scenes_state, idx, refs, aspect_ratio, stop_ev)
                 if sc["status"] != "completed":
                     raise RuntimeError(f"Phân cảnh {sc['scene_number']} lỗi: {sc.get('error')}")
@@ -376,8 +388,12 @@ class JobOrchestrator:
             def _run_sc(i: int) -> None:
                 nonlocal done_cnt
                 sc = scenes_state[i]
-                extra_prod = [] if anchor_is_composite else (prod_images[:1] if sc["use_product_ref"] else [])
-                refs = [r for r in ([anchor_path] + extra_prod) if r and pathlib.Path(r).is_file()]
+                sc_anchor = str(sc.get("anchor_path") or sc.get("image_path") or "").strip()
+                if sc_anchor and pathlib.Path(sc_anchor).is_file():
+                    refs = [sc_anchor]
+                else:
+                    extra_prod = [] if anchor_is_composite else (prod_images[:1] if sc["use_product_ref"] else [])
+                    refs = [r for r in ([anchor_path] + extra_prod) if r and pathlib.Path(r).is_file()]
                 self._generate_one_scene(job_id, scenes_state, i, refs, aspect_ratio, stop_ev)
                 with cnt_lock:
                     done_cnt += 1
@@ -925,9 +941,13 @@ class JobOrchestrator:
                         continue
                     if str(snum) in override_prompts:
                         sc["video_prompt"] = override_prompts[str(snum)]
-                    anchor_is_composite = bool(anchor_path and pathlib.Path(anchor_path).is_file())
-                    extra_prod = [] if anchor_is_composite else (prod_imgs[:1] if sc.get("use_product_ref", True) else [])
-                    refs = [r for r in ([anchor_path] + extra_prod) if r and pathlib.Path(r).is_file()]
+                    sc_anchor = str(sc.get("anchor_path") or sc.get("image_path") or "").strip()
+                    if sc_anchor and pathlib.Path(sc_anchor).is_file():
+                        refs = [sc_anchor]
+                    else:
+                        anchor_is_composite = bool(anchor_path and pathlib.Path(anchor_path).is_file())
+                        extra_prod = [] if anchor_is_composite else (prod_imgs[:1] if sc.get("use_product_ref", True) else [])
+                        refs = [r for r in ([anchor_path] + extra_prod) if r and pathlib.Path(r).is_file()]
                     self._generate_one_scene(job_id, scenes_state, idx, refs, aspect_ratio, stop_ev)
                     if sc["status"] != "completed":
                         raise RuntimeError(f"Render lại phân cảnh {snum} thất bại: {sc.get('error')}")

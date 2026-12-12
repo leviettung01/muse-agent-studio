@@ -1,0 +1,105 @@
+{
+  "batch": "29G",
+  "reply_to_msg_id": 1287,
+  "ack_message_id": 1290,
+  "crawl_status": 200,
+  "product": {
+    "product_id": "1738070662681888301",
+    "title": "Lỳ Xì TẾT 2027 Set 6 Lì Xì Dê Đinh Mùi Cực Sang Ánh Kim Họa Tiết Dê Vàng Nổi Bật Mang Không Khí Tết Độc Đáo Và May Mắn",
+    "shop_name": "Tổng kho gia dụng A Sin",
+    "price": "1₫",
+    "original_price": "33.625₫",
+    "sold_count": "9167",
+    "rating": null,
+    "specs": {}
+  },
+  "saved_prod_images": [
+    "C:\\Users\\ADMIN\\Desktop\\Tool Muse\\muse-agent-studio\\data\\projects\\1738070662681888301\\product_images\\prod_1.jpg"
+  ],
+  "all_saved_images": [
+    "C:\\Users\\ADMIN\\Desktop\\Tool Muse\\muse-agent-studio\\data\\projects\\1738070662681888301\\product_images\\info.json",
+    "C:\\Users\\ADMIN\\Desktop\\Tool Muse\\muse-agent-studio\\data\\projects\\1738070662681888301\\product_images\\prod_1.jpg"
+  ],
+  "affiliate_videos_total": 30,
+  "top3_affiliate_videos": [
+    {
+      "rank": 1,
+      "aweme_id": "7706080480700943624",
+      "views": 3074846,
+      "likes": 15845,
+      "comments": 297,
+      "shares": 2281,
+      "handle": "@duyenmexoaimit",
+      "nickname": "Duyên - Mẹ Xoài Mít",
+      "duration_s": 21.69,
+      "url": "https://www.tiktok.com/@duyenmexoaimit/video/7706080480700943624",
+      "desc": "Bao lì xì năm này sang thiệt luôn á #baolixi "
+    },
+    {
+      "rank": 2,
+      "aweme_id": "7712359568222866708",
+      "views": 1717740,
+      "likes": 4564,
+      "comments": 48,
+      "shares": 1138,
+      "handle": "@huuphoido",
+      "nickname": "HỮU KHÔNG CAO",
+      "duration_s": 15.4,
+      "url": "https://www.tiktok.com/@huuphoido/video/7712359568222866708",
+      "desc": "Mua Sớm Để Dành là vừa #baolixi "
+    },
+    {
+      "rank": 3,
+      "aweme_id": "7713961862999723285",
+      "views": 1533636,
+      "likes": 3301,
+      "comments": 99,
+      "shares": 504,
+      "handle": "@taygiongtram06",
+      "nickname": "taygiongtram06",
+      "duration_s": 41.27,
+      "url": "https://www.tiktok.com/@taygiongtram06/video/7713961862999723285",
+      "desc": "Lỳ Xì TẾT 2027 Set 6 Lì Xì Dê #lixitet #baolixi "
+    }
+  ],
+  "downloaded_top2": [
+    {
+      "rank": 1,
+      "aweme_id": "7706080480700943624",
+      "views": 3074846,
+      "likes": 15845,
+      "comments": 297,
+      "shares": 2281,
+      "creator_handle": "@duyenmexoaimit",
+      "creator_nickname": "Duyên - Mẹ Xoài Mít",
+      "duration_s": 21.69,
+      "url": "https://www.tiktok.com/@duyenmexoaimit/video/7706080480700943624",
+      "desc": "Bao lì xì năm này sang thiệt luôn á #baolixi ",
+      "mp4_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\0c8e1d65-8ee5-4405-ab6d-8fc80b01508a\\scratch\\study_b29g\\vid1.mp4",
+      "mp4_bytes": 7658149,
+      "grid_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\0c8e1d65-8ee5-4405-ab6d-8fc80b01508a\\scratch\\study_b29g\\vid1_grid.jpg",
+      "grid_bytes": 667082,
+      "mp3_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\0c8e1d65-8ee5-4405-ab6d-8fc80b01508a\\scratch\\study_b29g\\vid1.mp3",
+      "mp3_bytes": 421192
+    },
+    {
+      "rank": 2,
+      "aweme_id": "7712359568222866708",
+      "views": 1717740,
+      "likes": 4564,
+      "comments": 48,
+      "shares": 1138,
+      "creator_handle": "@huuphoido",
+      "creator_nickname": "HỮU KHÔNG CAO",
+      "duration_s": 15.4,
+      "url": "https://www.tiktok.com/@huuphoido/video/7712359568222866708",
+      "desc": "Mua Sớm Để Dành là vừa #baolixi ",
+      "mp4_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\0c8e1d65-8ee5-4405-ab6d-8fc80b01508a\\scratch\\study_b29g\\vid2.mp4",
+      "mp4_bytes": 4841354,
+      "grid_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\0c8e1d65-8ee5-4405-ab6d-8fc80b01508a\\scratch\\study_b29g\\vid2_grid.jpg",
+      "grid_bytes": 759417,
+      "mp3_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\0c8e1d65-8ee5-4405-ab6d-8fc80b01508a\\scratch\\study_b29g\\vid2.mp3",
+      "mp3_bytes": 327813
+    }
+  ]
+}

@@ -1,0 +1,1673 @@
+{
+  "product_info": {
+    "code": 0,
+    "message": "success",
+    "data": {
+      "products": [
+        {
+          "product_id": "1738070662681888301",
+          "status": 1,
+          "product_base": {
+            "title": "Lỳ Xì TẾT 2027 Set 6 Lì Xì Dê Đinh Mùi Cực Sang Ánh Kim Họa Tiết Dê Vàng Nổi Bật Mang Không Khí Tết Độc Đáo Và May Mắn",
+            "images": [
+              {
+                "url_list": [
+                  "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/74889ffc869d4ce2a110fbe554a11f41~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=4d62ed9a&shcp=9b759fb9&idc=my2&from=1298328986"
+                ]
+              }
+            ],
+            "sold_count": 9167,
+            "price": {
+              "original_price": "33.625₫",
+              "real_price": "1₫",
+              "discount": "-99%",
+              "price_prefix": "",
+              "da_info": "{\"origin_price\":\"33625\",\"available_price\":\"1\",\"currency\":\"VND\"}"
+            },
+            "da_info": "{\"volume\":\"9167\",\"volume_type\":\"sold\"}"
+          },
+          "skus": [
+            {
+              "sku_id": "1738070823317046829"
+            },
+            {
+              "sku_id": "1738070823317112365"
+            },
+            {
+              "sku_id": "1738070823317177901"
+            },
+            {
+              "sku_id": "1738478449147545133"
+            },
+            {
+              "sku_id": "1738478449147610669"
+            },
+            {
+              "sku_id": "1738760585603876397"
+            },
+            {
+              "sku_id": "1738760585604073005"
+            },
+            {
+              "sku_id": "1738760585604204077"
+            },
+            {
+              "sku_id": "1738788347213743661"
+            },
+            {
+              "sku_id": "1738788347213809197"
+            }
+          ],
+          "add_to_cart_button": {
+            "status": 1,
+            "click_hint": ""
+          },
+          "seller_id": "7494985247259068973",
+          "promotion_view": {
+            "promotion_items": [
+              {
+                "id": "7716811168477562632",
+                "name": "Giảm 55K ₫",
+                "icon": {
+                  "height": 800,
+                  "width": 800,
+                  "mimetype": "",
+                  "thumb_uri": "",
+                  "uri": "tos-maliva-i-5i1jvf5urr-us/coupon_icon.png",
+                  "url_list": [
+                    "https://p16-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=7745054a&idc=my2&from=3454340299",
+                    "https://p19-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=7745054a&idc=my2&from=3454340299"
+                  ]
+                },
+                "style": 2,
+                "type": 11,
+                "countdown": "",
+                "start_time": "",
+                "end_time": "",
+                "status": 0,
+                "price": "",
+                "voucher_id": "0",
+                "dark_icon": {
+                  "height": 800,
+                  "width": 800,
+                  "mimetype": "",
+                  "thumb_uri": "",
+                  "uri": "tos-maliva-i-5i1jvf5urr-us/coupon_icon_dark.png",
+                  "url_list": [
+                    "https://p16-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon_dark.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=7745054a&idc=my2&from=3454340299",
+                    "https://p21-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon_dark.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=7745054a&idc=my2&from=3454340299"
+                  ]
+                },
+                "extra_property": [
+                  {
+                    "property_name": "emphasize_icon",
+                    "property_value": "https://p16-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=7745054a&idc=my2&from=3454340299"
+                  },
+                  {
+                    "property_name": "emphasize_name",
+                    "property_value": "Khách mới"
+                  },
+                  {
+                    "property_name": "strengthen_label",
+                    "property_value": "1"
+                  }
+                ],
+                "log_extra": "{\"log_id\":\"20261212034012DC9AAF8688B9F718D7A2\",\"coupon_type\":\"0\",\"coupon_name\":\"55000\",\"threshold_amount\":null,\"coupon_type_info\":\"{\\\"cost_role\\\":\\\"platform\\\",\\\"business_type\\\":\\\"no_min_spend\\\",\\\"user_type\\\":\\\"platform_new_user\\\",\\\"channel\\\":\\\"all\\\",\\\"task_type\\\":\\\"no\\\",\\\"use_channel\\\":\\\"all\\\",\\\"extra_info\\\":\\\"\\\",\\\"coupon_enhance_info\\\":\\\"\\\",\\\"logistics_services\\\":\\\"\\\"}\",\"coupon_cost_role\":\"platform\",\"coupon_style\":\"\",\"shop_id\":\"\",\"available_limit\":\"\",\"coupon_id\":\"-1\",\"coupon_type_id\":\"7716811168477562632\",\"task_type\":\"no\",\"residual_claim_quantity\":\"4859633\",\"unusable_reason_type\":\"\",\"is_from_cashback\":0,\"promotion_label_level\":\"2\",\"promotion_code\":\"\",\"dmp_set_id\":\"no\",\"product_scope\":1,\"rights_cnt\":0,\"rights_content\":\"\",\"source_key\":\"\",\"template_key\":\"algorithm_product_voucher\",\"coupon_enhance_info\":\"\",\"promotion_container_type\":\"commodity_coupons\",\"coupon_amount_value\":\"55000\",\"coupon_threshold_value\":\"\",\"valid_time_start\":0,\"valid_time_end\":0,\"benefit_type\":\"\",\"is_plus_tag\":0,\"coupon_deduction_value\":\"\",\"coupon_logo_type\":null,\"instance_key\":\"\",\"is_plus_tagged\":0}"
+              }
+            ]
+          },
+          "biz_type": 0,
+          "enhanced_brand_logo": {
+            "seller_logo": {
+              "height": 300,
+              "width": 300,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039"
+              ]
+            },
+            "seller_name": "Tổng kho gia dụng A Sin"
+          },
+          "promotion_info": {},
+          "da_info": "{\"seller_logo_type\":\"empty\"}",
+          "common_da_info": {
+            "logo_da_info": "{\"logo_type\":\"\"}",
+            "trans_da_info": ""
+          }
+        }
+      ],
+      "cart_entry": {
+        "link": "aweme://roma_redirect/?spark_page=cart",
+        "item_count": 0
+      },
+      "contain_multi_panel_resp": true,
+      "promotion_resource": {},
+      "server_time": 1797018013239,
+      "video_expansion_voucher": {
+        "expansion_voucher": {
+          "display_form": 0
+        }
+      },
+      "multi_anchor_ymal_schema": {
+        "open_url": "aweme://lynxview?use_spark=1&hide_nav_bar=1&hide_status_bar=0&trans_status_bar=1&web_bg_color=fff&variable_height=100%25&__live_platform__=webcast&url=https%3A%2F%2Flf16-gecko-source.tiktokcdn.com%2Fobj%2Fbyte-gurd-source-sg%2Ftiktok%2Ffe%2Flive%2Ftiktok_ecom_rec_pages%2Frec_ymal%2Ftemplate.js&btm_a=a2270&btm_b=b58272&page_name=video_muti_anchor&scene=video_multi_anchor_landing_page_guess_like&enter_from=homepage_hot&previous_page=video&traffic_source_list=null&context_anchor_type=4&context_product_info_list=%5B%7B%22id%22%3A%221738070662681888301%22%7D%5D"
+      }
+    }
+  },
+  "homepage_header": {
+    "code": 0,
+    "data": {
+      "store_common_data": {
+        "shop": {
+          "seller_id": "7494985247259068973",
+          "shop_name": "Tổng kho gia dụng A Sin",
+          "logo": {
+            "height": 300,
+            "width": 300,
+            "mimetype": "",
+            "thumb_uri": "",
+            "uri": "tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212",
+            "url_list": [
+              "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212~tplv-aphluv4xwc-resize-webp:300:300.webp?dr=15582&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039",
+              "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212~tplv-aphluv4xwc-resize-webp:300:300.webp?dr=15582&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039"
+            ]
+          },
+          "shop_rating": "5.0",
+          "sold_count": 126175,
+          "on_sell_product_count": 217,
+          "review_count": 2175,
+          "status": 2,
+          "rating_details": [
+            {
+              "type": 1,
+              "rating": "5.0",
+              "ranking_percentage": "99"
+            },
+            {
+              "type": 2,
+              "rating": "5.0",
+              "ranking_percentage": "100"
+            },
+            {
+              "type": 3,
+              "rating": "4.9",
+              "ranking_percentage": "97"
+            },
+            {
+              "type": 4,
+              "rating": "4.9",
+              "ranking_percentage": "97"
+            },
+            {
+              "type": 5,
+              "rating": "4.5",
+              "ranking_percentage": "99"
+            }
+          ],
+          "store_label": {
+            "official_label": {
+              "label_image_light": {
+                "height": 45,
+                "width": 183,
+                "mimetype": "",
+                "thumb_uri": "",
+                "uri": "tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png",
+                "url_list": [
+                  "https://p16-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039",
+                  "https://p21-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039"
+                ]
+              },
+              "label_image_dark": {
+                "height": 45,
+                "width": 183,
+                "mimetype": "",
+                "thumb_uri": "",
+                "uri": "tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png",
+                "url_list": [
+                  "https://p16-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039",
+                  "https://p21-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039"
+                ]
+              },
+              "label_type": 4,
+              "label_type_str": "top_choice",
+              "position": 2
+            },
+            "top_brand_label": {}
+          },
+          "display_sold_count": "126.2K",
+          "exp_rate_percentile": 99,
+          "rate_display_style": 2,
+          "show_rate_not_applicable": false,
+          "is_on_holiday": false,
+          "display_on_sell_product_count": "217",
+          "creator": {
+            "user_id": "7214015328912851994",
+            "user_name": "Tổng kho gia dụng A Sin",
+            "role": 1,
+            "user_info": {
+              "uid": "7214015328912851994",
+              "short_id": "0",
+              "nickname": "Tổng kho gia dụng A Sin",
+              "follow_status": 0,
+              "aweme_count": 433,
+              "following_count": 202,
+              "follower_count": 325,
+              "room_id": 0,
+              "region": "VN",
+              "account_region": ""
+            },
+            "sec_user_id": "MS4wLjABAAAAyNIQpTW5AXyiYonUNjajRglKnz9rBQK8KZ4CkFN2M6YPIkAZhKkMIduc9RBGKGUP",
+            "show_follow_button": true
+          },
+          "biz_type": 0,
+          "display_review_count": "2175",
+          "store_sub_score": [
+            {
+              "type": 1,
+              "score": 1,
+              "score_percentage": 100
+            },
+            {
+              "type": 2,
+              "score": 0.8946737198295248,
+              "score_percentage": 89
+            }
+          ],
+          "followers_count": 0,
+          "video_count": 0,
+          "profile_schema": "aweme://user/profile/7214015328912851994",
+          "shop_region": "VN",
+          "display_shop_rating": "5,0"
+        },
+        "live_info": {
+          "upcoming_start_time": 0
+        },
+        "shop_header_version": 0,
+        "extra_val": {
+          "crm_enter_shop_type": "0",
+          "enable_voucher_filter": "0",
+          "floating_shop_cart_ab_res": "0",
+          "recommend_sort_under_product_tab_filter": "0",
+          "shop_category_frontend_ab": "-1",
+          "shop_header_frame": "0",
+          "shop_header_frame_v2": "0",
+          "shop_header_v2": "0",
+          "shop_header_v2_non_official": "0",
+          "shop_mini_cart_ab_res": "0",
+          "show_recommend_under_filter": "0",
+          "us_uk_show_voucher_info": "0",
+          "use_hometab_first_screen_opt": "0",
+          "use_shop_packer": "1"
+        },
+        "can_share": true
+      },
+      "common_store_header_data": {
+        "background": {
+          "image": {
+            "height": 0,
+            "width": 0,
+            "mimetype": "",
+            "thumb_uri": "",
+            "uri": ""
+          },
+          "is_custom": false,
+          "shop_background_type": 6,
+          "default_color": "#001d3d",
+          "color_theme": 0
+        },
+        "im_pigeon_schema": "aweme://lynxview?bdhm_bid=pigeon_i18n_lynx&bundle=chat%2Ftemplate.js&channel=fe_tiktok_ecommerce_chat_lynx&dark_mode_reload=1&enable_canvas=1&enable_code_cache=1&enable_dynamic_v8=1&enable_prefetch=1&group=seller_im&hide_nav_bar=1&init_page_data=%7B%22shop_info%22%3A%7B%22shop_name%22%3A%22T%E1%BB%95ng%20kho%20gia%20d%E1%BB%A5ng%20A%20Sin%22%2C%22shop_logo%22%3A%22https%3A%2F%2Fp16-oec-sg.ibyteimg.com%2Ftos-alisg-i-aphluv4xwc-sg%2F18e9196b436846b895250958326a2212~tplv-aphluv4xwc-resize-webp%3A300%3A300.webp%3Fdr%3D15582%5Cu0026t%3D555f072d%5Cu0026ps%3D933b5bde%5Cu0026shp%3D905da467%5Cu0026shcp%3D837c8b87%5Cu0026idc%3Dmy2%5Cu0026from%3D2422056039%22%7D%2C%22show_pre_form%22%3Afalse%7D&keyboard_adjust=0&opt_title=0&orderId=0&productId=0&screen_orientation=auto&shopId=7494985247259068973&source=14&status_bar_color=black&surl=https%3A%2F%2Flf-main-gecko-source.tiktokcdn.com%2Fobj%2Ftiktok-teko-multiversion-sg%2Fecom%2Fchat%2Ftlynx%2Ffe_tiktok_ecommerce_chat_lynx%2Fchat%2Ftemplate.js%3Fgroup%3Dseller_im&trans_status_bar=1&use_forest=1&use_spark=1",
+        "cart_entry": {
+          "link": "aweme://roma_redirect/?spark_page=cart",
+          "item_count": 1
+        },
+        "unread_message_count": 0,
+        "diversion_module": 0,
+        "skm_info": {}
+      }
+    },
+    "message": ""
+  },
+  "review_list": {
+    "code": 0,
+    "message": "success",
+    "data": {
+      "review_items": [
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7689686149657429768",
+              "rating": 5,
+              "display_text": "Chất lượng hoàn thiện: 9/10\nHiệu suất: 8/10\nỐng ok. Xe ô tô cán qua lại mấy lần chưa thấy bị gì, k biết sau này ntn.\nĐầu van nối vô vòi hơi dư 1 tí. Nếu cho thêm 2 cái ron nữa thì sẽ khít và k bị xì nước.\nShop hỗ trợ nhiệt tình, hoàn tiền khi đơn hàng bị thiếu( k biết do shipper hay do shop)\nNói chung ok",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1790394576382",
+              "reply_main_review": "dạ shop xin cảm ơn bác ạ ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất lượng hoàn thiện",
+                  "tag_text": "9/10"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Hiệu suất",
+                  "tag_text": "8/10"
+                },
+                {
+                  "text_type": 1,
+                  "plain_text": "Ống ok. Xe ô tô cán qua lại mấy lần chưa thấy bị gì, k biết sau này ntn.\nĐầu van nối vô vòi hơi dư 1 tí. Nếu cho thêm 2 cái ron nữa thì sẽ khít và k bị xì nước.\nShop hỗ trợ nhiệt tình, hoàn tiền khi đơn hàng bị thiếu( k biết do shipper hay do shop)\nNói chung ok"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/10c9bcee2eeb4c229d663d8ba7d5e6cf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe531c2fd11f414e84aaed65723dcc3f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "26 tháng Chín, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1737048228698818093",
+            "sku_specification": "Mặt hàng: 30m( 2 đầu vòi xịt + 2 đầu nối )",
+            "review_user": {
+              "name": "H**h T**n **",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-giso/f4634f16efffc57a26743ca85d32a216~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=e8ca50f5&x-expires=1797188400&x-signature=9%2FTX79MakTKrjrnAVccVfkMnAsI%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-giso/f4634f16efffc57a26743ca85d32a216~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=ad246bfb&x-expires=1797188400&x-signature=qsHSSsdF1fRin61oLgmWWVx33No%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-giso/f4634f16efffc57a26743ca85d32a216~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=2a12776a&x-expires=1797188400&x-signature=hhxrm0VxlAUq6sclTZcgUCJ2WgE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6643772908975423489?sec_uid=MS4wLjABAAAAwx2YVbcnErQ-rHzBdHUfH1ph1trUxgNxktMAd55q6Z_3M5ip-VQFWbNOHHFgCAil&from_scene=8",
+              "user_id": "6643772908975423489"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "BỘ VÒI XỊT dùng để tưới hoa, rửa xe, vệ sinh sân vườn, với 7 chức năng, chất liệu PET, dẻo dai không - nghẽn nước, đầu nối đa năng - HAI ĐẦU VÒI XỊT để lựa chọn voin u oct an gap",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/a9d38dc7dfae433cb6683ac95b6ebf11",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a9d38dc7dfae433cb6683ac95b6ebf11~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a9d38dc7dfae433cb6683ac95b6ebf11~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 3,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221737048280639178285%22%5D%7D&should_full_screen=1",
+            "display_origin_price": ""
+          },
+          "da_info": "{\"product_id\":\"1737048280639178285\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":null,\"origin_price\":null,\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7706162721670366994",
+              "rating": 5,
+              "display_text": "Lì xì dày dặn, đứng form, màu sắc tươi tắn rất hợp không khí ngày Tết , bìa bóng 3D nổi khá xinh",
+              "images": [
+                {
+                  "thumb_url_list": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/oUExJUQxon3U2JDuBgfMFTxpCoIiiemmBc8qyK~tplv-noop.image?dr=18692&refresh_token=f822997e&x-expires=1797104425&x-signature=r%2FSign8BxZw1URpFAqaLWN%2BtaCQ%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v294acg5000cdbosk9nog65k4qgjeh30"
+                  ],
+                  "url_list": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/oUExJUQxon3U2JDuBgfMFTxpCoIiiemmBc8qyK~tplv-noop.image?dr=18692&refresh_token=f822997e&x-expires=1797104425&x-signature=r%2FSign8BxZw1URpFAqaLWN%2BtaCQ%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v294acg5000cdbosk9nog65k4qgjeh30"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1794230828265",
+              "reply_main_review": "dạ shop xin cảm ơn ạ ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Lì xì dày dặn, đứng form, màu sắc tươi tắn rất hợp không khí ngày Tết , bìa bóng 3D nổi khá xinh"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 2,
+                  "video": {
+                    "id": "v294acg5000cdbosk9nog65k4qgjeh30",
+                    "duration": 12.267,
+                    "post_url": "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/oUExJUQxon3U2JDuBgfMFTxpCoIiiemmBc8qyK~tplv-noop.image?dr=18692&refresh_token=f822997e&x-expires=1797104425&x-signature=r%2FSign8BxZw1URpFAqaLWN%2BtaCQ%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v294acg5000cdbosk9nog65k4qgjeh30",
+                    "media_type": "video",
+                    "video_infos": [
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/6da2cb5dceee44dc644a0e70fdb52f83/6b1da329/video/tos/alisg/tos-alisg-v-cac588-sg/oQPQ3HA0EIs4RvEGJYaiSxBai6iqQBvcJKyMK/?a=1180&bti=Mzs1QC01NmA%3D&&bt=774&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=ODw8ZDRnOjw2Zmk6OTMzaEBpM2ttdG45cjx2ZWYzOGY3NUA2LWAyMmBeNV4xLjQxLy0yYSMwYmQxMmRraGxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/2f40dfa3dd37365015386e7370f34c57/6b1da329/video/tos/alisg/tos-alisg-v-cac588-sg/oQPQ3HA0EIs4RvEGJYaiSxBai6iqQBvcJKyMK/?a=1180&bti=Mzs1QC01NmA%3D&&bt=774&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=ODw8ZDRnOjw2Zmk6OTMzaEBpM2ttdG45cjx2ZWYzOGY3NUA2LWAyMmBeNV4xLjQxLy0yYSMwYmQxMmRraGxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104425,
+                        "width": 360,
+                        "height": 640,
+                        "file_hash": "114ae31600c7b925864b7d03d55990c3",
+                        "format": "mp4",
+                        "size": 1215647,
+                        "bitrate": 792791,
+                        "video_quality": "normal"
+                      },
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/7282affe99debe50ddd5bfec217572b9/6b1da329/video/tos/alisg/tos-alisg-v-cac588-sg/okQiXqBSixQ0aGXIJBv7RKBMxYsEHv3yJaSjE/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1286&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=NTk3Z2Y8ZWU2ZWlkZmc2NkBpM2ttdG45cjx2ZWYzOGY3NUBgNTAzMGAxXzIxLWIuNTY1YSMwYmQxMmRraGxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/ed65d5fb18b55618c68fb105dd4b6ba4/6b1da329/video/tos/alisg/tos-alisg-v-cac588-sg/okQiXqBSixQ0aGXIJBv7RKBMxYsEHv3yJaSjE/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1286&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=NTk3Z2Y8ZWU2ZWlkZmc2NkBpM2ttdG45cjx2ZWYzOGY3NUBgNTAzMGAxXzIxLWIuNTY1YSMwYmQxMmRraGxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104425,
+                        "width": 480,
+                        "height": 854,
+                        "file_hash": "7a5161f2a2592a3659245f3c3f65a27d",
+                        "format": "mp4",
+                        "size": 2020457,
+                        "bitrate": 1317653,
+                        "video_quality": "normal"
+                      },
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/ddb3431cf8f501b0e628f57a9c310a2f/6b1da329/video/tos/alisg/tos-alisg-v-cac588-sg/osfxQKoTMomUPHUjitBeIXJlggFFBqxc8uDpQE/?a=1180&bti=Mzs1QC01NmA%3D&&bt=2421&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=NDM3OjtnPDc4Ojk1aDU7OEBpM2ttdG45cjx2ZWYzOGY3NUAyNi8xYTRfXjAxYTNfX2BeYSMwYmQxMmRraGxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/35fee29845d3100923ba177385cc1cd0/6b1da329/video/tos/alisg/tos-alisg-v-cac588-sg/osfxQKoTMomUPHUjitBeIXJlggFFBqxc8uDpQE/?a=1180&bti=Mzs1QC01NmA%3D&&bt=2421&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=NDM3OjtnPDc4Ojk1aDU7OEBpM2ttdG45cjx2ZWYzOGY3NUAyNi8xYTRfXjAxYTNfX2BeYSMwYmQxMmRraGxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104425,
+                        "width": 720,
+                        "height": 1280,
+                        "file_hash": "0b8fbf3959ece2fd9b0b30ba004c3e72",
+                        "format": "mp4",
+                        "size": 3802137,
+                        "bitrate": 2479587,
+                        "video_quality": "normal"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1dc5eac205d1490f89a79d990b49bd8f~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "9 tháng Mười Một, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1738431254376973869",
+            "sku_specification": "Mặt hàng: 1000",
+            "review_user": {
+              "name": "m**u",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/fdec9feeb325191bfb76b813457a9a7b~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=435a1eff&x-expires=1797188400&x-signature=jbltUfpI9AMPv8aVHpizEILZX8M%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/fdec9feeb325191bfb76b813457a9a7b~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=062aa80b&x-expires=1797188400&x-signature=xMXCt%2FE5vVORSljAJD%2Fq00xEdfE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/fdec9feeb325191bfb76b813457a9a7b~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=44aad7f6&x-expires=1797188400&x-signature=xtiWj3m3djlES7s%2B2T8mLGW79kg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6590889065137324034?sec_uid=MS4wLjABAAAA1_xApHcdxAdJ7aPJI_YWXs2IiXGmZRqUpB38UWlTrRpR7F-pgoniUlyge1DBlO5r&from_scene=8",
+              "user_id": "6590889065137324034"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Bao Lì Xì Tết 2027 Hình Cừu 3D Nổi Dễ Thương Set Bao Lì Xì Tân May Mắn Tài Lộc Mừng Tuổi Năm Đinh Mùi Thiết Kế 3D Tươi Mới Vui Vẻ",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221738158676740376109%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "30.750₫"
+          },
+          "da_info": "{\"product_id\":\"1738158676740376109\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"30750\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7706163771823179527",
+              "rating": 5,
+              "display_text": "Chất lượng hoàn thiện: Lì xì dày dặn và hoa văn hình con Dê in nổi\n1 tệp có 5 mẫu hình khác nhau ko trùng mẫu nào ☺️",
+              "images": [
+                {
+                  "thumb_url_list": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/o8BaEo1sQ1xoE4AHWSYynrMaimavbxYVKivIs~tplv-noop.image?dr=18692&refresh_token=6d60f074&x-expires=1797104423&x-signature=6lonXGlbCKudZI6%2FIJkF6Wao31U%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v294acg5000cdboslhnog65lca2nb7d0"
+                  ],
+                  "url_list": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/o8BaEo1sQ1xoE4AHWSYynrMaimavbxYVKivIs~tplv-noop.image?dr=18692&refresh_token=6d60f074&x-expires=1797104423&x-signature=6lonXGlbCKudZI6%2FIJkF6Wao31U%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v294acg5000cdboslhnog65lca2nb7d0"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1794231072726",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất lượng hoàn thiện",
+                  "tag_text": "Lì xì dày dặn và hoa văn hình con Dê in nổi"
+                },
+                {
+                  "text_type": 1,
+                  "plain_text": "1 tệp có 5 mẫu hình khác nhau ko trùng mẫu nào ☺️"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 2,
+                  "video": {
+                    "id": "v294acg5000cdboslhnog65lca2nb7d0",
+                    "duration": 10.134,
+                    "post_url": "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/o8BaEo1sQ1xoE4AHWSYynrMaimavbxYVKivIs~tplv-noop.image?dr=18692&refresh_token=6d60f074&x-expires=1797104423&x-signature=6lonXGlbCKudZI6%2FIJkF6Wao31U%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v294acg5000cdboslhnog65lca2nb7d0",
+                    "media_type": "video",
+                    "video_infos": [
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/1e927d13708f125f4c6b9cbec8c9b318/6b1da327/video/tos/alisg/tos-alisg-v-cac588-sg/o4MY3LBd1Vv1yItYSKEsaxiQBHPMoanaixvQY/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1008&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=OGk1ZDY6Njw6NmRkOjQ3ZUBpMzpxZG85cmt2ZWYzOGY3NUAwNmBiXy0xXmExXi1hMC5jYSNhXy9gMmRraWxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/2927203c5c35002353b9113dc6e55ad7/6b1da327/video/tos/alisg/tos-alisg-v-cac588-sg/o4MY3LBd1Vv1yItYSKEsaxiQBHPMoanaixvQY/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1008&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=OGk1ZDY6Njw6NmRkOjQ3ZUBpMzpxZG85cmt2ZWYzOGY3NUAwNmBiXy0xXmExXi1hMC5jYSNhXy9gMmRraWxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104423,
+                        "width": 360,
+                        "height": 640,
+                        "file_hash": "f82af4db00d1660bd79cefcbadb69167",
+                        "format": "mp4",
+                        "size": 1308318,
+                        "bitrate": 1032814,
+                        "video_quality": "normal"
+                      },
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/b8e6772407cad2e9defb6d2d886b83e0/6b1da327/video/tos/alisg/tos-alisg-v-cac588-sg/oEIiKYE1sitxQaaAMyQHVYL1zbBsonAaxvSvC/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1626&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=OWk6PGU1NjVnN2Y3ODVkZUBpMzpxZG85cmt2ZWYzOGY3NUA2Yl8vMTA2Ni4xLWFeNWItYSNhXy9gMmRraWxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/c20e0bdffe5c866bdce3d161b5343684/6b1da327/video/tos/alisg/tos-alisg-v-cac588-sg/oEIiKYE1sitxQaaAMyQHVYL1zbBsonAaxvSvC/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1626&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=OWk6PGU1NjVnN2Y3ODVkZUBpMzpxZG85cmt2ZWYzOGY3NUA2Yl8vMTA2Ni4xLWFeNWItYSNhXy9gMmRraWxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104423,
+                        "width": 480,
+                        "height": 854,
+                        "file_hash": "7f68ee5ce193aa064f29295cf2f030bc",
+                        "format": "mp4",
+                        "size": 2109510,
+                        "bitrate": 1665293,
+                        "video_quality": "normal"
+                      },
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/260eb73eeec167a50a19773c289e3fa8/6b1da327/video/tos/alisg/tos-alisg-v-cac588-sg/ocVxKiOUqvoaHQnBEtaisnYxIQ1D4YanyMvS1/?a=1180&bti=Mzs1QC01NmA%3D&&bt=2962&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=O2k3Ozg8ZDg2aDw8N2k7N0BpMzpxZG85cmt2ZWYzOGY3NUBjMzAyMF8tXjYxX2BhMWI2YSNhXy9gMmRraWxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/b513ded79294c40cca07615394febd55/6b1da327/video/tos/alisg/tos-alisg-v-cac588-sg/ocVxKiOUqvoaHQnBEtaisnYxIQ1D4YanyMvS1/?a=1180&bti=Mzs1QC01NmA%3D&&bt=2962&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=O2k3Ozg8ZDg2aDw8N2k7N0BpMzpxZG85cmt2ZWYzOGY3NUBjMzAyMF8tXjYxX2BhMWI2YSNhXy9gMmRraWxhLS1kXjZzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104423,
+                        "width": 720,
+                        "height": 1280,
+                        "file_hash": "0e1c8f9d637ae2579a21190028fc0745",
+                        "format": "mp4",
+                        "size": 3843271,
+                        "bitrate": 3033961,
+                        "video_quality": "normal"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/b74e96d6a54d4d84b3da4058067b0c60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/4e466f47b90d42e698c0574be14b3a1c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/01da65841c464e468508635a8c47aa8d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "9 tháng Mười Một, 2026",
+              "strike_through_required": false
+            },
+            "sku_id": "1738431254376973869",
+            "sku_specification": "Mặt hàng: 1000",
+            "review_user": {
+              "name": "**",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/049600f2ee82be06649415c4cd9dd3d2~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=2869e29d&x-expires=1797188400&x-signature=swRpl9zF045fY0OeFnw8L25NWgo%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/049600f2ee82be06649415c4cd9dd3d2~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=64e2bda6&x-expires=1797188400&x-signature=7dDoIyPw44oKbC3mIZqZk6cMpWk%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/049600f2ee82be06649415c4cd9dd3d2~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=af7dce93&x-expires=1797188400&x-signature=1lwsLNGlLMWQHGX2wQb0ufl2cmE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7119125473204536325?sec_uid=MS4wLjABAAAAjhYIQu5aaIcdT3tp_eqJuwZxiYsm_7EwnpTAogRBSY-eUK1gGOEXS0uRDCFGzeHC&from_scene=8",
+              "user_id": "7119125473204536325"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Bao Lì Xì Tết 2027 Hình Cừu 3D Nổi Dễ Thương Set Bao Lì Xì Tân May Mắn Tài Lộc Mừng Tuổi Năm Đinh Mùi Thiết Kế 3D Tươi Mới Vui Vẻ",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221738158676740376109%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "30.750₫"
+          },
+          "da_info": "{\"product_id\":\"1738158676740376109\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"30750\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7706033461609744180",
+              "rating": 5,
+              "display_text": "Hoạ tiết đẹp nha, cầm tay dày dặn chứ không phải mỏng dính như mấy chỗ khác. Mua sớm được giá rẻ nữa nch là ưng shop",
+              "images": [
+                {
+                  "thumb_url_list": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/oMgcIm4jwVyqBbGnDMBLI4IOEeVdVVICfBkexi~tplv-noop.image?dr=18692&refresh_token=354dc19e&x-expires=1797104419&x-signature=RNGB%2FBe5nGbZWQnZK2skxo12NHY%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v1c4acg5000cdbol92nog65v0frme8j0"
+                  ],
+                  "url_list": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/oMgcIm4jwVyqBbGnDMBLI4IOEeVdVVICfBkexi~tplv-noop.image?dr=18692&refresh_token=354dc19e&x-expires=1797104419&x-signature=RNGB%2FBe5nGbZWQnZK2skxo12NHY%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v1c4acg5000cdbol92nog65v0frme8j0"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1794200731635",
+              "reply_main_review": "dạ shop xin cảm ơn ạ ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Hoạ tiết đẹp nha, cầm tay dày dặn chứ không phải mỏng dính như mấy chỗ khác. Mua sớm được giá rẻ nữa nch là ưng shop"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 2,
+                  "video": {
+                    "id": "v1c4acg5000cdbol92nog65v0frme8j0",
+                    "duration": 6.57,
+                    "post_url": "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-cac588-sg/oMgcIm4jwVyqBbGnDMBLI4IOEeVdVVICfBkexi~tplv-noop.image?dr=18692&refresh_token=354dc19e&x-expires=1797104419&x-signature=RNGB%2FBe5nGbZWQnZK2skxo12NHY%3D&t=9276707c&ps=14f1eb3e&shp=9e36835a&shcp=d21c5c62&idc=my2&VideoID=v1c4acg5000cdbol92nog65v0frme8j0",
+                    "media_type": "video",
+                    "video_infos": [
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/5d7d0c5cc76c4aa91301bc8f2a8e55a4/6b1da323/video/tos/alisg/tos-alisg-v-cac588-sg/oobIdVnJIBeV4r4CIxHGeDmjkViLOVqBkXLVEf/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1135&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=MzdnMzdnO2hmN2Y0aTozOEBpMztwaXk5cjVvZWYzOGY3NEBfYF9hNDAvNjYxNmMwXl5iYSNnYm8tMmRrNmxhLS1kXmBzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/aa29f108b806bae58c9564f82bbdc971/6b1da323/video/tos/alisg/tos-alisg-v-cac588-sg/oobIdVnJIBeV4r4CIxHGeDmjkViLOVqBkXLVEf/?a=1180&bti=Mzs1QC01NmA%3D&&bt=1135&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=MzdnMzdnO2hmN2Y0aTozOEBpMztwaXk5cjVvZWYzOGY3NEBfYF9hNDAvNjYxNmMwXl5iYSNnYm8tMmRrNmxhLS1kXmBzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104419,
+                        "width": 480,
+                        "height": 854,
+                        "file_hash": "81a997df4a5ea889448848df5f6155e6",
+                        "format": "mp4",
+                        "size": 954710,
+                        "bitrate": 1162508,
+                        "video_quality": "normal"
+                      },
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/d7fa50254b4ac9f41ef24a58b4f5fbea/6b1da323/video/tos/alisg/tos-alisg-v-cac588-sg/o4CGLCdBqVesI3kxIQBJIemV4V4OVEiflDnjBd/?a=1180&bti=Mzs1QC01NmA%3D&&bt=2120&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=O2VkaTlpZDM4O2RlOzQ4Z0BpMztwaXk5cjVvZWYzOGY3NEAzNjFeMjNjXy8xYzI1MF9hYSNnYm8tMmRrNmxhLS1kXmBzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/baf91f9ff5fdf7f4449c18b00341c000/6b1da323/video/tos/alisg/tos-alisg-v-cac588-sg/o4CGLCdBqVesI3kxIQBJIemV4V4OVEiflDnjBd/?a=1180&bti=Mzs1QC01NmA%3D&&bt=2120&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=O2VkaTlpZDM4O2RlOzQ4Z0BpMztwaXk5cjVvZWYzOGY3NEAzNjFeMjNjXy8xYzI1MF9hYSNnYm8tMmRrNmxhLS1kXmBzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104419,
+                        "width": 720,
+                        "height": 1280,
+                        "file_hash": "131cfaa1c1668e065fa877639ad8950e",
+                        "format": "mp4",
+                        "size": 1783189,
+                        "bitrate": 2171310,
+                        "video_quality": "normal"
+                      },
+                      {
+                        "main_url": "https://v3.tiktokcdn.com/419ae7cdd0a25b84e116da0b722e3be9/6b1da323/video/tos/alisg/tos-alisg-v-cac588-sg/oERiVDkITej7RI8QcCLViqnGBM498DeReq4VO8/?a=1180&bti=Mzs1QC01NmA%3D&&bt=699&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=ZGdpaGRoNjM6ZGQ2ODY7aUBpMztwaXk5cjVvZWYzOGY3NEA1YWAwNS5eX18xL18xLjM1YSNnYm8tMmRrNmxhLS1kXmBzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "backup_url": "https://v15m.tiktokcdn.com/902dc8402812c97380117ff39da00f6e/6b1da323/video/tos/alisg/tos-alisg-v-cac588-sg/oERiVDkITej7RI8QcCLViqnGBM498DeReq4VO8/?a=1180&bti=Mzs1QC01NmA%3D&&bt=699&ft=Xsd.iqI3mDUPD12Ddc4S3wUQ.~4gjeF~O5&mime_type=video_mp4&rc=ZGdpaGRoNjM6ZGQ2ODY7aUBpMztwaXk5cjVvZWYzOGY3NEA1YWAwNS5eX18xL18xLjM1YSNnYm8tMmRrNmxhLS1kXmBzcw%3D%3D&vvpl=1&l=20261212034013725B70F86241ED17F237&btag=e000b0000",
+                        "url_expire": 1797104419,
+                        "width": 360,
+                        "height": 640,
+                        "file_hash": "39d60f2baaa0c74dabd3ef28ab5e0f20",
+                        "format": "mp4",
+                        "size": 587932,
+                        "bitrate": 715898,
+                        "video_quality": "normal"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2074a9b32ef04f73bffaae4446aabcb2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "9 tháng Mười Một, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1738431254376973869",
+            "sku_specification": "Mặt hàng: 1000",
+            "review_user": {
+              "name": "P**g t**o",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-euttp/7317897729768685601~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=54989238&x-expires=1797188400&x-signature=QOjMMsL%2B44iyAf9gnQ47nG1vf9U%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-euttp/7317897729768685601~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=4796bd7a&x-expires=1797188400&x-signature=Zae5wut32viootkSbqTDeHKGspE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-euttp/7317897729768685601~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=8d406682&x-expires=1797188400&x-signature=OgN6uYlA7vPhL3CiXA3i4nZeXsQ%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7149564356278551553?sec_uid=MS4wLjABAAAASQjrgoLj4Ge9596OiOvT3V-ItGCJeCfoZ8uU23qyYCidgOC3i0xg_wbq_D9g1XGS&from_scene=8",
+              "user_id": "7149564356278551553"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Bao Lì Xì Tết 2027 Hình Cừu 3D Nổi Dễ Thương Set Bao Lì Xì Tân May Mắn Tài Lộc Mừng Tuổi Năm Đinh Mùi Thiết Kế 3D Tươi Mới Vui Vẻ",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18d9269dc83f40938aec5fb9878dad7f~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221738158676740376109%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "30.750₫"
+          },
+          "da_info": "{\"product_id\":\"1738158676740376109\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"30750\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7711247797924054802",
+              "rating": 5,
+              "display_text": "Gioa hàng nhanh. Shiper vui vẻ nhiệt tình\nĐặt hôm nay ngày mai là nhận hàng được rồi.\nHàng vận chuyển không bị móp méo, hộp còn góc cạnh đàng hoàng\nGiao hàng đúng như quảng cáo rất uy tính, đóng gói cẩn thận quấn chống sốc nhiều lớp. \nXài thử cực kì êm, \nsẽ ủng hộ mua thêm cho shop vào lần sau nữa.",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1795414789248",
+              "reply_main_review": "dạ em cảm ơn ạ ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Gioa hàng nhanh. Shiper vui vẻ nhiệt tình\nĐặt hôm nay ngày mai là nhận hàng được rồi.\nHàng vận chuyển không bị móp méo, hộp còn góc cạnh đàng hoàng\nGiao hàng đúng như quảng cáo rất uy tính, đóng gói cẩn thận quấn chống sốc nhiều lớp. \nXài thử cực kì êm, \nsẽ ủng hộ mua thêm cho shop vào lần sau nữa."
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c629005f626e480e85a80ba8272056bf~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "2 tuần trước",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1737348083273270829",
+            "sku_specification": "Mặt hàng: combo 3 chiếc thêm đầu nối 21",
+            "review_user": {
+              "name": "T**n N**7",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/ebe8aa2214508f98da6f90d1a6b03e6f~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=b7acc197&x-expires=1797188400&x-signature=Md6%2FgepUuwkys2AU3aH%2FwflrJ%2Fw%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/ebe8aa2214508f98da6f90d1a6b03e6f~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=a6cb047f&x-expires=1797188400&x-signature=c2y2IbxsxpTEpiAwA9UpyhOxrbU%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/ebe8aa2214508f98da6f90d1a6b03e6f~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=b76b7f95&x-expires=1797188400&x-signature=mB73%2F0auviIMsoltRciMXp4EnbQ%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6556912923325939714?sec_uid=MS4wLjABAAAAgP9MngE8NV4UiLV_1t0R6PuHbZzFu5skV0oSUn5ZTS4Ay23PGMp5gbR9u8LX1uMD&from_scene=8",
+              "user_id": "6556912923325939714"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Đầu sen tăng áp lực nước 1000 lỗ phun mịn TDG đầu vòi nhựa nhỏ gọn kèm đầu nối tưới cây voin u voix it",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221736621169499735597%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "28.625₫"
+          },
+          "da_info": "{\"product_id\":\"1736621169499735597\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"28625\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7708289585637476097",
+              "rating": 5,
+              "display_text": "Chất lượng hoàn thiện: Ok\nHiệu suất: Ok\nĐúng mô tả như quảng cáo, dễ dàng lắp đặt, độ bền thì sử dụng thời gian mới biêta, hợp với giá tiền",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1794726026205",
+              "reply_main_review": "dạ shop xin cảm ơn ạ ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất lượng hoàn thiện",
+                  "tag_text": "Ok"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Hiệu suất",
+                  "tag_text": "Ok"
+                },
+                {
+                  "text_type": 1,
+                  "plain_text": "Đúng mô tả như quảng cáo, dễ dàng lắp đặt, độ bền thì sử dụng thời gian mới biêta, hợp với giá tiền"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b79d6e7ca044eb94b63dace0b147b4~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "3 tuần trước",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1736621245964846637",
+            "sku_specification": "Mặt hàng: combo 3 đầu tăng áp ",
+            "review_user": {
+              "name": "H** N**n Đ**",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/f0e87d3efd5453da56da87cf05426977~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=f3dd7797&x-expires=1797188400&x-signature=dSq3FxWnDl4s4hWarPivo66cpuw%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/f0e87d3efd5453da56da87cf05426977~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=da7bbd63&x-expires=1797188400&x-signature=eYHTe1dgWOLMwqeyeXYz%2F9JbHKQ%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/f0e87d3efd5453da56da87cf05426977~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=81235ced&x-expires=1797188400&x-signature=kd00DjDGLfaGGKzx%2FKEBnGFQSuw%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7622672425659057172?sec_uid=MS4wLjABAAAAfOgSFElF2a8EwUTT-7h-quTKeWaYxLypJXxHsYgWDQoZnsWG__HLvHuEXM1EkedT&from_scene=8",
+              "user_id": "7622672425659057172"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Đầu sen tăng áp lực nước 1000 lỗ phun mịn TDG đầu vòi nhựa nhỏ gọn kèm đầu nối tưới cây voin u voix it",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221736621169499735597%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "28.625₫"
+          },
+          "da_info": "{\"product_id\":\"1736621169499735597\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"28625\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7712799694161856263",
+              "rating": 4,
+              "display_text": "Hơi mỏng nhưng ấm nha\nMàu: Màu đẹp giống mẫu\nHình dạng và kích cỡ: To nha",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1795776119053",
+              "reply_main_review": "dạ shop xin cảm ơn bác ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Hơi mỏng nhưng ấm nha"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Màu",
+                  "tag_text": "Màu đẹp giống mẫu"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Hình dạng và kích cỡ",
+                  "tag_text": "To nha"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/05a181960c7042da8b2d83fe44d376f9~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "2 tuần trước",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1738432144448783917",
+            "sku_specification": "Mặt hàng: màu nâu 22",
+            "review_user": {
+              "name": "~**~",
+              "user_id": ""
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": true,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Thương Hiệu KHĂN QUÀNG DẠ LEN NAM NỮ MẪU TRƠN TÔNG MÀU THANH LỊCH SANG TRỌNG Nhiều Màu Sắc Đẹp Cho Bạn Chọn",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/00bdd47a8fcf41fe8f374d2c55dd8515",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/00bdd47a8fcf41fe8f374d2c55dd8515~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/00bdd47a8fcf41fe8f374d2c55dd8515~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221738432145155327533%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "112.500₫"
+          },
+          "da_info": "{\"product_id\":\"1738432145155327533\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"112500\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7707661269108573972",
+              "rating": 5,
+              "display_text": "Tốt , dùng chất lượng , dễ sử dụng , dùng ko bị bắn nước tung toé",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1794579735097",
+              "reply_main_review": "dạ shop xin cảm ơn ạ ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Tốt , dùng chất lượng , dễ sử dụng , dùng ko bị bắn nước tung toé"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/7752cae85dbb4042aee6bd488d77464e~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "4 tuần trước",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1736621245964781101",
+            "sku_specification": "Mặt hàng: 1 đầu tăng áp ",
+            "review_user": {
+              "name": "T**i",
+              "user_id": ""
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": true,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Đầu sen tăng áp lực nước 1000 lỗ phun mịn TDG đầu vòi nhựa nhỏ gọn kèm đầu nối tưới cây voin u voix it",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221736621169499735597%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "28.625₫"
+          },
+          "da_info": "{\"product_id\":\"1736621169499735597\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"28625\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7707424524408964870",
+              "rating": 5,
+              "display_text": "Tốt nước rất đều mạnh không  bị bắn như vòi cũ tôi đã sd",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1794524615233",
+              "reply_main_review": "dạ shop xin cảm ơn ạ ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Tốt nước rất đều mạnh không  bị bắn như vòi cũ tôi đã sd"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/17da21527caa40a1b3147158d7623b28~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "4 tuần trước",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1736621245964781101",
+            "sku_specification": "Mặt hàng: 1 đầu tăng áp ",
+            "review_user": {
+              "name": "G**t L** S** 1**0",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/c90703c49837e9b5724e1dba2d80685e~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=4075900f&x-expires=1797188400&x-signature=XHieUBrdS%2BXvohv4WeCBTWDsxnI%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/c90703c49837e9b5724e1dba2d80685e~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=e2d7ed8c&x-expires=1797188400&x-signature=x%2BA1EHAztyxn2ZaSZPoxNwFyynQ%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/c90703c49837e9b5724e1dba2d80685e~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=061f6510&x-expires=1797188400&x-signature=ZNNQE3Q8Lt2QRLBg3AjGMCz2Ss8%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6924797084420064257?sec_uid=MS4wLjABAAAA8wPI_dV5nAF_WGsBkA14OpKAC26uYRKZaU5tHjH-qyhkuGf1w7seSY8HLVpID8mt&from_scene=8",
+              "user_id": "6924797084420064257"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Đầu sen tăng áp lực nước 1000 lỗ phun mịn TDG đầu vòi nhựa nhỏ gọn kèm đầu nối tưới cây voin u voix it",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221736621169499735597%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "28.625₫"
+          },
+          "da_info": "{\"product_id\":\"1736621169499735597\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"28625\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7704311737104910132",
+              "rating": 5,
+              "display_text": "Chất lượng hoàn thiện: Rất đẹp\nHiệu suất: Nước chảy rất mềm mịn tốt mọi người nên trải nghiệm",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1793799861672",
+              "reply_main_review": "dạ shop xin cảm ơn bác ạ",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất lượng hoàn thiện",
+                  "tag_text": "Rất đẹp"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Hiệu suất",
+                  "tag_text": "Nước chảy rất mềm mịn tốt mọi người nên trải nghiệm"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/81f125c92978493b869fcb1edecab0a2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "4 tháng Mười Một, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1738259904474154541",
+            "sku_specification": "Mặt hàng: 1000",
+            "review_user": {
+              "name": "M** T**🌸",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/4076f000d023a2f8ddc3e6b48e47ed05~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=5a6c4416&x-expires=1797188400&x-signature=xbEp26PanH%2BQQlUj8L5u2vxyQ4k%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/4076f000d023a2f8ddc3e6b48e47ed05~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=8075c03f&x-expires=1797188400&x-signature=SJ5mUEP7OC5%2F8Sg33zLxGQoZqyw%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/4076f000d023a2f8ddc3e6b48e47ed05~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=0e3b3496&x-expires=1797188400&x-signature=EDBdy7dnEaHx1%2FcZgnhSi727K8M%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6885988441785107457?sec_uid=MS4wLjABAAAAAZ6iuLvdEVyzYUN-Sv-vpnt88dOHQyznWZN0QL84naxpiyIj92v89657DeFNikvp&from_scene=8",
+              "user_id": "6885988441785107457"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "combo 3 Đầu sen tăng áp lực nước 1000 lỗ phun mịn TDG đầu vòi nhựa nhỏ gọn kèm đầu nối tưới cây voin u voix it",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/65ece6aa51524e00951742058461527d~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221737413961749923373%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "1.000₫"
+          },
+          "da_info": "{\"product_id\":\"1737413961749923373\",\"log_id\":\"20261212034013725B70F86241ED17F237\",\"currency\":\"VND\",\"origin_price\":\"1000\",\"real_price\":null}"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": 2,
+      "review_filters": [
+        {
+          "filter_id": "102",
+          "name": "Có ảnh/video",
+          "count_str": "(281)",
+          "type": 1,
+          "name_en": "ec_shop_review_pdp__detail_filter_media",
+          "count": 281,
+          "name_mapping": ""
+        },
+        {
+          "filter_id": "5",
+          "name": "5",
+          "count_str": "(1,4K)",
+          "type": 2,
+          "name_en": "5",
+          "count": 1418,
+          "name_mapping": "5"
+        },
+        {
+          "filter_id": "4",
+          "name": "4",
+          "count_str": "(203)",
+          "type": 2,
+          "name_en": "4",
+          "count": 203,
+          "name_mapping": "4"
+        },
+        {
+          "filter_id": "3",
+          "name": "3",
+          "count_str": "(93)",
+          "type": 2,
+          "name_en": "3",
+          "count": 93,
+          "name_mapping": "3"
+        },
+        {
+          "filter_id": "2",
+          "name": "2",
+          "count_str": "(35)",
+          "type": 2,
+          "name_en": "2",
+          "count": 35,
+          "name_mapping": "2"
+        },
+        {
+          "filter_id": "1",
+          "name": "1",
+          "count_str": "(160)",
+          "type": 2,
+          "name_en": "1",
+          "count": 160,
+          "name_mapping": "1"
+        },
+        {
+          "filter_id": "101",
+          "name": "Đánh giá bổ sung",
+          "count_str": "(3)",
+          "type": 1,
+          "name_en": "ec_shop_review_pdp__detail_filter_followup",
+          "count": 3,
+          "name_mapping": ""
+        }
+      ],
+      "top_text": "Đánh giá xác thực từ khách hàng thật",
+      "review_count": 1909,
+      "review_count_str": "(1,9K)",
+      "review_card_ui_ab": {
+        "review_card_unification_version": "0"
+      }
+    }
+  },
+  "aweme_detail": null
+}

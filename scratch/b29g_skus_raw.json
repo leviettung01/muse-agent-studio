@@ -1,0 +1,155 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "products": [
+      {
+        "product_id": "1738070662681888301",
+        "status": 1,
+        "product_base": {
+          "title": "Lỳ Xì TẾT 2027 Set 6 Lì Xì Dê Đinh Mùi Cực Sang Ánh Kim Họa Tiết Dê Vàng Nổi Bật Mang Không Khí Tết Độc Đáo Và May Mắn",
+          "images": [
+            {
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/74889ffc869d4ce2a110fbe554a11f41~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=4d62ed9a&shcp=9b759fb9&idc=my2&from=1298328986"
+              ]
+            }
+          ],
+          "sold_count": 9167,
+          "price": {
+            "original_price": "33.625₫",
+            "real_price": "1₫",
+            "discount": "-99%",
+            "price_prefix": "",
+            "da_info": "{\"origin_price\":\"33625\",\"available_price\":\"1\",\"currency\":\"VND\"}"
+          },
+          "da_info": "{\"volume\":\"9167\",\"volume_type\":\"sold\"}"
+        },
+        "skus": [
+          {
+            "sku_id": "1738070823317046829"
+          },
+          {
+            "sku_id": "1738070823317112365"
+          },
+          {
+            "sku_id": "1738070823317177901"
+          },
+          {
+            "sku_id": "1738478449147545133"
+          },
+          {
+            "sku_id": "1738478449147610669"
+          },
+          {
+            "sku_id": "1738760585603876397"
+          },
+          {
+            "sku_id": "1738760585604073005"
+          },
+          {
+            "sku_id": "1738760585604204077"
+          },
+          {
+            "sku_id": "1738788347213743661"
+          },
+          {
+            "sku_id": "1738788347213809197"
+          }
+        ],
+        "add_to_cart_button": {
+          "status": 1,
+          "click_hint": ""
+        },
+        "seller_id": "7494985247259068973",
+        "promotion_view": {
+          "promotion_items": [
+            {
+              "id": "7716811168477562632",
+              "name": "Giảm 55K ₫",
+              "icon": {
+                "height": 800,
+                "width": 800,
+                "mimetype": "",
+                "thumb_uri": "",
+                "uri": "tos-maliva-i-5i1jvf5urr-us/coupon_icon.png",
+                "url_list": [
+                  "https://p16-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=d9d491bf&idc=my2&from=3454340299",
+                  "https://p19-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=d9d491bf&idc=my2&from=3454340299"
+                ]
+              },
+              "style": 2,
+              "type": 11,
+              "countdown": "",
+              "start_time": "",
+              "end_time": "",
+              "status": 0,
+              "price": "",
+              "voucher_id": "0",
+              "dark_icon": {
+                "height": 800,
+                "width": 800,
+                "mimetype": "",
+                "thumb_uri": "",
+                "uri": "tos-maliva-i-5i1jvf5urr-us/coupon_icon_dark.png",
+                "url_list": [
+                  "https://p16-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon_dark.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=d9d491bf&idc=my2&from=3454340299",
+                  "https://p21-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon_dark.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=d9d491bf&idc=my2&from=3454340299"
+                ]
+              },
+              "extra_property": [
+                {
+                  "property_name": "emphasize_icon",
+                  "property_value": "https://p16-oec-va.ibyteimg.com/tos-maliva-i-5i1jvf5urr-us/coupon_icon.png~tplv-o3syd03w52-resize-png:800:800.png?dr=15580&t=555f072d&ps=933b5bde&shp=cde50ccb&shcp=d9d491bf&idc=my2&from=3454340299"
+                },
+                {
+                  "property_name": "emphasize_name",
+                  "property_value": "Khách mới"
+                },
+                {
+                  "property_name": "strengthen_label",
+                  "property_value": "1"
+                }
+              ],
+              "log_extra": "{\"log_id\":\"202612120340493E6CCC9CF6E5DC19FD99\",\"coupon_type\":\"0\",\"coupon_name\":\"55000\",\"threshold_amount\":null,\"coupon_type_info\":\"{\\\"cost_role\\\":\\\"platform\\\",\\\"business_type\\\":\\\"no_min_spend\\\",\\\"user_type\\\":\\\"platform_new_user\\\",\\\"channel\\\":\\\"all\\\",\\\"task_type\\\":\\\"no\\\",\\\"use_channel\\\":\\\"all\\\",\\\"extra_info\\\":\\\"\\\",\\\"coupon_enhance_info\\\":\\\"\\\",\\\"logistics_services\\\":\\\"\\\"}\",\"coupon_cost_role\":\"platform\",\"coupon_style\":\"\",\"shop_id\":\"\",\"available_limit\":\"\",\"coupon_id\":\"-1\",\"coupon_type_id\":\"7716811168477562632\",\"task_type\":\"no\",\"residual_claim_quantity\":\"4859869\",\"unusable_reason_type\":\"\",\"is_from_cashback\":0,\"promotion_label_level\":\"2\",\"promotion_code\":\"\",\"dmp_set_id\":\"no\",\"product_scope\":1,\"rights_cnt\":0,\"rights_content\":\"\",\"source_key\":\"\",\"template_key\":\"algorithm_product_voucher\",\"coupon_enhance_info\":\"\",\"promotion_container_type\":\"commodity_coupons\",\"coupon_amount_value\":\"55000\",\"coupon_threshold_value\":\"\",\"valid_time_start\":0,\"valid_time_end\":0,\"benefit_type\":\"\",\"is_plus_tag\":0,\"coupon_deduction_value\":\"\",\"coupon_logo_type\":null,\"instance_key\":\"\",\"is_plus_tagged\":0}"
+            }
+          ]
+        },
+        "biz_type": 0,
+        "enhanced_brand_logo": {
+          "seller_logo": {
+            "height": 300,
+            "width": 300,
+            "uri": "tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212",
+            "url_list": [
+              "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039",
+              "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/18e9196b436846b895250958326a2212~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039"
+            ]
+          },
+          "seller_name": "Tổng kho gia dụng A Sin"
+        },
+        "promotion_info": {},
+        "da_info": "{\"seller_logo_type\":\"empty\"}",
+        "common_da_info": {
+          "logo_da_info": "{\"logo_type\":\"\"}",
+          "trans_da_info": ""
+        }
+      }
+    ],
+    "cart_entry": {
+      "link": "aweme://roma_redirect/?spark_page=cart",
+      "item_count": 0
+    },
+    "contain_multi_panel_resp": true,
+    "promotion_resource": {},
+    "server_time": 1797018049867,
+    "video_expansion_voucher": {
+      "expansion_voucher": {
+        "display_form": 0
+      }
+    },
+    "multi_anchor_ymal_schema": {
+      "open_url": "aweme://lynxview?use_spark=1&hide_nav_bar=1&hide_status_bar=0&trans_status_bar=1&web_bg_color=fff&variable_height=100%25&__live_platform__=webcast&url=https%3A%2F%2Flf16-gecko-source.tiktokcdn.com%2Fobj%2Fbyte-gurd-source-sg%2Ftiktok%2Ffe%2Flive%2Ftiktok_ecom_rec_pages%2Frec_ymal%2Ftemplate.js&btm_a=a2270&btm_b=b58272&page_name=video_muti_anchor&scene=video_multi_anchor_landing_page_guess_like&enter_from=homepage_hot&previous_page=video&traffic_source_list=null&context_anchor_type=4&context_product_info_list=%5B%7B%22id%22%3A%221738070662681888301%22%7D%5D"
+    }
+  }
+}
