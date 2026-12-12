@@ -44,7 +44,30 @@ from core.orchestrator import ORCHESTRATOR
 from core.product_crawler import crawl_product
 from core.proxy_forwarder import check_proxy_health, parse_proxy_line
 from core.store import STORE, parse_bulk_cookie_lines, parse_cookie_input
+from core.telegram_orchestrator import TELEGRAM_ORCHESTRATOR, analyze_incoming_routing
 from core.template_registry import REGISTRY, build_default_muse_plan
+from core.tiktok_api import (
+    CHOCODE,
+    KALO,
+    TRIAL_RETRY_PROMPT,
+    crawl_to_both_warehouses,
+    delete_research_download,
+    enrich_product_with_chocode,
+    extract_aweme_id,
+    extract_no_watermark_url,
+    extract_shop_anchors,
+    get_chocode_status,
+    get_kalodata_status,
+    get_tiktok_api_summary,
+    get_web_vault_capture_url,
+    list_chocode_endpoints,
+    list_research_downloads,
+    push_to_web_vault,
+    save_chocode_api_key,
+    save_kalodata_token,
+    save_web_vault_capture_url,
+    scan_creator_top_videos_and_crawl,
+)
 
 _BOOT_TS = int(time.time())
 
@@ -162,6 +185,7 @@ def health():
         "jobs_completed": sum(1 for j in jobs if j["status"] == "completed"),
         "jobs_running": sum(1 for j in jobs if j["status"] in ("running", "queued")),
         "templates": REGISTRY.summary_counts(),
+        "tiktok_api": get_tiktok_api_summary(),
         "gpu_encoder": detect_gpu_encoder(),
         "video_encoder_setting": st.get("video_encoder", "auto"),
         "muse2api_healthy": MUSE_POOL.muse2api_healthy(),
@@ -180,6 +204,16 @@ def get_settings_api():
 @app.patch("/api/v1/settings", dependencies=[Depends(require_api_auth)])
 def patch_settings_api(patch: dict[str, Any] = Body(...)):
     updated = save_settings(patch)
+    if patch.get("kalodata_token"):
+        try:
+            save_kalodata_token(str(patch["kalodata_token"]))
+        except Exception:
+            pass
+    if patch.get("chocode_api_key"):
+        try:
+            save_chocode_api_key(str(patch["chocode_api_key"]))
+        except Exception:
+            pass
     push_log("Đã cập nhật cấu hình hệ thống.", "info", "system")
     return updated
 
@@ -301,16 +335,32 @@ async def bulk_auto_login(payload: dict[str, Any] = Body(...)):
     raw_lines = str(payload.get("accounts_text") or "").splitlines()
     enforce_us_ca = bool(payload.get("enforce_us_ca", False))
     headless = bool(payload.get("headless", False))
+    default_proxy = str(payload.get("proxy") or "").strip()
     results = []
     for ln in raw_lines:
         s = ln.strip()
-        if not s or s.startswith("#"):
+        if not s or s.startswith("#") or "@" not in s:
             continue
         parts = [p.strip() for p in s.split("|")]
         email = parts[0]
-        totp = parts[1] if len(parts) >= 2 else ""
-        prx = parts[2] if len(parts) >= 3 else ""
-        res = await asyncio.to_thread(MUSE_POOL.auto_login_single, email, totp, prx, enforce_us_ca, headless)
+        totp = ""
+        prx = default_proxy
+        mail_url = ""
+        # Support both mail|pass|2fa|mail_url(|proxy) and legacy mail|totp|proxy
+        if len(parts) >= 4 or (len(parts) >= 2 and parts[1].upper() == "NO_PASS"):
+            totp = parts[2] if len(parts) >= 3 and parts[2].upper() != "NO_PASS" else ""
+            cand3 = parts[3] if len(parts) >= 4 else ""
+            if cand3.lower().startswith(("http://", "https://")):
+                mail_url = cand3
+                if len(parts) >= 5 and parts[4]:
+                    prx = parts[4]
+            elif cand3:
+                prx = cand3
+        else:
+            totp = parts[1] if len(parts) >= 2 and parts[1].upper() != "NO_PASS" else ""
+            if len(parts) >= 3 and parts[2]:
+                prx = parts[2]
+        res = await asyncio.to_thread(MUSE_POOL.auto_login_single, email, totp, prx, enforce_us_ca, headless, mail_url)
         results.append(res)
     return {"ok": True, "count": len(results), "results": results}
 
@@ -770,6 +820,507 @@ def delete_job_api(jid: str):
     if not STORE.delete_job(jid):
         raise HTTPException(status_code=404, detail="Không tìm thấy job.")
     return {"ok": True, "deleted": jid}
+
+
+# ---------------- TikTok & TikTok Shop Dual-Platform API (KaloData + ChoCode 145 Endpoints) ----------------
+@app.get("/api/v1/tiktok-api/status", dependencies=[Depends(require_api_auth)])
+async def tiktok_api_status(check_health: bool = False):
+    kalo_st = get_kalodata_status()
+    cho_st = await asyncio.to_thread(get_chocode_status, check_health)
+    dls = list_research_downloads()
+    web_u = get_web_vault_capture_url()
+    return {
+        "ok": True,
+        "kalodata": kalo_st,
+        "chocode": cho_st,
+        "web_vault_capture_url": web_u,
+        "downloads_count": len(dls),
+    }
+
+
+@app.post("/api/v1/tiktok-api/keys", dependencies=[Depends(require_api_auth)])
+async def tiktok_api_save_keys(payload: dict[str, Any] = Body(...)):
+    res: dict[str, Any] = {"ok": True}
+    if "kalodata_token" in payload and str(payload.get("kalodata_token") or "").strip():
+        res["kalodata_saved"] = save_kalodata_token(str(payload["kalodata_token"]))
+    if "kalodata_trial_mode" in payload:
+        save_settings({"kalodata_trial_mode": bool(payload["kalodata_trial_mode"])})
+    if "chocode_api_key" in payload and str(payload.get("chocode_api_key") or "").strip():
+        res["chocode_saved"] = save_chocode_api_key(str(payload["chocode_api_key"]))
+    if "web_vault_capture_url" in payload:
+        res["web_vault_capture_url"] = save_web_vault_capture_url(str(payload.get("web_vault_capture_url") or ""))
+    verify = bool(payload.get("verify", False))
+    res["kalodata"] = get_kalodata_status()
+    res["chocode"] = await asyncio.to_thread(get_chocode_status, verify)
+    res["web_vault_capture_url"] = get_web_vault_capture_url()
+    return res
+
+
+@app.post("/api/v1/tiktok-api/scan-creator", dependencies=[Depends(require_api_auth)])
+async def tiktok_scan_creator_api(payload: dict[str, Any] = Body(...)):
+    username = str(payload.get("username") or "").strip().lstrip("@")
+    if not username:
+        raise HTTPException(status_code=400, detail="Cần nhập @username kênh TikTok.")
+    limit = max(1, min(50, int(payload.get("limit") or 20)))
+    days_raw = payload.get("days", 7)
+    days = int(days_raw) if (days_raw is not None and str(days_raw).strip() != "" and int(days_raw) > 0) else None
+    sort_by = str(payload.get("sort_by") or "views")
+    crawl_local = bool(payload.get("crawl_local", True))
+    sync_web = bool(payload.get("sync_web", True))
+    capture_url = str(payload.get("capture_url") or "").strip() or None
+    try:
+        res = await asyncio.to_thread(
+            scan_creator_top_videos_and_crawl,
+            username,
+            limit,
+            days,
+            sort_by,
+            crawl_local,
+            sync_web,
+            capture_url,
+            bool(payload.get("sync_videos_to_web", False)),
+            f"🤖 Studio Scan @{username}",
+        )
+        STORE.save_research_item(
+            {
+                "platform": "dual",
+                "action": "scan_creator",
+                "query": f"@{username} (limit={limit}, days={days})",
+                "status": "completed",
+                "summary": f"Quét @{username}: {res['returned_videos_count']} video · {res['unique_products_count']} SP gắn giỏ",
+                "payload": res,
+                "meta_info": f"quota={res.get('quota_remaining') or ''}",
+            }
+        )
+        return res
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.post("/api/v1/tiktok-api/web-vault/push", dependencies=[Depends(require_api_auth)])
+async def tiktok_web_vault_push_api(payload: dict[str, Any] = Body(...)):
+    items = payload.get("items") or ([payload["text"]] if payload.get("text") else [])
+    clean_items = [str(x).strip() for x in items if str(x).strip()]
+    if not clean_items:
+        raise HTTPException(status_code=400, detail="Cần truyền items hoặc text (Product ID / URL).")
+    crawl_local = bool(payload.get("crawl_local", True))
+    cap_url = str(payload.get("capture_url") or "").strip() or None
+    results = []
+    for it in clean_items:
+        if crawl_local:
+            r = await asyncio.to_thread(crawl_to_both_warehouses, it, "auto", cap_url, True, True)
+        else:
+            r = {"input": it, **(await asyncio.to_thread(push_to_web_vault, it, cap_url))}
+        results.append(r)
+    return {"ok": True, "count": len(results), "results": results}
+
+
+@app.post("/api/v1/tiktok-api/kalodata/submit", dependencies=[Depends(require_api_auth)])
+async def tiktok_kalodata_submit(payload: dict[str, Any] = Body(...)):
+    query = str(payload.get("query") or "").strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Cần nhập câu hỏi phân tích cho KaloData.")
+    st = load_settings()
+    trial_mode = bool(payload.get("trial_mode", st.get("kalodata_trial_mode", True)))
+    task_id = str(payload.get("task_id") or "").strip() or None
+    try:
+        sub = await asyncio.to_thread(KALO.submit_query, query, task_id, trial_mode)
+        hist = STORE.save_research_item(
+            {
+                "platform": "kalodata",
+                "action": "ask",
+                "query": query,
+                "task_id": sub["task_id"],
+                "status": sub.get("status", "submitted"),
+                "summary": "Đang chờ KaloPilot xử lý...",
+                "payload": {"task_id": sub["task_id"], "status": sub.get("status", "submitted"), "trial_mode": trial_mode},
+            }
+        )
+        return {"ok": True, "task_id": sub["task_id"], "status": sub["status"], "history_id": hist["id"]}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/api/v1/tiktok-api/kalodata/result", dependencies=[Depends(require_api_auth)])
+async def tiktok_kalodata_result(
+    task_id: str | None = None,
+    wait: bool = False,
+    max_wait_sec: int = 120,
+    auto_retry_trial: bool = True,
+):
+    try:
+        if wait:
+            res = await asyncio.to_thread(
+                KALO.wait_for_result,
+                task_id,
+                0.0,
+                10.0,
+                float(max(5, min(300, max_wait_sec))),
+            )
+        else:
+            res = await asyncio.to_thread(KALO.get_result, task_id)
+
+        err_code = (res.get("error") or {}).get("code")
+        if res.get("status") == "error" and err_code == "MEMBERSHIP_REQUIRED" and auto_retry_trial:
+            retry_sub = await asyncio.to_thread(KALO.submit_query, TRIAL_RETRY_PROMPT, res["task_id"], False)
+            return {
+                "ok": True,
+                "retried_trial": True,
+                "task_id": retry_sub["task_id"],
+                "status": "running",
+                "message": "Chạm giới hạn gói Trial — đã tự động gửi lại với ràng buộc an toàn (1 category, <=10 dòng).",
+            }
+
+        clean_res = {k: v for k, v in res.items() if k != "raw"}
+        if res.get("status") not in ("running", "submitted"):
+            prev = STORE.get_research_by_task_id(res["task_id"])
+            STORE.save_research_item(
+                {
+                    "id": prev["id"] if prev else "",
+                    "platform": "kalodata",
+                    "action": "ask",
+                    "query": prev["query"] if prev else f"task_id={res['task_id']}",
+                    "task_id": res["task_id"],
+                    "status": res.get("status", "completed"),
+                    "summary": (res.get("markdown") or "")[:360],
+                    "payload": clean_res,
+                    "meta_info": f"credits={res.get('credits_consumed')}" if res.get("credits_consumed") is not None else "",
+                }
+            )
+        return {"ok": res.get("status") != "error", **clean_res}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.post("/api/v1/tiktok-api/kalodata/ask", dependencies=[Depends(require_api_auth)])
+async def tiktok_kalodata_ask(payload: dict[str, Any] = Body(...)):
+    query = str(payload.get("query") or "").strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Cần nhập câu hỏi phân tích cho KaloData.")
+    st = load_settings()
+    trial_mode = bool(payload.get("trial_mode", st.get("kalodata_trial_mode", True)))
+    task_id = str(payload.get("task_id") or "").strip() or None
+    max_wait = max(15.0, min(300.0, float(payload.get("max_wait_seconds") or 180)))
+    try:
+        res = await asyncio.to_thread(
+            KALO.ask,
+            query,
+            task_id,
+            trial_mode,
+            True,
+            12.0,
+            10.0,
+            max_wait,
+        )
+        clean_res = {k: v for k, v in res.items() if k != "raw"}
+        hist = STORE.save_research_item(
+            {
+                "platform": "kalodata",
+                "action": "ask",
+                "query": query,
+                "task_id": res.get("task_id", ""),
+                "status": res.get("status", "completed"),
+                "summary": (res.get("markdown") or "")[:360],
+                "payload": clean_res,
+                "meta_info": f"credits={res.get('credits_consumed')}" if res.get("credits_consumed") is not None else "",
+            }
+        )
+        return {"ok": res.get("status") != "error", "history_id": hist["id"], **clean_res}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.post("/api/v1/tiktok-api/chocode/search", dependencies=[Depends(require_api_auth)])
+async def tiktok_chocode_search(payload: dict[str, Any] = Body(...)):
+    keyword = str(payload.get("keyword") or "").strip()
+    if not keyword:
+        raise HTTPException(status_code=400, detail="Cần nhập từ khóa tìm kiếm.")
+    stype = str(payload.get("type") or "shop_products").strip()
+    count = max(1, min(50, int(payload.get("count") or 20)))
+    offset = max(0, int(payload.get("offset") or 0))
+    try:
+        def _run():
+            if stype == "affiliate_products":
+                return CHOCODE.search_affiliate_products(keyword, count=count)
+            if stype == "affiliate_videos":
+                return CHOCODE.search_affiliate_videos(keyword, count=count)
+            if stype == "affiliate_creators":
+                return CHOCODE.search_affiliate_creators(keyword, count=count)
+            if stype == "videos":
+                return CHOCODE.search_videos(keyword, count=count, offset=offset)
+            if stype == "general":
+                return CHOCODE.search_general(keyword, count=count, offset=offset)
+            if stype == "users":
+                return CHOCODE.search_users(keyword, count=count, cursor=offset)
+            if stype == "live":
+                return CHOCODE.search_live(keyword, count=count, offset=offset)
+            return CHOCODE.search_shop_products(keyword, count=count)
+
+        data = await asyncio.to_thread(_run)
+        STORE.save_research_item(
+            {
+                "platform": "chocode",
+                "action": f"search:{stype}",
+                "query": keyword,
+                "status": "completed",
+                "summary": f"ChoCode search ({stype}): {keyword}",
+                "payload": data,
+                "meta_info": f"quota={CHOCODE.last_quota_remaining}" if CHOCODE.last_quota_remaining else "",
+            }
+        )
+        return {"ok": True, "type": stype, "keyword": keyword, "quota_remaining": CHOCODE.last_quota_remaining, "data": data}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.post("/api/v1/tiktok-api/chocode/product", dependencies=[Depends(require_api_auth)])
+async def tiktok_chocode_product(payload: dict[str, Any] = Body(...)):
+    pid = str(payload.get("product_id") or "").strip()
+    if not pid:
+        raise HTTPException(status_code=400, detail="Cần nhập product_id TikTok Shop.")
+    action = str(payload.get("action") or "affiliate_info").strip()
+    seller_id = str(payload.get("seller_id") or "").strip() or None
+    aweme_id = str(payload.get("aweme_id") or "").strip() or None
+    keyword = str(payload.get("keyword") or "").strip() or None
+    count = max(1, min(50, int(payload.get("count") or 20)))
+    try:
+        def _run():
+            if action == "enrich":
+                return enrich_product_with_chocode(
+                    product_id=pid,
+                    seller_id=seller_id,
+                    keyword=keyword,
+                    include_detail=bool(payload.get("include_detail", False)),
+                    include_reviews=bool(payload.get("include_reviews", False)),
+                    video_count=count,
+                    download_videos=bool(payload.get("download_videos", False)),
+                    max_downloads=int(payload.get("max_downloads") or 3),
+                )
+            if action == "detail":
+                return CHOCODE.get_product_detail(pid, seller_id=seller_id, aweme_id=aweme_id)
+            if action == "skus":
+                return CHOCODE.get_product_skus(pid, seller_id=seller_id, aweme_id=aweme_id)
+            if action == "reviews":
+                return CHOCODE.get_product_reviews(pid, seller_id=seller_id, size=count)
+            if action == "affiliate_videos":
+                return CHOCODE.get_product_affiliate_videos(pid, seller_id=seller_id, keyword=keyword, count=count)
+            if action == "share_link":
+                return CHOCODE.get_affiliate_share_link(pid, seller_id=seller_id, aweme_id=aweme_id)
+            return CHOCODE.get_product_affiliate_info(pid, seller_id=seller_id, aweme_id=aweme_id)
+
+        data = await asyncio.to_thread(_run)
+        STORE.save_research_item(
+            {
+                "platform": "dual" if action == "enrich" else "chocode",
+                "action": f"product:{action}",
+                "query": pid,
+                "status": "completed",
+                "summary": f"ChoCode product ({action}): {pid}",
+                "payload": data,
+                "meta_info": f"quota={CHOCODE.last_quota_remaining}" if CHOCODE.last_quota_remaining else "",
+            }
+        )
+        return {"ok": True, "product_id": pid, "action": action, "quota_remaining": CHOCODE.last_quota_remaining, "data": data}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.post("/api/v1/tiktok-api/chocode/creator", dependencies=[Depends(require_api_auth)])
+async def tiktok_chocode_creator(payload: dict[str, Any] = Body(...)):
+    username = str(payload.get("username") or "").strip().lstrip("@")
+    if not username:
+        raise HTTPException(status_code=400, detail="Cần nhập @username của Creator.")
+    mode = str(payload.get("mode") or "profile").strip()
+    limit = max(1, min(50, int(payload.get("limit") or 20)))
+    since = payload.get("since")
+    try:
+        def _run():
+            if mode == "videos":
+                return CHOCODE.get_creator_videos(username, limit=limit, since=since)
+            if mode == "affiliate":
+                return CHOCODE.get_creator_affiliate_profile(username)
+            return CHOCODE.get_creator_profile(username)
+
+        data = await asyncio.to_thread(_run)
+        STORE.save_research_item(
+            {
+                "platform": "chocode",
+                "action": f"creator:{mode}",
+                "query": f"@{username}",
+                "status": "completed",
+                "summary": f"ChoCode creator @{username} ({mode})",
+                "payload": data,
+                "meta_info": f"quota={CHOCODE.last_quota_remaining}" if CHOCODE.last_quota_remaining else "",
+            }
+        )
+        return {"ok": True, "username": username, "mode": mode, "quota_remaining": CHOCODE.last_quota_remaining, "data": data}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.post("/api/v1/tiktok-api/chocode/video", dependencies=[Depends(require_api_auth)])
+async def tiktok_chocode_video(payload: dict[str, Any] = Body(...)):
+    raw_id = str(payload.get("aweme_id") or "").strip()
+    if not raw_id:
+        raise HTTPException(status_code=400, detail="Cần nhập aweme_id hoặc URL video TikTok.")
+    action = str(payload.get("action") or "play_url").strip()
+    count = max(1, min(50, int(payload.get("count") or 20)))
+    cursor = max(0, int(payload.get("cursor") or 0))
+    prefix = str(payload.get("prefix") or "").strip()
+    try:
+        def _run():
+            if action == "batch":
+                data = CHOCODE.get_video_batch(raw_id)
+                details = data.get("aweme_details") or []
+                videos = [
+                    {
+                        "aweme_id": aw.get("id") or aw.get("aweme_id"),
+                        "desc": aw.get("desc"),
+                        "create_time": aw.get("create_time"),
+                        "stats": aw.get("statistics") or aw.get("stats"),
+                        "no_watermark_url": extract_no_watermark_url(aw),
+                        "attached_products": extract_shop_anchors(aw),
+                    }
+                    for aw in details
+                    if isinstance(aw, dict)
+                ]
+                return {"count": len(videos), "videos": videos, "raw_keys": list(data.keys())}
+            aid = extract_aweme_id(raw_id) or raw_id
+            if action == "download":
+                return CHOCODE.download_video_no_watermark(aid, output_path=None, prefix=prefix)
+            if action == "detail":
+                data = CHOCODE.get_video_detail(aid)
+                aw = data.get("aweme_detail") if isinstance(data.get("aweme_detail"), dict) else data
+                return {
+                    "no_watermark_url": extract_no_watermark_url(data),
+                    "attached_products": extract_shop_anchors(aw),
+                    "data": data,
+                }
+            if action == "comments":
+                return CHOCODE.get_video_comments(aid, cursor=cursor, count=count)
+            data = CHOCODE.get_video_play_url(aid)
+            return {"no_watermark_url": extract_no_watermark_url(data), "data": data}
+
+        out = await asyncio.to_thread(_run)
+        return {"ok": True, "action": action, "quota_remaining": CHOCODE.last_quota_remaining, "result": out}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/api/v1/tiktok-api/chocode/endpoints", dependencies=[Depends(require_api_auth)])
+def tiktok_chocode_endpoints(tag: str | None = None, keyword: str | None = None, endpoint: str | None = None):
+    return list_chocode_endpoints(tag=tag, keyword=keyword, endpoint=endpoint)
+
+
+@app.post("/api/v1/tiktok-api/chocode/call", dependencies=[Depends(require_api_auth)])
+async def tiktok_chocode_call(payload: dict[str, Any] = Body(...)):
+    endpoint = str(payload.get("endpoint") or "").strip()
+    if not endpoint:
+        raise HTTPException(status_code=400, detail="Cần truyền tên endpoint ChoCode (VD: get_trending_searches).")
+    method = str(payload.get("method") or "AUTO").strip()
+    params = payload.get("params") if isinstance(payload.get("params"), dict) else None
+    body = payload.get("body") if isinstance(payload.get("body"), dict) else None
+    try:
+        data = await asyncio.to_thread(CHOCODE.call, endpoint, method, params, body)
+        return {"ok": True, "endpoint": endpoint, "quota_remaining": CHOCODE.last_quota_remaining, "data": data}
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/api/v1/tiktok-api/history", dependencies=[Depends(require_api_auth)])
+def tiktok_api_history(platform: str | None = None, limit: int = 30):
+    return {"items": STORE.list_research_history(platform=platform, limit=limit, include_payload=False)}
+
+
+@app.get("/api/v1/tiktok-api/history/{rid}", dependencies=[Depends(require_api_auth)])
+def tiktok_api_history_detail(rid: str):
+    item = STORE.get_research_item(rid)
+    if not item:
+        raise HTTPException(status_code=404, detail="Không tìm thấy lịch sử research.")
+    return item
+
+
+@app.delete("/api/v1/tiktok-api/history/{rid}", dependencies=[Depends(require_api_auth)])
+def tiktok_api_history_delete(rid: str):
+    if not STORE.delete_research_item(rid):
+        raise HTTPException(status_code=404, detail="Không tìm thấy lịch sử research.")
+    return {"ok": True, "deleted": rid}
+
+
+@app.get("/api/v1/tiktok-api/downloads", dependencies=[Depends(require_api_auth)])
+def tiktok_api_downloads():
+    return {"downloads": list_research_downloads()}
+
+
+@app.delete("/api/v1/tiktok-api/downloads/{filename}", dependencies=[Depends(require_api_auth)])
+def tiktok_api_delete_download(filename: str):
+    if not delete_research_download(filename):
+        raise HTTPException(status_code=404, detail="Không tìm thấy file video đã tải.")
+    return {"ok": True, "deleted": filename}
+
+
+# ---------------- Telegram Multi-Subagent Orchestrator API ----------------
+@app.get("/api/v1/telegram/tasks", dependencies=[Depends(require_api_auth)])
+def telegram_tasks_list(limit: int = 30):
+    return {"ok": True, **TELEGRAM_ORCHESTRATOR.get_dashboard(limit=limit)}
+
+
+@app.get("/api/v1/telegram/tasks/{tid}", dependencies=[Depends(require_api_auth)])
+def telegram_task_detail(tid: str):
+    tk = STORE.get_tg_task(tid)
+    if not tk:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy tác vụ Telegram {tid}.")
+    return {"ok": True, "task": tk}
+
+
+@app.post("/api/v1/telegram/tasks/{tid}/cancel", dependencies=[Depends(require_api_auth)])
+def telegram_task_cancel(tid: str):
+    res = TELEGRAM_ORCHESTRATOR.cancel_task(tid)
+    if not res.get("ok"):
+        raise HTTPException(status_code=404, detail=res.get("error") or "Không thể hủy tác vụ.")
+    return res
+
+
+@app.post("/api/v1/telegram/dispatch", dependencies=[Depends(require_api_auth)])
+async def telegram_dispatch_api(payload: dict[str, Any] = Body(...)):
+    text = str(payload.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Cần truyền nội dung lệnh text.")
+    reply_to = payload.get("reply_to")
+    if not reply_to and (payload.get("reply_to_message_id") or payload.get("reply_text")):
+        reply_to = {
+            "message_id": int(payload.get("reply_to_message_id") or 0),
+            "text": str(payload.get("reply_text") or ""),
+        }
+    if payload.get("dry_run"):
+        return {"ok": True, "routing": analyze_incoming_routing(text, reply_to)}
+    send_tg = bool(payload.get("send_tg", False))
+    run_async = bool(payload.get("run_async", True))
+    msg = {
+        "text": text,
+        "chat_id": payload.get("chat_id"),
+        "message_id": payload.get("message_id"),
+        "reply_to": reply_to,
+    }
+    return await asyncio.to_thread(TELEGRAM_ORCHESTRATOR.submit_incoming_message, msg, send_tg, run_async)
 
 
 # ---------------- MCP Server (/mcp JSON-RPC 2.0) ----------------

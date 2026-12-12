@@ -12,6 +12,10 @@ build/
 # Runtime data, databases, secrets, cookies, generated media & final videos
 data/*
 !data/repo_research_catalog.json
+!data/tts_vietnamese_rules.md
+!data/viral_comment_hooks_14.md
+!data/daumegym31_pain_trust_template.md
+scratch/
 *.db
 *.db-wal
 *.db-shm

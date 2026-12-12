@@ -85,7 +85,7 @@ if "!HAS_CHROME!"=="1" (
 
 REM 4. Syntax verification
 echo [4/4] Kiem tra ma nguon...
-".venv\Scripts\python.exe" -m py_compile server.py core\config.py core\store.py core\muse_worker.py core\orchestrator.py core\post_processor.py core\product_crawler.py core\mcp_server.py
+".venv\Scripts\python.exe" -m py_compile server.py core\config.py core\store.py core\muse_worker.py core\orchestrator.py core\post_processor.py core\product_crawler.py core\tiktok_api.py core\telegram_bot_handler.py core\telegram_orchestrator.py core\telegram_bridge.py core\mcp_server.py
 if errorlevel 1 (
     echo [LOI] Kiem tra cu phap that bai!
     pause

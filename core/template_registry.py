@@ -16,6 +16,7 @@ VIDEO_TEMPLATE_FOLDERS = [
     ("020", "chuyen_gia_thu_thi", "020 - Chuyên Gia Thủ Thỉ 4 Phần"),
     ("021", "gia_dung_thuc_chien", "Gia dụng"),
     ("022", "sk1_chuyen_gia_suc_khoe", "SK 1"),
+    ("023", "bat_mach_noi_dau_6_chang", "023 - Bắt Mạch Nỗi Đau"),
 ]
 
 HOUSEHOLD_PRICE_TIERS = [
@@ -149,7 +150,7 @@ class TemplateRegistry:
         scenes = int(cfg.get("scenes_per_video") or 3)
         dur = int(cfg.get("scene_duration_sec") or 10)
         needs_char = tid not in ("do_an_vat_pov_voice", "do_an_vat", "cooking_pov_storyboard")
-        household_slugs = ("gia_dung", "gia_dung_thuc_chien", "hung_beo", "gia_dung_doi_thoai_tro_gia") + tuple(HOUSEHOLD_TIER_BY_SLUG.keys())
+        household_slugs = ("gia_dung", "gia_dung_thuc_chien", "gia_dung_30_cong_thuc", "hung_beo", "gia_dung_doi_thoai_tro_gia") + tuple(HOUSEHOLD_TIER_BY_SLUG.keys())
         continuity = str(cfg.get("continuity_mode") or "").strip() or ("anchor_locked" if tid in ("nha_xuong", "do_an_vat_pov_voice", "suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe", "my_pham_skincare") or tid in household_slugs else "end_frame_chain")
         overlay_layout = cfg.get("overlay_layout") or (
             "top_left_compact" if (tid in ("suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "chuyen_gia_thu_thi", "sk1_chuyen_gia_suc_khoe") or tid in household_slugs) else ("none" if tid in ("motion_control_video_fashion", "cooking_pov_storyboard", "fashion_transformation") else "top_left")
@@ -173,7 +174,7 @@ class TemplateRegistry:
             "has_subtitles": has_sub,
             "default_subtitle_id": default_sub,
             "overlay_layout": overlay_layout,
-            "enable_comment_card": tid == "suc_khoe_tpcn",
+            "enable_comment_card": bool(cfg.get("enable_comment_card", tid == "suc_khoe_tpcn")),
             "enable_health_disclaimer": bool(cfg.get("enable_health_disclaimer", tid in ("suc_khoe_tpcn", "suc_khoe_4_buoc", "le_anh", "hue_hay_ho", "ban_tra_chuyen_gia"))),
             "docs": docs,
         }

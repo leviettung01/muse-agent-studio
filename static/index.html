@@ -34,6 +34,10 @@
           <span>🛍️</span><span>Sản Phẩm & Crawl ID</span>
           <span class="nav-badge" id="badge-prods">0</span>
         </button>
+        <button class="nav-item" data-tab="research">
+          <span>🔎</span><span>Research TikTok API</span>
+          <span class="nav-badge" id="badge-ttapi">145</span>
+        </button>
         <button class="nav-item" data-tab="templates">
           <span>📚</span><span>Kho Template</span>
           <span class="nav-badge" id="badge-tpls">8</span>
@@ -107,13 +111,15 @@
               <div class="flex-row">
                 <button class="btn btn-primary" onclick="openCreateJobModal()">🎬 Tạo Video / Lô SLL</button>
                 <button class="btn btn-cyan" onclick="importLegacyAccounts()">📥 Đồng bộ Acc & Proxy cũ</button>
+                <button class="btn" onclick="switchTab('research')">🔎 Research TikTok API</button>
                 <button class="btn" onclick="switchTab('products')">🛍️ Crawl Sản Phẩm Bằng ID</button>
                 <button class="btn" onclick="switchTab('agent')">🤖 Lấy Config MCP cho AI</button>
               </div>
               <div class="spacer"></div>
               <div class="card-sub" style="line-height:1.65">
-                • <b>9 Nhân vật KOC</b> (<span class="mono">nv1..nv9</span>) & toàn bộ <b>8 Video Template + 16 Phụ đề ASS + 24 Thumbnail + 252 Fashion OOTD</b> từ <span class="mono">Skill-Video-Veo</span> đã được tích hợp sẵn.<br />
-                • Hỗ trợ điều khiển hoàn toàn từ AI Agent ngoài (Antigravity, Claude Code, Cursor, Codex, OpenClaw) qua <b>REST API (/api/v1/*)</b> và <b>MCP Server (/mcp — 21 công cụ)</b>.
+                • <b>9 Nhân vật KOC</b> (<span class="mono">nv1..nv9</span>) & toàn bộ <b>Video Template + 16 Phụ đề ASS + 24 Thumbnail + 252 Fashion OOTD</b> từ <span class="mono">Skill-Video-Veo</span> đã được tích hợp sẵn.<br />
+                • Tích hợp sẵn <b>Dual-Platform TikTok API (KaloData AI + ChoCode 145 Endpoints)</b>: lọc sản phẩm thắng 7 ngày, soi SKU/Hoa hồng Affiliate/Review khách mua, quét kênh KOL & tải MP4 không logo.<br />
+                • Hỗ trợ điều khiển hoàn toàn từ AI Agent ngoài (Antigravity, Claude Code, Cursor, Codex, OpenClaw) qua <b>REST API (/api/v1/*)</b> và <b>MCP Server (/mcp — 33 công cụ)</b>.
               </div>
             </div>
 
@@ -234,8 +240,9 @@
               <div>
                 <label class="label">Nguồn Crawl ưu tiên</label>
                 <select class="select" id="crawl-method">
-                  <option value="auto">Tự động 3 tầng (Cache → SPAI Auto → PDP Meta → Chrome CDP)</option>
-                  <option value="spaiauto">SPAI Auto API (nhanh, không cần mở Chrome)</option>
+                  <option value="auto">Tự động đa tầng (Cache → SPAI Auto → Catalog → ChoCode API → PDP Meta → Chrome CDP)</option>
+                  <option value="spaiauto">SPAI Auto API (nhanh, miễn phí, không cần Chrome)</option>
+                  <option value="chocode">ChoCode TikTok App API (PDP + SKU + Ảnh thật thời gian thực)</option>
                   <option value="meta">Direct PDP Meta (nhẹ)</option>
                   <option value="browser">Chrome đã đăng nhập TikTok (--remote-debugging-port=9222)</option>
                 </select>
@@ -252,6 +259,341 @@
 
           <div class="spacer"></div>
           <div class="prod-grid" id="products-grid"></div>
+        </section>
+
+        <!-- TAB 4.5: RESEARCH TIKTOK API (KALODATA + CHOCODE 145 ENDPOINTS) -->
+        <section class="tab-panel" id="tab-research">
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-header" style="margin-bottom:8px">
+              <div>
+                <h2 class="card-title">🔎 Research Sản Phẩm TikTok API — KaloData AI + ChoCode (145 Endpoints)</h2>
+                <div class="card-sub">Phối hợp 2 nền tảng: Lọc sản phẩm thắng trên KaloData → Soi SKU / Hoa hồng / Review / Video KOL & Tải MP4 không logo qua ChoCode → Crawl về Kho tạo Video</div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-sm" onclick="loadTikTokApiStatus(true)">⚡ Kiểm tra Health & Quota</button>
+                <button class="btn btn-primary btn-sm" onclick="openTikTokKeysModal()">🔑 Cấu hình Token / API Key</button>
+              </div>
+            </div>
+            <div class="flex-row" id="ttapi-status-bar">
+              <span class="pill" id="ttapi-kalo-pill">KaloData: Đang kiểm...</span>
+              <span class="pill" id="ttapi-cho-pill">ChoCode: Đang kiểm...</span>
+              <span class="pill cyan mono" id="ttapi-ep-pill">145 Endpoints</span>
+              <span class="pill" id="ttapi-quota-pill">Quota: —</span>
+              <span class="pill" id="ttapi-web-pill">Kho Web: —</span>
+            </div>
+          </div>
+
+          <div class="subtabs" id="ttapi-subtabs">
+            <button class="subtab active" data-sub="kalodata">✨ KaloData AI (Lọc SP Thắng)</button>
+            <button class="subtab" data-sub="product">🛍️ Soi Sản Phẩm (ChoCode)</button>
+            <button class="subtab" data-sub="search">🔎 Tìm Kiếm TikTok</button>
+            <button class="subtab" data-sub="creator">👤 Quét Creator / KOL</button>
+            <button class="subtab" data-sub="video">📥 Video & MP4 Không Logo</button>
+            <button class="subtab" data-sub="endpoints">🧭 145 Endpoints Explorer</button>
+          </div>
+
+          <!-- Sub-panel 1: KaloData AI -->
+          <div class="ttapi-panel" id="ttapi-panel-kalodata">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Phân Tích Thị Trường & Lọc Sản Phẩm Thắng (KaloData KaloPilot)</h3>
+                  <div class="card-sub">Mặc định bật Trial Mode (1 category_id, limit &lt;= 10) để tránh lỗi MEMBERSHIP_REQUIRED và tiết kiệm điểm</div>
+                </div>
+              </div>
+              <div class="chip-row">
+                <button class="chip-btn" onclick="fillKaloPreset('Trong ngành Sức khỏe > Thực phẩm bổ sung tại Việt Nam 7 ngày qua (last7Day), tìm các sản phẩm có lượt bán < 5000, có tín hiệu chạy Ads và tỷ lệ (Số đơn 7 ngày / Số video gắn giỏ 7 ngày) > 3. Liệt kê product_id, giá bán, lượt bán, số video gắn giỏ và link sản phẩm.')">💊 SP Ngách Sức Khỏe (đơn/vid &gt; 3)</button>
+                <button class="chip-btn" onclick="fillKaloPreset('Top 10 sản phẩm ngành Gia dụng & Đời sống tăng trưởng nhanh nhất tại Việt Nam 7 ngày qua (last7Day), kèm product_id, giá bán, lượt bán và tỷ lệ chuyển đổi video gắn giỏ.')">🏠 Top 10 Gia Dụng 7 ngày</button>
+                <button class="chip-btn" onclick="fillKaloPreset('Top 10 sản phẩm ngành Sắc đẹp & Chăm sóc cá nhân tại Việt Nam 7 ngày qua có lượt bán < 5000 và tỷ lệ đơn/video > 3, liệt kê product_id và mức giá.')">💄 SP Ngách Làm Đẹp 7 ngày</button>
+                <button class="chip-btn" onclick="fillKaloPreset('Top 10 video gắn giỏ hàng có doanh thu và ROAS quảng cáo tốt nhất ngành Gia dụng tại Việt Nam 7 ngày qua, kèm link video và product_id.')">🎬 Video Gắn Giỏ ROAS Cao</button>
+              </div>
+              <div class="form-group">
+                <label class="label">Câu hỏi gửi KaloPilot (Tiếng Việt / Tiếng Anh)</label>
+                <textarea class="textarea" id="kalo-query" rows="3" placeholder="VD: Trong ngành Sức khỏe > Thực phẩm bổ sung tại VN 7 ngày qua, tìm sản phẩm có lượt bán < 5000, tỷ lệ đơn/video > 3..."></textarea>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="label">Task ID nối tiếp (Multi-turn — để trống nếu hỏi phiên mới)</label>
+                  <div class="flex-row" style="flex-wrap:nowrap">
+                    <input class="input mono" id="kalo-task-id" placeholder="Tự lưu task_id sau mỗi lần hỏi..." style="flex:1" />
+                    <button class="btn btn-sm" onclick="document.getElementById('kalo-task-id').value=''">Phiên mới</button>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:8px">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">
+                    <input type="checkbox" id="kalo-trial-mode" checked /> Bật Trial Mode an toàn (1 category, &lt;= 10 dòng/tool)
+                  </label>
+                  <div class="flex-row">
+                    <button class="btn btn-primary" id="btn-kalo-ask" onclick="runKaloDataAsk()">🚀 Gửi KaloPilot & Chờ Báo Cáo</button>
+                    <button class="btn btn-cyan btn-sm" onclick="checkKaloDataResult()">↻ Kiểm tra Task ID</button>
+                  </div>
+                </div>
+              </div>
+              <div id="kalo-status-msg" class="card-sub" style="margin-top:6px"></div>
+              <div id="kalo-extracted-bar" style="margin-top:10px;display:none"></div>
+              <div id="kalo-result-wrap" style="margin-top:12px;display:none">
+                <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+                  <b style="font-size:13px">📄 Báo Cáo KaloData</b>
+                  <button class="btn btn-sm" onclick="copyText(STATE.lastKaloMarkdown || '')">📋 Copy Markdown</button>
+                </div>
+                <div class="md-report" id="kalo-result-md"></div>
+              </div>
+            </div>
+
+            <div class="spacer"></div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Lịch Sử Phân Tích KaloData</h3>
+                  <div class="card-sub">Bấm vào từng dòng để xem lại báo cáo hoặc nối tiếp Multi-turn bằng Task ID</div>
+                </div>
+                <button class="btn btn-sm" onclick="loadTikTokHistory()">↻ Làm mới</button>
+              </div>
+              <div id="kalo-history-list" class="empty-state">Chưa có lịch sử truy vấn KaloData.</div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: ChoCode Product Inspector -->
+          <div class="ttapi-panel" id="ttapi-panel-product" style="display:none">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Soi Sản Phẩm TikTok Shop Thời Gian Thực (ChoCode API)</h3>
+                  <div class="card-sub">Kiểm tra giá từng SKU, % hoa hồng Affiliate thực tế, đọc đánh giá khách mua (Reviews) và lấy Video KOL gắn giỏ</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="label">Product ID TikTok Shop (12–25 chữ số)</label>
+                  <input class="input mono" id="cho-prod-id" placeholder="VD: 1732173344297682359" />
+                </div>
+                <div>
+                  <label class="label">Dữ liệu cần truy xuất</label>
+                  <select class="select" id="cho-prod-action">
+                    <option value="affiliate_info">💰 Thông tin Affiliate & % Hoa hồng</option>
+                    <option value="detail">📦 Chi tiết PDP (Ảnh gốc, mô tả, sao, shop)</option>
+                    <option value="skus">🏷️ Danh sách Phân loại hàng (SKU & Giá)</option>
+                    <option value="reviews">⭐ Đánh giá khách mua thật (Tìm nỗi đau làm kịch bản)</option>
+                    <option value="affiliate_videos">🎬 Video KOL đang gắn giỏ sản phẩm</option>
+                    <option value="share_link">🔗 Link chia sẻ Affiliate</option>
+                    <option value="enrich">⚡ Enrich Tổng Hợp (Affiliate + SKU + Video KOL)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="label">Seller ID (tùy chọn)</label>
+                  <input class="input mono" id="cho-prod-seller" placeholder="Để trống nếu chưa biết" />
+                </div>
+                <div>
+                  <label class="label">Từ khóa tên SP (tùy chọn cho Video KOL) / Số lượng</label>
+                  <div class="flex-row" style="flex-wrap:nowrap">
+                    <input class="input" id="cho-prod-kw" placeholder="VD: Creatine NutraBio" style="flex:1" />
+                    <input class="input" type="number" id="cho-prod-count" value="20" min="1" max="50" style="width:82px" />
+                  </div>
+                </div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-primary" id="btn-cho-prod" onclick="runChoCodeProduct()">🔍 Soi Sản Phẩm Ngay</button>
+                <button class="btn btn-cyan" onclick="crawlFromResearch(document.getElementById('cho-prod-id').value.trim(), 'chocode')">🛍️ Crawl SP Về Kho (ChoCode)</button>
+                <button class="btn" onclick="crawlFromResearch(document.getElementById('cho-prod-id').value.trim(), 'auto')">🛍️ Crawl SP (Auto)</button>
+                <button class="btn btn-amber" onclick="openCreateJobFromResearch(document.getElementById('cho-prod-id').value.trim())">🎬 Tạo Video Từ SP Này</button>
+              </div>
+              <div id="cho-prod-summary" style="margin-top:14px"></div>
+              <div id="cho-prod-json-wrap" style="margin-top:12px;display:none">
+                <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+                  <span class="card-sub">Dữ liệu JSON gốc từ ChoCode</span>
+                  <button class="btn btn-sm" onclick="copyText(document.getElementById('cho-prod-json').textContent)">📋 Copy JSON</button>
+                </div>
+                <pre class="code-box" id="cho-prod-json" style="max-height:420px;overflow:auto"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: ChoCode Search -->
+          <div class="ttapi-panel" id="ttapi-panel-search" style="display:none">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tìm Kiếm TikTok & TikTok Shop Thời Gian Thực (ChoCode)</h3>
+                  <div class="card-sub">Tìm sản phẩm Shop, sản phẩm Affiliate, video gắn giỏ, KOL Affiliate, người dùng hoặc phòng Live theo từ khóa</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="label">Từ khóa tìm kiếm</label>
+                  <input class="input" id="cho-search-kw" placeholder="VD: son colorkey, máy ép chậm, creatine..." />
+                </div>
+                <div>
+                  <label class="label">Loại tìm kiếm & Số lượng</label>
+                  <div class="flex-row" style="flex-wrap:nowrap">
+                    <select class="select" id="cho-search-type" style="flex:1">
+                      <option value="shop_products">🛍️ Sản phẩm TikTok Shop</option>
+                      <option value="affiliate_products">💰 Sản phẩm Affiliate (có hoa hồng)</option>
+                      <option value="affiliate_videos">🎬 Video Affiliate gắn giỏ</option>
+                      <option value="affiliate_creators">👤 KOL / Creator Affiliate</option>
+                      <option value="videos">📹 Video TikTok chung</option>
+                      <option value="general">🌐 Tìm kiếm tổng hợp</option>
+                      <option value="users">👥 Tài khoản người dùng</option>
+                      <option value="live">🔴 Phòng Livestream</option>
+                    </select>
+                    <input class="input" type="number" id="cho-search-count" value="20" min="1" max="50" style="width:82px" />
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-primary" id="btn-cho-search" onclick="runChoCodeSearch()">🔎 Tìm Kiếm Ngay</button>
+              <div id="cho-search-cards" style="margin-top:14px"></div>
+              <div id="cho-search-json-wrap" style="margin-top:12px;display:none">
+                <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+                  <span class="card-sub">Kết quả JSON gốc</span>
+                  <button class="btn btn-sm" onclick="copyText(document.getElementById('cho-search-json').textContent)">📋 Copy JSON</button>
+                </div>
+                <pre class="code-box" id="cho-search-json" style="max-height:420px;overflow:auto"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 4: ChoCode Creator / KOL -->
+          <div class="ttapi-panel" id="ttapi-panel-creator" style="display:none">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Quét Kênh Creator / KOL TikTok (ChoCode)</h3>
+                  <div class="card-sub">Xem hồ sơ, danh sách video mới nhất gắn giỏ hàng và thống kê Affiliate GMV theo @username</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="label">@Username TikTok (có hoặc không có @)</label>
+                  <input class="input mono" id="cho-creator-user" placeholder="VD: daumegym31" />
+                </div>
+                <div>
+                  <label class="label">Chế độ · Số lượng · Lọc số ngày</label>
+                  <div class="flex-row" style="flex-wrap:nowrap">
+                    <select class="select" id="cho-creator-mode" style="flex:1">
+                      <option value="videos">🎬 Danh sách Video gắn giỏ mới nhất</option>
+                      <option value="profile">👤 Hồ sơ Creator & Video gần nhất</option>
+                      <option value="affiliate">💰 Hồ sơ Affiliate GMV & Trưng bày</option>
+                    </select>
+                    <input class="input" type="number" id="cho-creator-limit" value="20" min="1" max="50" style="width:74px" title="Số lượng video" />
+                    <input class="input" type="number" id="cho-creator-days" value="7" min="0" max="365" style="width:74px" title="Số ngày gần nhất (0 = tất cả)" />
+                  </div>
+                </div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-primary" id="btn-cho-scan-crawl" onclick="runCreatorScanAndCrawl()">⚡ Quét Top View + Crawl SP Về 2 Kho (Tool + Web)</button>
+                <button class="btn btn-cyan" id="btn-cho-creator" onclick="runChoCodeCreator()">👤 Chỉ Quét Kênh</button>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">
+                  <input type="checkbox" id="cho-scan-web" checked /> Đồng bộ lên Kho Web
+                </label>
+              </div>
+              <div id="cho-creator-cards" style="margin-top:14px"></div>
+              <div id="cho-creator-json-wrap" style="margin-top:12px;display:none">
+                <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+                  <span class="card-sub">Kết quả JSON gốc</span>
+                  <button class="btn btn-sm" onclick="copyText(document.getElementById('cho-creator-json').textContent)">📋 Copy JSON</button>
+                </div>
+                <pre class="code-box" id="cho-creator-json" style="max-height:420px;overflow:auto"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 5: Video & No-Watermark MP4 Downloads -->
+          <div class="ttapi-panel" id="ttapi-panel-video" style="display:none">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tải Video TikTok MP4 Gốc Không Logo (No Watermark) & Soi Bình Luận</h3>
+                  <div class="card-sub">Dán aweme_id hoặc link video TikTok — tải file .mp4 gốc sạch logo lưu ngay trong data/research_downloads/</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="label">aweme_id hoặc Link Video TikTok (nhiều ID cách nhau dấu phẩy cho Batch)</label>
+                  <input class="input mono" id="cho-vid-id" placeholder="VD: 7714567240179272981 hoặc https://www.tiktok.com/@.../video/..." />
+                </div>
+                <div>
+                  <label class="label">Thao tác</label>
+                  <select class="select" id="cho-vid-action">
+                    <option value="download">⬇ Tải thẳng file .MP4 Không Logo về máy</option>
+                    <option value="play_url">🔗 Chỉ lấy link Play URL không logo</option>
+                    <option value="detail">📦 Chi tiết Video + Sản phẩm gắn giỏ (Shop Anchors)</option>
+                    <option value="comments">💬 Đọc bình luận video</option>
+                    <option value="batch">📋 Tra cứu Batch nhiều aweme_id</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex-row">
+                <button class="btn btn-primary" id="btn-cho-vid" onclick="runChoCodeVideo()">▶ Thực Thi</button>
+                <button class="btn btn-sm" onclick="loadResearchDownloads()">↻ Tải lại kho MP4</button>
+              </div>
+              <div id="cho-vid-result" style="margin-top:12px"></div>
+            </div>
+
+            <div class="spacer"></div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Kho Video MP4 Không Logo Đã Tải (<span id="dl-count">0</span>)</h3>
+                  <div class="card-sub">Thư mục lưu: <span class="mono">data/research_downloads/</span></div>
+                </div>
+              </div>
+              <div class="video-dl-grid" id="ttapi-downloads-grid"></div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 6: 145 Endpoints Explorer + Universal API Caller -->
+          <div class="ttapi-panel" id="ttapi-panel-endpoints" style="display:none">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">🧭 Kho 145 Endpoints ChoCode TikTok App API (Tra Cứu Offline — 0 Quota)</h3>
+                  <div class="card-sub">Lọc theo nhóm hoặc từ khóa, bấm vào bất kỳ endpoint nào để nạp mẫu và gọi trực tiếp</div>
+                </div>
+              </div>
+              <div class="chip-row" id="ep-tag-chips"></div>
+              <div class="form-group">
+                <input class="input" id="ep-search-kw" placeholder="Tìm endpoint theo tên hoặc mô tả (VD: review, shop, live, trending, comment, order)..." oninput="filterChoCodeEndpoints()" />
+              </div>
+              <div class="ep-split">
+                <div class="ep-list" id="ep-list-box"></div>
+                <div class="card" style="background:#0c121d">
+                  <h3 class="card-title" style="margin-bottom:4px" id="ep-caller-title">Universal ChoCode API Caller</h3>
+                  <div class="card-sub" id="ep-caller-desc" style="margin-bottom:10px">Chọn 1 endpoint bên trái hoặc tự nhập tên endpoint để gọi trực tiếp</div>
+                  <div class="form-row">
+                    <div>
+                      <label class="label">Endpoint</label>
+                      <input class="input mono" id="ep-call-name" placeholder="get_trending_searches" />
+                    </div>
+                    <div>
+                      <label class="label">HTTP Method</label>
+                      <select class="select" id="ep-call-method">
+                        <option value="AUTO">AUTO (tự nhận diện từ OpenAPI)</option>
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="label">Query Params (JSON object — tùy chọn)</label>
+                    <textarea class="textarea" id="ep-call-params" rows="3" placeholder='{"keyword": "son colorkey", "count": 10}'></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="label">JSON Body (cho POST — tùy chọn)</label>
+                    <textarea class="textarea" id="ep-call-body" rows="3" placeholder='{"product_id": "1732406796958730057"}'></textarea>
+                  </div>
+                  <button class="btn btn-primary" id="btn-ep-call" onclick="runUniversalChoCodeCall()">🚀 Gọi Endpoint</button>
+                  <div id="ep-call-resp-wrap" style="margin-top:12px;display:none">
+                    <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+                      <span class="card-sub" id="ep-call-meta">Kết quả</span>
+                      <button class="btn btn-sm" onclick="copyText(document.getElementById('ep-call-resp').textContent)">📋 Copy JSON</button>
+                    </div>
+                    <pre class="code-box" id="ep-call-resp" style="max-height:360px;overflow:auto"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- TAB 5: TEMPLATES HUB -->
@@ -361,7 +703,7 @@
                 <div>
                   <label class="label">Chế độ MCP Server</label>
                   <select class="select" id="cfg-mcp-enabled">
-                    <option value="true">Đang BẬT (21 công cụ JSON-RPC 2.0)</option>
+                    <option value="true">Đang BẬT (37 công cụ: 21 Muse + 14 TikTok API + 2 Multi-Subagent TG)</option>
                     <option value="false">Tạm TẮT</option>
                   </select>
                 </div>
@@ -384,6 +726,27 @@
               <pre class="code-box" id="mcp-cfg-code">Đang tải...</pre>
               <div class="spacer"></div>
               <button class="btn btn-cyan btn-sm" onclick="copyText(document.getElementById('mcp-cfg-code').textContent)">📋 Copy Cấu Hình</button>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🤖 Điều Phối Đa Subagent Song Song (Telegram Research &amp; Render)</h2>
+                <div class="card-sub">Theo dõi đồng thời Research Subagent (RES-xxx) &amp; Render Subagent (RND-xxx) và ánh xạ Reply Telegram</div>
+              </div>
+              <button class="btn btn-sm" onclick="loadTelegramTasks()">↻ Làm mới</button>
+            </div>
+            <div class="flex-row" id="tg-subagent-pills" style="margin-bottom:10px">
+              <span class="pill cyan">🔎 Research Subagent: 0/4</span>
+              <span class="pill green">🎬 Render Subagent: 0/4</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã Tác Vụ</th><th>Subagent</th><th>Lệnh / Ngữ Cảnh Reply</th><th>Trạng thái</th><th>Tiến độ / Ghi chú</th><th>Hủy</th></tr></thead>
+                <tbody id="tg-tasks-tbody"></tbody>
+              </table>
             </div>
           </div>
 
@@ -628,6 +991,43 @@
       <div class="flex-row" style="justify-content:flex-end">
         <button class="btn" onclick="closeModal('modal-tpl-doc')">Đóng</button>
         <button class="btn btn-primary" onclick="saveTemplateDoc()">💾 Lưu Thay Đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURE TIKTOK API KEYS (KALODATA + CHOCODE) -->
+  <div class="modal-backdrop" id="modal-ttapi-keys">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🔑 Cấu Hình Khóa TikTok API (KaloData + ChoCode)</h2>
+          <div class="card-sub">Tự động lưu vào data/settings.json và đồng bộ ~/.kalopilot/token &amp; ~/.chocode/api_key</div>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('modal-ttapi-keys')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="label">KaloData Bearer Token (64 ký tự hex — để trống nếu giữ nguyên khóa cũ)</label>
+        <input class="input mono" id="mk-kalo-token" placeholder="VD: <64-ky-tu-hex-token>" />
+        <div class="card-sub" style="margin-top:4px">Cách lấy: Đăng nhập <b>kalodata.com</b> → mở <b>Kalopilot</b> → bấm <b>Cài đặt Agent Skill</b> (góc dưới trái) → copy chuỗi 64 ký tự hex.</div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+          <input type="checkbox" id="mk-kalo-trial" checked /> Mặc định bật Trial Mode cho KaloData (1 category_id, limit &lt;= 10 — tương thích tài khoản dùng thử)
+        </label>
+      </div>
+      <div class="form-group">
+        <label class="label">ChoCode X-API-Key (dạng tk_live_... — để trống nếu giữ nguyên khóa cũ)</label>
+        <input class="input mono" id="mk-cho-key" placeholder="VD: tk_live_..." />
+        <div class="card-sub" style="margin-top:4px">Lấy khóa tại <b>chocode.com.vn</b> (cổng 145 endpoints TikTok App API).</div>
+      </div>
+      <div class="form-group">
+        <label class="label">Link Webhook Kho Web Đồng Bộ (TikTok Research Team — <span class="mono">/c/&lt;api_key&gt;</span>)</label>
+        <input class="input mono" id="mk-web-url" placeholder="VD: https://tt.leviettung01.workers.dev/c/<api_key>" />
+        <div class="card-sub" style="margin-top:4px">Tự động đồng bộ sản phẩm lên Kho Web song song với Kho Tool (dùng chung cho Web UI &amp; Bot Telegram).</div>
+      </div>
+      <div class="flex-row" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn" onclick="closeModal('modal-ttapi-keys')">Đóng</button>
+        <button class="btn btn-primary" onclick="saveTikTokKeys()">💾 Lưu &amp; Kiểm Tra Kết Nối</button>
       </div>
     </div>
   </div>

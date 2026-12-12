@@ -9,7 +9,7 @@ from typing import Any
 
 import requests
 
-from .config import JOBS_DIR, OUTPUT_DIR, PROJECTS_DIR, estimate_product_physical_scale, load_settings, numbers_to_vietnamese_words, push_log
+from .config import JOBS_DIR, OUTPUT_DIR, PROJECTS_DIR, STRICT_PRODUCT_SCALE_LOCK, estimate_product_physical_scale, load_settings, numbers_to_vietnamese_words, push_log
 from .muse_worker import MUSE_POOL, MuseRefusalError
 from .post_processor import extract_end_frame, probe_video, render_final_video
 from .product_crawler import crawl_product
@@ -630,7 +630,7 @@ class JobOrchestrator:
                 "Create a 9:16 vertical 10-second talking video continuing seamlessly from the attached AI-generated original character image "
                 "(fictional digital character created in studio, not a real person). "
                 f"Keep the exact same fictional character in {attire_keep} {hold_clause}. "
-                f"{cam_clause} {gesture} {clean_dir} "
+                f"{cam_clause} {gesture} {STRICT_PRODUCT_SCALE_LOCK} {clean_dir} "
                 f"{pace_dir}: {clean_dial}"
             )
 

@@ -22,11 +22,24 @@ JOBS_DIR = DATA_DIR / "jobs"
 MEDIA_DIR = DATA_DIR / "media"
 PROFILES_DIR = DATA_DIR / "chrome_profiles"
 OUTPUT_DIR = DATA_DIR / "final_videos"
+RESEARCH_DOWNLOADS_DIR = DATA_DIR / "research_downloads"
 SETTINGS_FILE = DATA_DIR / "settings.json"
 DB_FILE = DATA_DIR / "studio.db"
 MCP_AUDIT_FILE = DATA_DIR / "mcp_audit.jsonl"
 
-for _d in (DATA_DIR, PROJECTS_DIR, JOBS_DIR, MEDIA_DIR, MEDIA_DIR / "anchors", MEDIA_DIR / "scenes", MEDIA_DIR / "characters", MEDIA_DIR / "thumbnails", PROFILES_DIR, OUTPUT_DIR):
+for _d in (
+    DATA_DIR,
+    PROJECTS_DIR,
+    JOBS_DIR,
+    MEDIA_DIR,
+    MEDIA_DIR / "anchors",
+    MEDIA_DIR / "scenes",
+    MEDIA_DIR / "characters",
+    MEDIA_DIR / "thumbnails",
+    PROFILES_DIR,
+    OUTPUT_DIR,
+    RESEARCH_DOWNLOADS_DIR,
+):
     _d.mkdir(parents=True, exist_ok=True)
 
 HOST = os.environ.get("MUSE_AGENT_HOST", "127.0.0.1")
@@ -56,6 +69,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "vbee_app_id": "",
     "vbee_token": "",
     "vbee_voice_code": "n_hanoi_female_vanpi_news_vc",
+    "kalodata_token": "",
+    "kalodata_trial_mode": True,
+    "chocode_api_key": "",
+    "web_vault_capture_url": "",
     "output_dir": str(OUTPUT_DIR),
 }
 
@@ -380,6 +397,13 @@ def numbers_to_vietnamese_words(text: str) -> str:
     return s
 
 
+STRICT_PRODUCT_SCALE_LOCK = (
+    "Strictly preserve the exact real-world size, scale, and proportions of the product (bottle, jar, or box) from the reference image. "
+    "Keep the product true-to-scale relative to the human hand, fingers, and surrounding objects, with no size exaggeration or shrinking. "
+    "Maintain exact packaging shape, cap/lid, colors, and label details, natural lighting, and realistic physical interaction."
+)
+
+
 def estimate_product_physical_scale(product: dict[str, Any] | None) -> str:
     """
     Analyze product title & description specs (cm/mm/m/phân, g/kg/oz, ml/l, count)
@@ -458,6 +482,21 @@ def estimate_product_physical_scale(product: dict[str, Any] | None) -> str:
     if 260 < measure < 2000:
         return (
             f"TRUE PHYSICAL SCALE (Medium container ~{measure:.0f}g/ml, ~7–9cm wide x ~16–20cm tall): "
-            "Hold ONLY ONE single closed product container steadily at true everyday 1:1 proportion."
+            "Hold ONLY ONE single closed product container steadily at true everyday 1:1 proportion — NEVER enlarge, shrink, or distort the product."
         )
-    return "Hold ONLY ONE single clean closed product unit at accurate 1:1 real-world handheld proportion relative to the human hand (NO oversized enlargement, NO extra detached caps or loose props)."
+    # 4. Capsule / tablet bottle count when weight/ml not listed (e.g. "Lọ 30 viên", "Hộp 60 viên")
+    m_cnt = re.search(r"(\d+)\s*(?:viên|vien|capsules?|softgels?|tablets?)\b", blob)
+    if m_cnt:
+        cnt = int(m_cnt.group(1))
+        if cnt <= 45:
+            return (
+                f"TRUE PHYSICAL SCALE (Small compact {cnt}-capsule supplement bottle ~4.6–5.0cm diameter x ~8.5–9.0cm tall — smaller than an adult palm): "
+                "Hold ONLY ONE single closed bottle naturally in one hand — width (~4.8cm) is noticeably narrower than his/her palm and total height (~8.8cm) equals roughly 4 fingers stacked together (~42% of face height). "
+                f"{STRICT_PRODUCT_SCALE_LOCK}"
+            )
+        if cnt <= 100:
+            return (
+                f"TRUE PHYSICAL SCALE (Standard {cnt}-capsule supplement bottle ~5.5–6.0cm diameter x ~10–11cm tall): "
+                f"Hold ONLY ONE single closed bottle naturally in one hand. {STRICT_PRODUCT_SCALE_LOCK}"
+            )
+    return STRICT_PRODUCT_SCALE_LOCK

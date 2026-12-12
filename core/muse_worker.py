@@ -71,13 +71,49 @@ def get_totp(secret: str) -> str:
     return f"{code:06d}"
 
 
-def _fetch_otp_from_mail_providers(email: str, max_wait: int = 55, ignore_ids: set[str] | None = None) -> str:
-    """Poll luuvan.site / tuan89.site / fviainboxes.com for 6-digit login OTP."""
+def _monteam_api_url(email: str, mail_url: str = "") -> str:
+    """Build m1.monteam.net-style JSON inbox URL when domain is monteam.net or mail_url is given."""
+    em = (email or "").strip().lower()
+    if "@" not in em:
+        return ""
+    user, dom = em.split("@", 1)
+    base = ""
+    if mail_url and mail_url.strip().lower().startswith(("http://", "https://")):
+        u = urllib.parse.urlparse(mail_url.strip())
+        if u.scheme and u.netloc:
+            base = f"{u.scheme}://{u.netloc}"
+    elif "monteam" in dom:
+        base = "https://m1.monteam.net"
+    if not base:
+        return ""
+    return f"{base}/api/email/{urllib.parse.quote(dom)}/{urllib.parse.quote(user)}/?page=1&limit=20"
+
+
+def _snapshot_mail_ids(email: str, mail_url: str = "") -> set[str]:
+    """Snapshot existing inbox message IDs before triggering a new OTP email."""
+    ids: set[str] = set()
+    mt_url = _monteam_api_url(email, mail_url)
+    if mt_url:
+        try:
+            r = requests.get(mt_url, timeout=7)
+            if r.status_code == 200:
+                for m in (r.json().get("emails") or []):
+                    mid = str(m.get("id", ""))
+                    if mid:
+                        ids.add(mid)
+        except Exception:
+            pass
+    return ids
+
+
+def _fetch_otp_from_mail_providers(email: str, max_wait: int = 55, ignore_ids: set[str] | None = None, mail_url: str = "") -> str:
+    """Poll m1.monteam.net (or mail_url) / luuvan.site / tuan89.site / fviainboxes.com for 6-digit login OTP."""
     ignore_ids = ignore_ids or set()
     st = load_settings()
     luuvan_key = st.get("luuvan_api_key") or ""
     encoded = urllib.parse.quote(email.strip())
     domain = email.split("@", 1)[1].lower().strip() if "@" in email else ""
+    mt_url = _monteam_api_url(email, mail_url)
     deadline = time.time() + max_wait
 
     def _extract_code(text: str) -> str:
@@ -85,6 +121,24 @@ def _fetch_otp_from_mail_providers(email: str, max_wait: int = 55, ignore_ids: s
         return m.group(1) if m else ""
 
     while time.time() < deadline:
+        # 0. m1.monteam.net / custom mail_url JSON inbox
+        if mt_url:
+            try:
+                r = requests.get(mt_url, timeout=8)
+                if r.status_code == 200:
+                    for m in (r.json().get("emails") or []):
+                        mid = str(m.get("id", ""))
+                        if mid and mid in ignore_ids:
+                            continue
+                        if m.get("otp"):
+                            return str(m["otp"]).strip()
+                        code = _extract_code(
+                            f"{m.get('subject') or ''} {m.get('body') or ''} {m.get('html') or ''}"
+                        )
+                        if code:
+                            return code
+            except Exception:
+                pass
         # 1. luuvan.site
         if any(k in domain for k in ("luuvan", "animee", "vibecoder", "n0ai", "locpnv", "lhuniverse", "chotroi")):
             try:
@@ -284,19 +338,29 @@ _ATT_JS = r"""
   function addEl(el, tid){
     if(!el || seen.has(el)) return;
     seen.add(el);
-    if(el.closest('form, [class*=chat-user-bubble], [class*="group/msg"]')) return;
+    if(el.closest('form, [class*=chat-user-bubble], [class*="group/msg"], .hatch-muse-charm-view')) return;
     var v = el.querySelector('video') || (el.tagName === 'VIDEO' ? el : null);
+    if(v && v.closest('.hatch-muse-charm-view')) v = null;
     var img = el.querySelector('img') || (el.tagName === 'IMG' ? el : null);
-    var isVid = (tid || '').includes('video') || !!v;
+    var wrap = el.querySelector('[data-hatch-video-wrapper="true"]') || (el.getAttribute && el.getAttribute('data-hatch-video-wrapper') === 'true' ? el : null);
+    var isVid = (tid || '').includes('video') || !!v || !!wrap;
     var primary = isVid ? (v || img) : (img || v);
     var src = primary ? (primary.currentSrc || primary.src || '') : '';
-    if(src && !seen.has(src)){
-      seen.add(src);
+    var aria = wrap ? (wrap.getAttribute('aria-label') || '') : (el.getAttribute ? (el.getAttribute('aria-label') || '') : '');
+    var wrapId = wrap ? (wrap.getAttribute('data-hatch-thread-media') || '') : '';
+    var lazyKey = (isVid && !v && wrap) ? ('lazy-video::' + (aria || wrapId || src || list.length)) : '';
+    var dedupKey = (v ? (v.currentSrc || v.src || '') : '') || lazyKey || src;
+    if(dedupKey && !seen.has(dedupKey)){
+      seen.add(dedupKey);
       list.push({
-        tid: tid || el.getAttribute('data-testid') || (isVid ? 'video' : 'image'),
+        tid: tid || (el.getAttribute && el.getAttribute('data-testid')) || (isVid ? 'video' : 'image'),
         hasVideo: !!v,
         hasImg: !!img,
-        src: src,
+        isLazyVideo: !!(isVid && !v && wrap),
+        aria: aria,
+        wrapId: wrapId,
+        src: src || lazyKey,
+        lazyKey: lazyKey,
         vSrc: v ? (v.currentSrc || v.src || '') : '',
         iSrc: img ? (img.currentSrc || img.src || '') : '',
         w: primary ? (primary.videoWidth || primary.naturalWidth || 0) : 0,
@@ -307,7 +371,11 @@ _ATT_JS = r"""
   document.querySelectorAll('[data-testid^="hatch-chat-attachment-presentation-"]').forEach(function(a){
     addEl(a, a.getAttribute('data-testid'));
   });
+  document.querySelectorAll('[data-hatch-video-wrapper="true"]').forEach(function(w){
+    addEl(w, 'hatch-chat-attachment-presentation-video');
+  });
   document.querySelectorAll('div[class*="hatch-agent-bubble-bg"] img, div[class*="hatch-agent-bubble-bg"] video').forEach(function(m){
+    if(m.closest('.hatch-muse-charm-view')) return;
     var s = m.currentSrc || m.src || '';
     if(s && !s.includes('avatar') && !s.includes('emoji')) addEl(m.parentElement || m, 'agent-media');
   });
@@ -567,7 +635,7 @@ class AccountChromeWorker:
                 tf.unlink(missing_ok=True)
 
             baseline_atts = json.loads(page.js(_ATT_JS) or "[]")
-            baseline_srcs = {a.get(k) for a in baseline_atts for k in ("src", "vSrc", "iSrc") if a.get(k)}
+            baseline_srcs = {a.get(k) for a in baseline_atts for k in ("src", "vSrc", "iSrc", "lazyKey", "aria") if a.get(k)}
 
             # Set prompt via React prototype setter + click send
             setter_js = (
@@ -611,6 +679,7 @@ class AccountChromeWorker:
             deadline = time.time() + timeout
             matched: dict[str, Any] | None = None
             t0 = time.time()
+            last_reload_t = t0
             last_agent_txt = ""
             txt_stable_ticks = 0
             while time.time() < deadline:
@@ -626,18 +695,74 @@ class AccountChromeWorker:
                     tid = (a.get("tid") or "").lower()
                     src = a.get("src") or ""
                     v_src = a.get("vSrc") or ""
+                    lazy_key = a.get("lazyKey") or ""
                     if expect == "video":
-                        is_vid = bool(a.get("hasVideo")) or bool(v_src) or src.endswith((".mp4", ".webm", ".mov"))
-                        if not is_vid:
-                            continue
-                        chk = v_src or (src if src.endswith((".mp4", ".webm", ".mov")) else "")
+                        is_real_vid_url = (not src.startswith("lazy-video::")) and src.endswith((".mp4", ".webm", ".mov"))
+                        is_inline_vid = bool(a.get("hasVideo")) or bool(v_src) or is_real_vid_url
+                        is_lazy_vid = bool(a.get("isLazyVideo"))
+                        if is_inline_vid:
+                            chk = v_src or (src if is_real_vid_url else "")
+                            if chk and chk not in baseline_srcs:
+                                matched = {**a, "selected_src": chk}
+                                break
+                        elif is_lazy_vid and lazy_key and lazy_key not in baseline_srcs:
+                            # Muse lazy-video card (Dec 2026 UI): click wrapper to mount dialog <video>
+                            target_aria = a.get("aria") or ""
+                            target_wid = a.get("wrapId") or ""
+                            open_js = (
+                                """(function(aria, wid){
+                                  var ws = [...document.querySelectorAll('[data-hatch-video-wrapper="true"]')].filter(function(x){
+                                    return !x.closest('form, [class*=chat-user-bubble], [class*="group/msg"]');
+                                  });
+                                  var el = (aria && ws.find(function(x){ return (x.getAttribute('aria-label')||'') === aria; }))
+                                    || (wid && ws.find(function(x){ return (x.getAttribute('data-hatch-thread-media')||'') === wid; }))
+                                    || ws[ws.length - 1];
+                                  if(!el) return false;
+                                  el.scrollIntoView({block:'center'});
+                                  el.click();
+                                  return true;
+                                })(%s, %s)"""
+                                % (json.dumps(target_aria), json.dumps(target_wid))
+                            )
+                            if page.js(open_js):
+                                dlg_dead = time.time() + 18.0
+                                resolved_vsrc = ""
+                                while time.time() < dlg_dead:
+                                    time.sleep(0.5)
+                                    resolved_vsrc = str(
+                                        page.js(
+                                            """(function(){
+                                              var dv = document.querySelector('[role="dialog"] video');
+                                              if(dv && !dv.closest('.hatch-muse-charm-view')){
+                                                var s = dv.currentSrc || dv.src || '';
+                                                if(!s){ var so = dv.querySelector('source'); if(so && so.src) s = so.src; }
+                                                if(s && (dv.readyState >= 1 || !s.startsWith('blob:'))) return s;
+                                              }
+                                              var vs = [...document.querySelectorAll('video')].filter(function(v){
+                                                return !v.closest('.hatch-muse-charm-view, form, [class*=chat-user-bubble]');
+                                              });
+                                              for(var i=vs.length-1; i>=0; i--){
+                                                var s2 = vs[i].currentSrc || vs[i].src || '';
+                                                if(s2 && (vs[i].readyState >= 1 || !s2.startsWith('blob:'))) return s2;
+                                              }
+                                              return '';
+                                            })()"""
+                                        )
+                                        or ""
+                                    )
+                                    if resolved_vsrc and resolved_vsrc not in baseline_srcs:
+                                        break
+                                if resolved_vsrc and resolved_vsrc not in baseline_srcs:
+                                    matched = {**a, "selected_src": resolved_vsrc}
+                                    break
+                        continue
                     else:
-                        if a.get("hasVideo") or src.endswith((".mp4", ".webm", ".mov")):
+                        if a.get("hasVideo") or a.get("isLazyVideo") or "video" in tid or src.endswith((".mp4", ".webm", ".mov")):
                             continue
                         chk = src
-                    if chk and chk not in baseline_srcs:
-                        matched = {**a, "selected_src": chk}
-                        break
+                        if chk and chk not in baseline_srcs:
+                            matched = {**a, "selected_src": chk}
+                            break
                 if matched:
                     break
                 st_info = json.loads(
@@ -682,32 +807,179 @@ class AccountChromeWorker:
                 else:
                     txt_stable_ticks = 0
 
+                # Muse Dec 2026 UI safeguard: if live stream stalls on a completed/idle thread, reload thread once every 45s after 75s
+                elapsed = time.time() - t0
+                if elapsed >= 75 and (time.time() - last_reload_t) >= 45:
+                    cur_url = str(page.js("location.href") or "")
+                    if "/thread/" in cur_url and "/thread/new" not in cur_url:
+                        last_reload_t = time.time()
+                        try:
+                            page.send("Page.reload")
+                            time.sleep(4.5)
+                        except Exception:
+                            pass
+
             if not matched:
                 raise MuseGenerationError(f"Hết thời gian chờ ({timeout}s) tạo {expect} trên Muse.")
 
-            # Extract binary bytes via fetch() inside page context
-            ext_js = (
-                """(async function(u){
-                  try{
-                    var r = await fetch(u);
-                    if(!r.ok) return JSON.stringify({ok:false, err:'http-'+r.status});
-                    var b = await r.blob();
-                    var ab = await b.arrayBuffer();
-                    var bytes = new Uint8Array(ab);
-                    var s = '';
-                    for(var i=0;i<bytes.length;i+=65536){
-                      s += String.fromCharCode.apply(null, bytes.subarray(i, i+65536));
-                    }
-                    return JSON.stringify({ok:true, mime:b.type||'', size:b.size, b64:btoa(s)});
-                  }catch(e){return JSON.stringify({ok:false, err:String(e)});}
-                })(%s)"""
-                % json.dumps(matched["selected_src"])
-            )
-            dl = json.loads(page.js(ext_js, await_promise=True) or "{}")
-            if not dl.get("ok") or not dl.get("b64"):
-                raise MuseGenerationError(f"Không tải được dữ liệu media từ Muse: {dl.get('err')}")
-            raw_bytes = base64.b64decode(dl["b64"])
-            mime = dl.get("mime") or ("video/mp4" if expect == "video" else "image/png")
+            # Extract binary bytes via fetch() inside page context (with blob-safe retry + Python HTTP + Performance/Download fallback)
+            sel_url = matched["selected_src"]
+            raw_bytes = b""
+            mime = ""
+            dl_err = ""
+            for _dl_try in range(3):
+                if _dl_try > 0 and sel_url.startswith("blob:"):
+                    # Refresh live video src in case dialog remounted or updated the blob URL
+                    refreshed_src = str(
+                        page.js(
+                            """(function(){
+                              var dv = document.querySelector('[role="dialog"] video');
+                              if(dv && (dv.currentSrc || dv.src)) return dv.currentSrc || dv.src;
+                              var vs = [...document.querySelectorAll('video')].filter(function(v){
+                                return !v.closest('.hatch-muse-charm-view, form, [class*=chat-user-bubble]');
+                              });
+                              return vs.length ? (vs[vs.length-1].currentSrc || vs[vs.length-1].src || '') : '';
+                            })()"""
+                        )
+                        or ""
+                    )
+                    if refreshed_src:
+                        sel_url = refreshed_src
+                ext_js = (
+                    """(async function(u){
+                      try{
+                        var r = u.startsWith('blob:') ? await fetch(u) : await fetch(u, {credentials: 'include'});
+                        if(!r.ok) return JSON.stringify({ok:false, err:'http-'+r.status});
+                        var b = await r.blob();
+                        var ab = await b.arrayBuffer();
+                        var bytes = new Uint8Array(ab);
+                        var s = '';
+                        for(var i=0;i<bytes.length;i+=65536){
+                          s += String.fromCharCode.apply(null, bytes.subarray(i, i+65536));
+                        }
+                        return JSON.stringify({ok:true, mime:b.type||'', size:b.size, b64:btoa(s)});
+                      }catch(e){return JSON.stringify({ok:false, err:String(e)});}
+                    })(%s)"""
+                    % json.dumps(sel_url)
+                )
+                dl = json.loads(page.js(ext_js, await_promise=True) or "{}")
+                if dl.get("ok") and dl.get("b64"):
+                    raw_bytes = base64.b64decode(dl["b64"])
+                    mime = dl.get("mime") or ""
+                    break
+                dl_err = str(dl.get("err") or "unknown")
+                if sel_url.startswith(("http://", "https://")):
+                    try:
+                        prx = build_requests_proxies(self.proxy_raw)
+                        hdrs = {"User-Agent": "Mozilla/5.0", "Referer": "https://muse.ai/"}
+                        if cookies:
+                            hdrs["Cookie"] = "; ".join(f"{k}={v}" for k, v in cookies.items())
+                        rr = requests.get(sel_url, headers=hdrs, proxies=prx, timeout=90)
+                        if rr.status_code == 200 and len(rr.content) > 2048:
+                            raw_bytes = rr.content
+                            mime = rr.headers.get("content-type", "").split(";")[0].strip()
+                            break
+                        dl_err = f"py-http-{rr.status_code}"
+                    except Exception as py_exc:
+                        dl_err = f"py-err-{py_exc}"
+                elif expect == "video":
+                    # Fallback 1: discover real underlying HTTPS media URL via Performance API / dialog links
+                    try:
+                        cands = json.loads(
+                            page.js(
+                                """(function(){
+                                  var out = [];
+                                  var seen = {};
+                                  function add(u){
+                                    if(!u || typeof u !== 'string' || !/^https?:\\/\\//i.test(u) || seen[u]) return;
+                                    if(/\\.(?:js|css|png|jpe?g|webp|svg|woff2?|ico|json)(?:\\?|$)/i.test(u)) return;
+                                    if(/charm|avatar|favicon|analytics|sentry|posthog|intercom/i.test(u)) return;
+                                    seen[u] = 1;
+                                    out.push(u);
+                                  }
+                                  var dlg = document.querySelector('[role="dialog"]');
+                                  if(dlg){
+                                    dlg.querySelectorAll('a[href], video, source').forEach(function(el){
+                                      add(el.href || el.currentSrc || el.src || '');
+                                    });
+                                  }
+                                  var ents = (performance.getEntriesByType('resource') || []).slice().reverse();
+                                  for(var i=0; i<ents.length; i++){
+                                    var e = ents[i];
+                                    var nm = e.name || '';
+                                    if(/\\.mp4|\\.webm|\\.mov|video|\\/media\\/|\\/files\\/|storage\\.googleapis|r2\\.cloudflarestorage|amazonaws|cloudfront|download/i.test(nm)
+                                       || e.initiatorType === 'video' || e.initiatorType === 'media'){
+                                      add(nm);
+                                    }
+                                    if(out.length >= 8) break;
+                                  }
+                                  return JSON.stringify(out);
+                                })()"""
+                            )
+                            or "[]"
+                        )
+                        prx = build_requests_proxies(self.proxy_raw)
+                        hdrs = {"User-Agent": "Mozilla/5.0", "Referer": "https://muse.ai/"}
+                        if cookies:
+                            hdrs["Cookie"] = "; ".join(f"{k}={v}" for k, v in cookies.items())
+                        for cu in cands:
+                            try:
+                                rr = requests.get(cu, headers=hdrs, proxies=prx, timeout=90)
+                                ct = (rr.headers.get("content-type") or "").split(";")[0].strip().lower()
+                                is_vid_bytes = (
+                                    len(rr.content) > 50000
+                                    and ("video/" in ct or b"ftyp" in rr.content[:64] or rr.content[:4] == b"\x1a\x45\xdf\xa3")
+                                )
+                                if rr.status_code == 200 and is_vid_bytes:
+                                    raw_bytes = rr.content
+                                    mime = ct if "video/" in ct else "video/mp4"
+                                    break
+                            except Exception:
+                                continue
+                        if raw_bytes:
+                            break
+                    except Exception:
+                        pass
+
+                    # Fallback 2: native browser download via dialog Download button + CDP Page.setDownloadBehavior
+                    try:
+                        dl_dir = MEDIA_DIR / f"_tmp_dl_{uuid.uuid4().hex[:8]}"
+                        dl_dir.mkdir(parents=True, exist_ok=True)
+                        page.send("Page.setDownloadBehavior", {"behavior": "allow", "downloadPath": str(dl_dir.resolve())})
+                        clicked_dl = bool(
+                            page.js(
+                                """(function(){
+                                  var dlg = document.querySelector('[role="dialog"]') || document;
+                                  var btn = [...dlg.querySelectorAll('a[download], button, [role="button"]')].find(function(x){
+                                    if(x.offsetParent === null) return false;
+                                    var lbl = ((x.getAttribute('aria-label')||'') + ' ' + (x.getAttribute('title')||'') + ' ' + (x.innerText||'')).trim();
+                                    return x.hasAttribute('download') || /^download$|download\\s+video|tải\\s*xuống|下载/i.test(lbl);
+                                  });
+                                  if(btn){ btn.click(); return true; }
+                                  return false;
+                                })()"""
+                            )
+                        )
+                        if clicked_dl:
+                            dl_wait = time.time() + 18.0
+                            while time.time() < dl_wait:
+                                files = [p for p in dl_dir.iterdir() if p.is_file() and not p.name.endswith((".crdownload", ".tmp"))]
+                                if files and files[0].stat().st_size > 50000:
+                                    raw_bytes = files[0].read_bytes()
+                                    mime = "video/webm" if files[0].suffix.lower() == ".webm" else "video/mp4"
+                                    break
+                                time.sleep(0.5)
+                        for p in dl_dir.glob("*"):
+                            p.unlink(missing_ok=True)
+                        dl_dir.rmdir()
+                        if raw_bytes:
+                            break
+                    except Exception:
+                        pass
+                time.sleep(2.0)
+            if not raw_bytes:
+                raise MuseGenerationError(f"Không tải được dữ liệu media từ Muse ({sel_url[:48]}): {dl_err}")
+            mime = mime or ("video/mp4" if expect == "video" else "image/png")
             if expect == "video":
                 if "image/" in mime:
                     raise MuseGenerationError(f"Từ chối ảnh bìa ({mime}) giả dạng video.")
@@ -1056,8 +1328,16 @@ class MuseWorkerPool:
             STORE.patch_account(aid, {"last_keepalive": now})
             return {"ok": True, "id": aid, "label": acc["label"], "vm_state": res.get("vm_state"), "wake_ok": res.get("wake_ok")}
         except MuseAuthError as exc:
-            STORE.patch_account(aid, {"ok": False, "last_keepalive": int(time.time()), "note": str(exc)[:220]})
-            return {"ok": False, "id": aid, "label": acc["label"], "error": str(exc)}
+            # Standing owner rule: immediately delete confirmed dead (HTTP 401 / revoked) Muse accounts
+            try:
+                w = self._workers.pop(aid, None)
+                if w:
+                    w.stop()
+            except Exception:
+                pass
+            STORE.delete_account(aid)
+            push_log(f"Đã tự động xóa tài khoản Muse die ({acc['label']}): {str(exc)[:180]}", "warn", "accounts")
+            return {"ok": False, "id": aid, "label": acc["label"], "deleted": True, "error": str(exc)}
         except Exception as exc:
             # Never wipe cookie / ok on 403/network error!
             STORE.patch_account(aid, {"last_keepalive": int(time.time()), "note": f"Chưa xác nhận ({str(exc)[:160]})"})
@@ -1078,10 +1358,32 @@ class MuseWorkerPool:
                     skipped.append(acc["id"])
                     continue
                 results.append(self.keepalive_account(acc["id"]))
-            summary = {"checked_at": now, "refreshed": results, "refreshed_count": len(results), "skipped_count": len(skipped)}
+            deleted_labels = [r.get("label") or r.get("id") for r in results if r.get("deleted")]
+            all_accs = STORE.list_accounts(include_secrets=False)
+            live_count = sum(1 for a in all_accs if a.get("enabled") and a.get("ok") is True)
+            summary = {
+                "checked_at": now,
+                "refreshed": results,
+                "refreshed_count": len(results),
+                "skipped_count": len(skipped),
+                "deleted_count": len(deleted_labels),
+                "live_count": live_count,
+            }
             self.keepalive_state["last_run"] = now
             self.keepalive_state["last_summary"] = summary
-            push_log(f"Keepalive xong: {sum(1 for r in results if r.get('ok'))}/{len(results)} tài khoản sống", "info", "accounts")
+            push_log(f"Keepalive xong: {sum(1 for r in results if r.get('ok'))}/{len(results)} tài khoản sống (tổng live: {live_count}, đã xóa die: {len(deleted_labels)})", "info", "accounts")
+            # Standing owner rule: alert Telegram immediately if live accounts drop below 5 (30-min cooldown)
+            if live_count < 5 and (deleted_labels or results) and (now - int(self.keepalive_state.get("last_low_alert_ts") or 0)) >= 1800:
+                self.keepalive_state["last_low_alert_ts"] = now
+                try:
+                    from .telegram_bridge import send_text
+                    del_txt = f"\n• Đã tự động xóa nick die: {', '.join(deleted_labels)}" if deleted_labels else ""
+                    send_text(
+                        f"⚠️ CẢNH BÁO TÀI KHOẢN MUSE AI DƯỚI MỨC AN TOÀN ({live_count}/5 LIVE){del_txt}\n"
+                        f"Anh gửi thêm giúp em {max(1, 5 - live_count)} tài khoản mới (định dạng `mail|pass|2fa|link`) để em tự động đăng nhập bù lên đủ 5 nick live nhé!"
+                    )
+                except Exception:
+                    pass
             return summary
         finally:
             self.keepalive_state["running"] = False
@@ -1161,7 +1463,7 @@ class MuseWorkerPool:
         return {"ok": True, "account_id": aid}
 
     # ---------------- Bulk Auto Login (Email + OTP + TOTP; stops cleanly on CAPTCHA) ----------------
-    def auto_login_single(self, email: str, totp_secret: str = "", proxy_raw: str = "", enforce_us_ca: bool = False, headless: bool = False) -> dict[str, Any]:
+    def auto_login_single(self, email: str, totp_secret: str = "", proxy_raw: str = "", enforce_us_ca: bool = False, headless: bool = False, mail_url: str = "") -> dict[str, Any]:
         """
         Launch isolated Chrome profile, enter email + OTP + TOTP on muse.ai.
         IMPORTANT: Never bypasses CAPTCHA/human-verification gates; stops immediately with NEED_USER_VERIFY.
@@ -1181,7 +1483,8 @@ class MuseWorkerPool:
                         "message": f"Proxy không thuộc US/CA (status={chk.get('status')}, country={chk.get('country_code')}).",
                     }
 
-        aid = uuid.uuid4().hex[:12]
+        existing_acc = next((a for a in STORE.list_accounts(include_secrets=False) if (a.get("email") or "").strip().lower() == email.strip().lower()), None)
+        aid = existing_acc["id"] if existing_acc else uuid.uuid4().hex[:12]
         prof = PROFILES_DIR / f"login_{aid}"
         prof.mkdir(parents=True, exist_ok=True)
         port = _pick_free_port()
@@ -1205,126 +1508,226 @@ class MuseWorkerPool:
 
         cdp: CDPClient | None = None
         keep_open_for_user = False
+
+        def _detect_human_gate(client: CDPClient) -> bool:
+            return bool(
+                client.js(
+                    """(function(){
+                      var txt = (document.body ? document.body.innerText : '').toLowerCase();
+                      var hasCap = !!document.querySelector('iframe[src*="recaptcha"], iframe[src*="turnstile"], iframe[src*="hcaptcha"], iframe[src*="arkose"], [class*="captcha"], [id*="captcha"]');
+                      return hasCap || txt.includes('verify you are human') || txt.includes('checking your browser') || txt.includes('security check') || txt.includes('confirm you are human');
+                    })()"""
+                )
+            )
+
         try:
             ws_url = ""
-            for _ in range(40):
+            for _ in range(45):
                 try:
                     tabs = requests.get(f"http://127.0.0.1:{port}/json", timeout=1.5).json()
-                    if tabs and tabs[0].get("webSocketDebuggerUrl"):
-                        ws_url = tabs[0]["webSocketDebuggerUrl"]
+                    page_tab = next(
+                        (t for t in tabs if t.get("type") == "page" and "muse.ai" in str(t.get("url", "")) and t.get("webSocketDebuggerUrl")),
+                        None,
+                    ) or next(
+                        (t for t in tabs if t.get("type") == "page" and t.get("webSocketDebuggerUrl")),
+                        None,
+                    )
+                    if page_tab:
+                        ws_url = page_tab["webSocketDebuggerUrl"]
                         break
                 except Exception:
-                    time.sleep(0.4)
+                    pass
+                time.sleep(0.5)
             if not ws_url:
                 return {"ok": False, "email": email, "status": "CHROME_FAIL", "message": "Không kết nối được Chrome CDP."}
 
             cdp = CDPClient(ws_url, timeout=30.0)
             cdp.send("Page.enable")
             cdp.send("Runtime.enable")
-            time.sleep(3.5)
 
-            # Check for human verification gate before touching form
-            gate = cdp.js(
-                """(function(){
-                  var txt = (document.body ? document.body.innerText : '').toLowerCase();
-                  var hasCap = !!document.querySelector('iframe[src*="recaptcha"], iframe[src*="turnstile"], iframe[src*="hcaptcha"], [class*="captcha"]');
-                  return hasCap || txt.includes('verify you are human') || txt.includes('checking your browser');
-                })()"""
-            )
-            if gate:
-                keep_open_for_user = True
-                acc = STORE.upsert_account(label=email, cookies={}, email=email, totp_secret=totp_secret, proxy=proxy_raw, aid=aid, ok=None, note="Chờ người dùng xác minh trực tiếp trên Chrome")
-                self._manual_browsers[acc["id"]] = {"proc": proc, "port": port, "profile": str(prof)}
-                return {
-                    "ok": False,
-                    "status": "NEED_USER_VERIFY",
-                    "account_id": acc["id"],
-                    "email": email,
-                    "cdp_port": port,
-                    "message": "Trang đăng nhập xuất hiện cổng xác minh người dùng. Hãy xác nhận trực tiếp trên cửa sổ Chrome đang mở rồi nhấn 'Sync Cookie'.",
+            # Wait up to 12s for muse.ai page + email input to load through proxy
+            find_email_js = """(function(){
+              var sels = [
+                'input[inputmode="email"]',
+                'input[type="email"]',
+                'input[name="email"]',
+                'input[autocomplete*="username"]',
+                'input[aria-label*="email" i]',
+                'input[placeholder*="email" i]'
+              ];
+              for (var i = 0; i < sels.length; i++) {
+                var list = document.querySelectorAll(sels[i]);
+                for (var j = 0; j < list.length; j++) {
+                  if (list[j].offsetParent !== null) return true;
                 }
+              }
+              return false;
+            })()"""
+            has_inp = False
+            for _ in range(15):
+                time.sleep(0.8)
+                if _detect_human_gate(cdp):
+                    keep_open_for_user = True
+                    acc = STORE.upsert_account(label=email, cookies={}, email=email, totp_secret=totp_secret, proxy=proxy_raw, aid=aid, ok=None, note="Chờ người dùng xác minh trực tiếp trên Chrome")
+                    self._manual_browsers[acc["id"]] = {"proc": proc, "port": port, "profile": str(prof)}
+                    return {
+                        "ok": False,
+                        "status": "NEED_USER_VERIFY",
+                        "account_id": acc["id"],
+                        "email": email,
+                        "cdp_port": port,
+                        "message": "Trang đăng nhập xuất hiện cổng xác minh người dùng. Hãy xác nhận trực tiếp trên cửa sổ Chrome đang mở rồi nhấn 'Sync Cookie'.",
+                    }
+                if bool(cdp.js(find_email_js)):
+                    has_inp = True
+                    break
 
-            # Fill email input if present
-            filled = cdp.js(
-                """(function(em){
-                  var inp = document.querySelector('input[type="email"], input[name="email"]');
-                  if(!inp) return false;
-                  inp.focus();
-                  var s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-                  s.call(inp, em);
-                  inp.dispatchEvent(new Event('input', {bubbles:true}));
-                  var btn = document.querySelector('button[type="submit"]');
-                  if(btn) btn.click();
-                  return true;
-                })(%s)"""
-                % json.dumps(email)
-            )
-            if not filled:
+            if not has_inp:
+                cdp.js(
+                    """(function(){
+                      var btns = Array.from(document.querySelectorAll('button, a'));
+                      for (var i = 0; i < btns.length; i++) {
+                        var t = (btns[i].innerText || '').trim().toLowerCase();
+                        if ((t === 'log in' || t === 'sign in' || t === 'login') && btns[i].offsetParent !== null) {
+                          btns[i].click();
+                          return true;
+                        }
+                      }
+                      return false;
+                    })()"""
+                )
+                time.sleep(2.5)
+                has_inp = bool(cdp.js(find_email_js))
+
+            if not has_inp:
                 keep_open_for_user = True
                 acc = STORE.upsert_account(label=email, cookies={}, email=email, totp_secret=totp_secret, proxy=proxy_raw, aid=aid, ok=None, note="Cần đăng nhập thủ công trên Chrome")
                 self._manual_browsers[acc["id"]] = {"proc": proc, "port": port, "profile": str(prof)}
                 return {"ok": False, "status": "NEED_USER_VERIFY", "account_id": acc["id"], "email": email, "message": "Không thấy ô nhập email tiêu chuẩn; giữ cửa sổ Chrome mở để đăng nhập thủ công."}
 
-            time.sleep(3.5)
-            # Re-check verification gate after submitting email
-            gate2 = cdp.js(
+            # Snapshot existing inbox messages BEFORE submitting email
+            ignore_ids = _snapshot_mail_ids(email, mail_url)
+
+            # Focus email input and insert text via CDP (reliable with React controlled inputs)
+            cdp.js(
                 """(function(){
-                  return !!document.querySelector('iframe[src*="recaptcha"], iframe[src*="turnstile"], iframe[src*="hcaptcha"], [class*="captcha"]');
+                  var sels = ['input[inputmode="email"]','input[type="email"]','input[name="email"]','input[autocomplete*="username"]','input[aria-label*="email" i]','input[placeholder*="email" i]'];
+                  for (var i = 0; i < sels.length; i++) {
+                    var list = document.querySelectorAll(sels[i]);
+                    for (var j = 0; j < list.length; j++) {
+                      if (list[j].offsetParent !== null) {
+                        var inp = list[j];
+                        inp.focus();
+                        var s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+                        s.call(inp, '');
+                        inp.dispatchEvent(new Event('input', {bubbles:true}));
+                        return true;
+                      }
+                    }
+                  }
+                  return false;
                 })()"""
             )
-            if gate2:
+            cdp.send("Input.insertText", {"text": email})
+            time.sleep(0.8)
+            clicked = bool(
+                cdp.js(
+                    """(function(){
+                      var btns = Array.from(document.querySelectorAll('button[type="submit"], button'));
+                      for (var i = 0; i < btns.length; i++) {
+                        var b = btns[i];
+                        var t = (b.innerText || '').trim().toLowerCase();
+                        if (b.offsetParent !== null && !b.disabled && (b.type === 'submit' || t === 'continue' || t === 'next')) {
+                          b.click();
+                          return true;
+                        }
+                      }
+                      return false;
+                    })()"""
+                )
+            )
+            if not clicked:
+                cdp.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+                cdp.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+
+            time.sleep(3.5)
+            # Re-check verification gate after submitting email
+            if _detect_human_gate(cdp):
                 keep_open_for_user = True
                 acc = STORE.upsert_account(label=email, cookies={}, email=email, totp_secret=totp_secret, proxy=proxy_raw, aid=aid, ok=None, note="Chờ người dùng xác minh rồi bấm Sync Cookie")
                 self._manual_browsers[acc["id"]] = {"proc": proc, "port": port, "profile": str(prof)}
                 return {"ok": False, "status": "NEED_USER_VERIFY", "account_id": acc["id"], "email": email, "message": "Muse yêu cầu xác minh trên trình duyệt. Hãy hoàn tất trên Chrome rồi bấm Sync Cookie."}
 
-            # Wait for OTP email and fill
-            otp = _fetch_otp_from_mail_providers(email, max_wait=45)
-            cdp.js(
-                """(function(code){
-                  var inp = document.querySelector('input[inputmode="numeric"], input[autocomplete="one-time-code"], input[name*="code"], input[type="text"]');
-                  if(!inp) return false;
-                  inp.focus();
-                  var s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-                  s.call(inp, code);
-                  inp.dispatchEvent(new Event('input', {bubbles:true}));
-                  var btn = document.querySelector('button[type="submit"]');
-                  if(btn) btn.click();
-                  return true;
-                })(%s)"""
-                % json.dumps(otp)
+            # Wait for OTP email and fill (supports single input or segmented 6-digit boxes)
+            otp = _fetch_otp_from_mail_providers(email, max_wait=55, ignore_ids=ignore_ids, mail_url=mail_url)
+            focused_otp = bool(
+                cdp.js(
+                    """(function(){
+                      var sels = ['input[autocomplete="one-time-code"]','input[inputmode="numeric"]','input[name*="code" i]','input[aria-label*="code" i]','input[placeholder*="code" i]','input[type="text"]','input[type="tel"]'];
+                      for (var i = 0; i < sels.length; i++) {
+                        var list = document.querySelectorAll(sels[i]);
+                        for (var j = 0; j < list.length; j++) {
+                          if (list[j].offsetParent !== null) {
+                            list[j].focus();
+                            return true;
+                          }
+                        }
+                      }
+                      return false;
+                    })()"""
+                )
             )
+            if focused_otp:
+                cdp.send("Input.insertText", {"text": otp})
+                time.sleep(0.8)
+                cdp.js(
+                    """(function(){
+                      var btns = Array.from(document.querySelectorAll('button[type="submit"], button'));
+                      for (var i = 0; i < btns.length; i++) {
+                        var b = btns[i];
+                        var t = (b.innerText || '').trim().toLowerCase();
+                        if (b.offsetParent !== null && !b.disabled && (b.type === 'submit' || t === 'continue' || t === 'verify' || t === 'next')) {
+                          b.click();
+                          return true;
+                        }
+                      }
+                      return false;
+                    })()"""
+                )
             time.sleep(4.0)
+
+            # Check again for verification gate after OTP
+            if _detect_human_gate(cdp):
+                keep_open_for_user = True
+                acc = STORE.upsert_account(label=email, cookies={}, email=email, totp_secret=totp_secret, proxy=proxy_raw, aid=aid, ok=None, note="Chờ người dùng xác minh rồi bấm Sync Cookie")
+                self._manual_browsers[acc["id"]] = {"proc": proc, "port": port, "profile": str(prof)}
+                return {"ok": False, "status": "NEED_USER_VERIFY", "account_id": acc["id"], "email": email, "message": "Muse yêu cầu xác minh sau OTP. Hãy hoàn tất trên Chrome rồi bấm Sync Cookie."}
 
             # Optional TOTP 2FA step
             if totp_secret:
                 need_2fa = cdp.js("!!document.querySelector('input[inputmode=\"numeric\"], input[name*=\"totp\"], input[name*=\"otp\"]')")
                 if need_2fa:
                     tcode = get_totp(totp_secret)
-                    cdp.js(
-                        """(function(code){
-                          var inp = document.querySelector('input[inputmode="numeric"], input[name*="totp"], input[name*="otp"], input[type="text"]');
-                          if(!inp) return false;
-                          inp.focus();
-                          var s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-                          s.call(inp, code);
-                          inp.dispatchEvent(new Event('input', {bubbles:true}));
-                          var btn = document.querySelector('button[type="submit"]');
-                          if(btn) btn.click();
-                          return true;
-                        })(%s)"""
-                        % json.dumps(tcode)
-                    )
+                    cdp.js("var inp = document.querySelector('input[inputmode=\"numeric\"], input[name*=\"totp\"], input[name*=\"otp\"], input[type=\"text\"]'); if(inp) inp.focus();")
+                    cdp.send("Input.insertText", {"text": tcode})
+                    time.sleep(0.8)
+                    cdp.js("var btn = document.querySelector('button[type=\"submit\"]'); if(btn && !btn.disabled) btn.click();")
                     time.sleep(4.0)
 
-            # Extract HttpOnly cookies
-            res = cdp.send("Storage.getCookies")
+            # Extract HttpOnly cookies (poll up to 12s for hatch_sess)
             cookies, cexp = {}, {}
-            for c in res.get("cookies") or []:
-                if "muse.ai" in str(c.get("domain", "")):
-                    cookies[c["name"]] = c["value"]
-                    if c.get("expires") and float(c["expires"]) > 0:
-                        cexp[c["name"]] = int(float(c["expires"]))
+            for _ in range(8):
+                res = cdp.send("Storage.getCookies")
+                cookies, cexp = {}, {}
+                for c in res.get("cookies") or []:
+                    if "muse.ai" in str(c.get("domain", "")):
+                        cookies[c["name"]] = c["value"]
+                        if c.get("expires") and float(c["expires"]) > 0:
+                            cexp[c["name"]] = int(float(c["expires"]))
+                if cookies.get("hatch_sess"):
+                    break
+                time.sleep(1.5)
+
             if not cookies.get("hatch_sess"):
                 keep_open_for_user = True
                 acc = STORE.upsert_account(label=email, cookies=cookies, cookies_exp=cexp, email=email, totp_secret=totp_secret, proxy=proxy_raw, aid=aid, ok=None, note="Chưa bắt được hatch_sess — bấm Sync Cookie sau khi vào trang chính")
@@ -1345,7 +1748,10 @@ class MuseWorkerPool:
             push_log(f"Auto-Login thành công tài khoản {email} ({len(cookies)} cookies)", "info", "accounts")
             return {"ok": True, "status": "LOGGED_IN", "account": acc}
         except Exception as exc:
-            return {"ok": False, "email": email, "status": "ERROR", "message": str(exc)}
+            keep_open_for_user = True
+            acc = STORE.upsert_account(label=email, cookies={}, email=email, totp_secret=totp_secret, proxy=proxy_raw, aid=aid, ok=None, note=f"Auto-Login tạm dừng: {str(exc)[:180]}")
+            self._manual_browsers[acc["id"]] = {"proc": proc, "port": port, "profile": str(prof)}
+            return {"ok": False, "email": email, "account_id": acc["id"], "status": "ERROR", "message": str(exc)}
         finally:
             if cdp:
                 cdp.close()

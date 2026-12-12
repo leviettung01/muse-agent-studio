@@ -141,9 +141,31 @@ def test_mcp_jsonrpc_server(client, mcp_headers):
 
     r_list = client.post("/mcp", headers=mcp_headers, json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
     tools = r_list.json()["result"]["tools"]
-    assert len(tools) == 21
+    assert len(tools) == 37
     tool_names = {t["name"] for t in tools}
-    assert {"muse_get_health", "muse_product_crawl", "muse_job_create", "muse_job_batch_create", "muse_job_remux"}.issubset(tool_names)
+    assert {
+        "muse_get_health",
+        "muse_product_crawl",
+        "muse_job_create",
+        "muse_job_batch_create",
+        "muse_job_remux",
+        "kalodata_ask",
+        "kalodata_submit",
+        "kalodata_get_result",
+        "kalodata_token_status",
+        "chocode_creator",
+        "chocode_video",
+        "chocode_shop_product",
+        "chocode_search",
+        "chocode_call_api",
+        "chocode_list_endpoints",
+        "chocode_key_status",
+        "tiktok_enrich_product",
+        "tiktok_scan_creator_and_crawl",
+        "tiktok_push_web_vault",
+        "telegram_tasks_list",
+        "telegram_dispatch_command",
+    }.issubset(tool_names)
 
     r_call = client.post(
         "/mcp",
@@ -273,7 +295,7 @@ def test_e2e_orchestrator_real_ffmpeg_1080p_and_fast_remux_and_idempotency(clien
         assert rmx["width"] == 1080 and rmx["height"] == 1920
 
         # Extract a verification frame for visual inspection
-        scratch_dir = pathlib.Path(r"C:\Users\ADMIN\.gemini\antigravity\brain\7813a908-e21e-43c0-a8fe-178542dddf19\scratch")
+        scratch_dir = tmp / "verify_frames"
         scratch_dir.mkdir(parents=True, exist_ok=True)
         for ts, fname in [("2.2", "verify_e2e_comment_sub.jpg"), ("6.5", "verify_e2e_slide_sub.jpg")]:
             subprocess.run(
@@ -291,3 +313,145 @@ def test_e2e_orchestrator_real_ffmpeg_1080p_and_fast_remux_and_idempotency(clien
                         pathlib.Path(p_str).unlink(missing_ok=True)
             STORE.delete_job(created_job_id)
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_tiktok_api_integration_openapi_parsers_rest_and_mcp(client, auth_headers, mcp_headers, monkeypatch):
+    """
+    Verify full leviettung01/tiktok-api integration inside Muse Agent Studio:
+    - Offline OpenAPI catalog (145 ChoCode endpoints) via REST & MCP (0 quota)
+    - Extractors (product_ids, video_ids, aweme_id, shop anchors, no-watermark URL, ChoCode product normalizer)
+    - Mocked KaloData + ChoCode REST & MCP end-to-end flows + Research history CRUD
+    - Security: raw tokens/API keys never leaked by status endpoints or MCP responses
+    """
+    from core import tiktok_api as ttapi
+
+    # 1. Offline 145 OpenAPI endpoints (REST + MCP + Resource)
+    ep_res = client.get("/api/v1/tiktok-api/chocode/endpoints", headers=auth_headers)
+    assert ep_res.status_code == 200
+    ep_data = ep_res.json()
+    assert ep_data["total_endpoints"] == 145
+    assert ep_data["count"] >= 145
+
+    ep_shop = client.get("/api/v1/tiktok-api/chocode/endpoints?tag=Shop&keyword=affiliate", headers=auth_headers)
+    assert ep_shop.status_code == 200
+    assert any("affiliate" in e["path"] for e in ep_shop.json()["endpoints"])
+
+    ep_det = client.get("/api/v1/tiktok-api/chocode/endpoints?endpoint=get_product_detail", headers=auth_headers)
+    assert ep_det.status_code == 200
+    assert ep_det.json()["path"] == "/v1/tiktok/get_product_detail"
+    assert ep_det.json()["request_body_schema"] is not None
+
+    mcp_ep = client.post(
+        "/mcp",
+        headers=mcp_headers,
+        json={"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "chocode_list_endpoints", "arguments": {"tag": "Shop"}}},
+    )
+    assert mcp_ep.status_code == 200
+    assert mcp_ep.json()["result"]["isError"] is False
+    assert "/v1/tiktok/get_product_detail" in mcp_ep.json()["result"]["content"][0]["text"]
+
+    mcp_res = client.post(
+        "/mcp",
+        headers=mcp_headers,
+        json={"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": {"uri": "muse://tiktok-api/endpoints"}},
+    )
+    assert mcp_res.status_code == 200
+    assert "get_product_affiliate_info" in mcp_res.json()["result"]["contents"][0]["text"]
+
+    # 2. Extractors & ChoCode product record normalizer
+    ids = ttapi.extract_ids_from_text(
+        "SP hot: https://shop.tiktok.com/vn/pdp/1732173344297682359 và video https://www.tiktok.com/@abc/video/7714567240179272981"
+    )
+    assert "1732173344297682359" in ids["product_ids"]
+    assert "7714567240179272981" in ids["video_ids"]
+    assert ttapi.extract_aweme_id("https://www.tiktok.com/@u/video/7714567240179272981?is_from_webapp=1") == "7714567240179272981"
+
+    norm = ttapi.extract_product_record_from_chocode(
+        "1732173344297682359",
+        detail_resp={
+            "data": {
+                "title": "Creatine Monohydrate NutraBio 300g",
+                "seller": {"name": "NutraBio Official VN"},
+                "price": {"format_price": "390.000₫"},
+                "sold_count": "1.2K",
+                "gallery_images": ["https://p16-oec-va.ibyteimg.com/tos-maliva-i-o3syd03w52-us/test1.jpg"],
+                "skus": [{"sku_specification": "Hũ 300g", "price": 390000}],
+            }
+        },
+        aff_resp={"commission_rate": "12%"},
+    )
+    assert norm is not None
+    assert norm["title"] == "Creatine Monohydrate NutraBio 300g"
+    assert norm["shop_name"] == "NutraBio Official VN"
+    assert norm["price"] == "390.000₫"
+    assert norm["source"] == "chocode"
+    assert len(norm["image_urls"]) == 1
+    assert "12%" in norm["description"]
+
+    # 3. Mocked KaloData + ChoCode REST & MCP calls + History cleanup
+    monkeypatch.setattr(ttapi.KALO, "submit_query", lambda q, task_id=None, trial_mode=True: {"task_id": "kalo_test_123", "status": "submitted"})
+    monkeypatch.setattr(
+        ttapi.KALO,
+        "get_result",
+        lambda task_id=None: {
+            "task_id": task_id or "kalo_test_123",
+            "status": "completed",
+            "text": "Top SP: `1732173344297682359`",
+            "report": "",
+            "report_url": "https://www.kalodata.com/report/test",
+            "credits_consumed": 1,
+            "markdown": "Top SP: `1732173344297682359`\n\nXem báo cáo đầy đủ: https://www.kalodata.com/report/test",
+            "extracted_ids": {"product_ids": ["1732173344297682359"], "video_ids": []},
+        },
+    )
+    monkeypatch.setattr(
+        ttapi.CHOCODE,
+        "get_product_affiliate_info",
+        lambda product_id, seller_id=None, aweme_id=None: {"product_id": str(product_id), "commission_rate": "15%", "open_collaboration": True},
+    )
+
+    r_sub = client.post("/api/v1/tiktok-api/kalodata/submit", headers=auth_headers, json={"query": "Top SP sức khỏe VN 7 ngày"})
+    assert r_sub.status_code == 200
+    hist_id = r_sub.json()["history_id"]
+    assert r_sub.json()["task_id"] == "kalo_test_123"
+
+    try:
+        r_res = client.get("/api/v1/tiktok-api/kalodata/result?task_id=kalo_test_123", headers=auth_headers)
+        assert r_res.status_code == 200
+        assert r_res.json()["status"] == "completed"
+        assert "1732173344297682359" in r_res.json()["extracted_ids"]["product_ids"]
+
+        r_cho = client.post(
+            "/api/v1/tiktok-api/chocode/product",
+            headers=auth_headers,
+            json={"product_id": "1732173344297682359", "action": "affiliate_info"},
+        )
+        assert r_cho.status_code == 200
+        assert r_cho.json()["data"]["commission_rate"] == "15%"
+
+        mcp_cho = client.post(
+            "/mcp",
+            headers=mcp_headers,
+            json={
+                "jsonrpc": "2.0",
+                "id": 12,
+                "method": "tools/call",
+                "params": {"name": "chocode_shop_product", "arguments": {"product_id": "1732173344297682359", "action": "affiliate_info"}},
+            },
+        )
+        assert mcp_cho.status_code == 200
+        assert mcp_cho.json()["result"]["isError"] is False
+        assert "15%" in mcp_cho.json()["result"]["content"][0]["text"]
+
+        # Status endpoint never leaks raw keys
+        r_st = client.get("/api/v1/tiktok-api/status", headers=auth_headers)
+        assert r_st.status_code == 200
+        st_json = r_st.json()
+        assert "kalodata_token" not in str(st_json)
+        assert "chocode_api_key" not in str(st_json)
+        assert st_json["chocode"]["endpoints_count"] == 145
+    finally:
+        # Clean up test research history entries
+        for it in STORE.list_research_history(limit=20):
+            if it.get("id") == hist_id or it.get("task_id") == "kalo_test_123" or it.get("query") == "1732173344297682359":
+                STORE.delete_research_item(it["id"])

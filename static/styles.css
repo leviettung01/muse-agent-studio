@@ -282,7 +282,52 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 .spacer { height: 14px; }
 .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); }
 
+/* TikTok API Research Tab */
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chip-btn {
+  padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--muted); font-size: 11.5px; cursor: pointer;
+  transition: all 0.14s ease;
+}
+.chip-btn:hover { color: var(--text); border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+.chip-btn.active { background: var(--accent-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.4); font-weight: 600; }
+
+.md-report {
+  background: #0b111c; border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px; line-height: 1.62; font-size: 13.5px; color: #e2e8f0;
+  max-height: 560px; overflow-y: auto; word-break: break-word;
+}
+.md-report h1, .md-report h2, .md-report h3, .md-report h4 {
+  margin: 14px 0 8px; color: #f8fafc; font-weight: 700;
+}
+.md-report h1 { font-size: 17px; }
+.md-report h2 { font-size: 15.5px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.md-report h3 { font-size: 14px; color: #7dd3fc; }
+.md-report ul, .md-report ol { margin: 6px 0 10px; padding-left: 20px; }
+.md-report li { margin-bottom: 4px; }
+.md-report a { color: #38bdf8; text-decoration: underline; }
+.md-report code {
+  background: var(--surface-3); padding: 1px 5px; border-radius: 4px;
+  font-family: var(--mono); font-size: 12px; color: #6ee7b7;
+}
+.md-report table { margin: 10px 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.md-report th, .md-report td { padding: 7px 10px; font-size: 12.5px; }
+
+.ep-split { display: grid; grid-template-columns: minmax(290px, 1.05fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+.ep-list { max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.ep-item {
+  background: #0c121d; border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px 11px; cursor: pointer; transition: border-color 0.14s, background 0.14s;
+}
+.ep-item:hover, .ep-item.active { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.06); }
+.video-dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.id-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px;
+  border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border-strong);
+  font-size: 12px;
+}
+
 @media (max-width: 1060px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-2 { grid-template-columns: 1fr; }
+  .grid-2, .ep-split { grid-template-columns: 1fr; }
 }

@@ -1,8 +1,14 @@
 # Muse Agent Studio — Multi-Account Bulk Video AI + MCP Server
 
 Hệ thống sản xuất video Affiliate / Review **hàng loạt (SLL), đa luồng, đa tài khoản** trên nền **Muse AI**, tích hợp sẵn:
-- **Giao diện Web quản trị 7 tab** (`http://127.0.0.1:18630`) dễ nhìn, theo dõi tiến độ từng phân cảnh thời gian thực qua WebSocket.
-- **REST API (`/api/v1/*`) & MCP Server (`/mcp`, 21 tool)** giúp bất kỳ AI Agent nào (Antigravity, Claude Code, Cursor, Codex...) tự động điều khiển toàn bộ quy trình từ Product ID → Video Final 1080×1920.
+- **Giao diện Web quản trị 8 tab** (`http://127.0.0.1:18630`) dễ nhìn, theo dõi tiến độ từng phân cảnh thời gian thực qua WebSocket.
+- **Tích hợp trọn bộ Research TikTok API 2 nền tảng (`leviettung01/tiktok-api` — thuần Python, không cần Node.js)**:
+  - **KaloData (KaloPilot AI)**: lọc sản phẩm thắng 7/30 ngày, tỷ lệ đơn/video, Ads ROAS, tự động bật `trial_mode` (1 category, `<= 10` dòng) và lưu lịch sử multi-turn.
+  - **ChoCode TikTok App API (145 Endpoints)**: soi PDP & biến thể SKU, % hoa hồng Affiliate thực tế, đánh giá khách mua (reviews), quét kênh KOL/Creator, tra cứu offline 145 endpoint (0 quota), tải video `.mp4` gốc không logo vào `data/research_downloads/` và làm nguồn fallback crawl sản phẩm trực tiếp.
+- **REST API (`/api/v1/*`) & MCP Server (`/mcp`, 37 tools = 21 Muse + 14 KaloData/ChoCode/Web Vault + 2 Telegram Multi-Subagent)** giúp bất kỳ AI Agent nào (Antigravity, Claude Code, Cursor, Codex...) tự động điều khiển trọn vẹn quy trình từ Research sản phẩm thắng → Video Final 1080×1920.
+- **Telegram Bot Đa Subagent & 0-Token Guardian cho Antigravity**:
+  - `run_telegram_bot.bat` (`core/telegram_orchestrator.py` + `core/telegram_bot_handler.py` + `core/telegram_bridge.py`): Bot Telegram 24/7 chạy 2 pool độc lập (**Research 4 luồng** + **Render 4 luồng**) kèm Reply-Thread Router và chế độ `wait-batch` gom lệnh, xử lý trực tiếp bằng Python ở mức **0 token AI**.
+  - `run_studio_guardian.bat` (`scripts/studio_guardian.py` + `scripts/check_daumegym31.py`): tiến trình giám sát nền **0-Token Guardian** thay thế các cron đánh thức AI (báo cáo tiến độ ban ngày `08:00–20:00 VN`, cảnh báo khi `< 5` tài khoản live, theo dõi kênh TikTok mỗi 2 giờ) giúp Antigravity ngủ hoàn toàn không tốn token khi render/rảnh.
 - **Kho tài nguyên đồng bộ sẵn từ `Skill-Video-Veo`**:
   - **9 Nhân vật KOC** (`nv1`..`nv9`) kèm ảnh chân dung gốc & hồ sơ giọng vùng miền.
   - **8 Video Templates** (`#001`..`#008`), **16 mẫu phụ đề Karaoke ASS** (`SUB-001`..`SUB-016`), **252 mẫu OOTD**, **24 mẫu Thumbnail**, **7 Character Sheets**, và catalog **221 sản phẩm** mẫu.
@@ -67,22 +73,38 @@ muse_agent_studio/
 ├── server.py                   # FastAPI Server + REST API + MCP Endpoint + WebSocket logs
 ├── install.bat                 # Cài đặt 1-click trên Windows mới
 ├── run_muse_agent_studio.bat   # Khởi chạy nhanh Studio + tự mở trình duyệt
+├── run_telegram_bot.bat        # Chạy Telegram Bot Đa Subagent 24/7 (0 token AI)
+├── run_studio_guardian.bat     # Chạy 0-Token Studio Guardian (báo cáo & quét kênh nền)
 ├── requirements.txt            # Danh sách thư viện Python
 ├── SKILL.md                    # Runbook điều khiển dành cho AI Agent
 ├── core/
 │   ├── config.py               # Cấu hình hệ thống, phát hiện GPU FFmpeg & Chrome
-│   ├── store.py                # SQLite WAL lưu tài khoản, sản phẩm, nhân vật, job SLL
-│   ├── muse_worker.py          # Multi-profile Chrome CDP worker, Keepalive 48h, hàng đợi slot
+│   ├── store.py                # SQLite WAL lưu tài khoản, sản phẩm, nhân vật, job SLL, tg_tasks
+│   ├── muse_worker.py          # Multi-profile Chrome CDP worker, Auto-Login OTP, Keepalive 48h
 │   ├── orchestrator.py         # Điều phối Anchor Cache, 3-tier prompt, retry & naming <id>_<nv>_v<ver>
-│   ├── post_processor.py       # FFmpeg 1-pass 1080p, playback_speed, slide góc, Postfully card, ASS karaoke
-│   ├── product_crawler.py      # Crawl sản phẩm theo Product ID (SPAI Auto HTTP + Catalog + CDP fallback)
-│   ├── template_registry.py    # Nạp 8 Video Templates, 16 ASS Subtitles, 252 OOTD, 24 Thumbnails
-│   └── mcp_server.py           # JSON-RPC 2.0 MCP Server (21 tools + resources)
-├── static/                     # Giao diện Web Dark Admin 7 tab (HTML/CSS/JS)
+│   ├── post_processor.py       # FFmpeg 1-pass 1080p, Seed-VC 44.1kHz, slide góc, Postfully card, ASS karaoke
+│   ├── product_crawler.py      # Crawl sản phẩm theo Product ID (SPAI Auto HTTP + Catalog + ChoCode API + CDP fallback)
+│   ├── tiktok_api.py           # Dual-Platform TikTok API SDK (KaloData KaloPilot + ChoCode 145 Endpoints + Web Vault)
+│   ├── telegram_bridge.py      # Cầu nối Telegram 2 chiều (`wait-batch`, `run-bot`, Reply-Thread links)
+│   ├── telegram_bot_handler.py # Bộ phân tích lệnh Slash + Tiếng Việt tự nhiên
+│   ├── telegram_orchestrator.py# Điều phối 2 pool Research (4 luồng) & Render (4 luồng) song song
+│   ├── schemas/                # OpenAPI 3.0 schema offline cho 145 endpoints ChoCode
+│   ├── template_registry.py    # Nạp toàn bộ Video Templates, 16 ASS Subtitles, 252 OOTD, 24 Thumbnails
+│   └── mcp_server.py           # JSON-RPC 2.0 MCP Server (37 tools + resources)
+├── scripts/
+│   ├── studio_guardian.py      # 0-Token Guardian thay thế AI cron (tiết kiệm token Antigravity)
+│   └── check_daumegym31.py     # Bộ quét video mới đa kênh theo dõi (watch_channels.json)
+├── tools/
+│   ├── seed_vc_unify_scenes.py # Wrapper Seed-VC 44.1kHz đồng nhất giọng giữa các phân cảnh
+│   └── install_seed_vc.bat     # Script cài đặt 1-click Seed-VC trên máy mới
+├── static/                     # Giao diện Web Dark Admin 8 tab (HTML/CSS/JS)
+├── .agents/skills/             # Skill & tài liệu tra cứu research-san-pham-tiktok-api
 ├── assets/characters/          # 9 ảnh chân dung KOC gốc (nv1..nv9)
-├── templates/                  # Toàn bộ kho Template từ Skill-Video-Veo
+├── templates/                  # Toàn bộ kho Template video thực chiến
 ├── data/
-│   └── repo_research_catalog.json  # Catalog 221 sản phẩm đồng bộ sẵn (DB & video xuất bị gitignore)
+│   ├── repo_research_catalog.json  # Catalog 221 sản phẩm mẫu (DB, cookies, API key & video bị gitignore)
+│   ├── tts_vietnamese_rules.md     # 19 tiêu chuẩn chuẩn hóa TTS, nhãn 100%, tỷ lệ 1:1, B-roll 3 tầng
+│   └── viral_comment_hooks_14.md   # Thư viện 14 mẫu & 6 công thức Comment Hook viral
 └── tests/                      # Bộ kiểm thử E2E (pytest)
 ```
 

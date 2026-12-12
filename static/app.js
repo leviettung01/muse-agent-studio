@@ -3,6 +3,7 @@ const STATE = {
   mcpToken: "",
   currentTab: "overview",
   tplSubTab: "video",
+  ttapiSubTab: "kalodata",
   mcpCfgTab: "json",
   jobMode: "single",
   accounts: [],
@@ -17,6 +18,11 @@ const STATE = {
   activeTplFile: "",
   openJobId: null,
   logCount: 0,
+  ttapiEndpoints: [],
+  ttapiEpTags: [],
+  ttapiActiveTag: "",
+  lastKaloMarkdown: "",
+  kaloPollTimer: null,
 };
 
 const TAB_TITLES = {
@@ -24,6 +30,7 @@ const TAB_TITLES = {
   accounts: "Quản Lý Tài Khoản Muse & Proxy",
   characters: "Kho Nhân Vật KOC (nv1–nv9)",
   products: "Sản Phẩm & Auto-Crawl Theo ID",
+  research: "Research TikTok API (KaloData + ChoCode 145 Endpoints)",
   templates: "Kho Template Skill-Video-Veo",
   jobs: "Hàng Chờ Sản Xuất Video SLL",
   agent: "API & Kết Nối AI Agent (MCP)",
@@ -78,12 +85,20 @@ function switchTab(tab) {
   document.querySelectorAll("#sidebar-nav .nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
   document.getElementById("topbar-title").textContent = TAB_TITLES[tab] || tab;
+  if (tab === "research") {
+    loadTikTokApiStatus(false);
+    switchTikTokSubTab(STATE.ttapiSubTab);
+  }
   if (tab === "templates") loadTemplateSubTab(STATE.tplSubTab);
-  if (tab === "agent") { loadAgentSettings(); loadMcpAudit(); }
+  if (tab === "agent") { loadAgentSettings(); loadMcpAudit(); loadTelegramTasks(); }
 }
 
 document.querySelectorAll("#sidebar-nav .nav-item").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+document.querySelectorAll("#ttapi-subtabs .subtab").forEach((btn) => {
+  btn.addEventListener("click", () => switchTikTokSubTab(btn.dataset.sub));
 });
 
 document.querySelectorAll("#tpl-subtabs .subtab").forEach((btn) => {
@@ -154,6 +169,10 @@ async function loadHealth() {
     document.getElementById("badge-prods").textContent = h.products_count;
     document.getElementById("badge-tpls").textContent = h.templates.video_templates;
     document.getElementById("badge-jobs").textContent = h.jobs_total;
+    if (h.tiktok_api && document.getElementById("badge-ttapi")) {
+      const ready = (h.tiktok_api.kalodata_configured ? 1 : 0) + (h.tiktok_api.chocode_configured ? 1 : 0);
+      document.getElementById("badge-ttapi").textContent = ready > 0 ? `${ready}/2` : String(h.tiktok_api.chocode_endpoints || 145);
+    }
   } catch (e) {
     document.getElementById("dot-server").className = "dot err";
   }
@@ -414,7 +433,8 @@ async function loadProducts() {
       <div class="prod-title">${esc(p.title || "(Không tiêu đề)")}</div>
       <div class="card-sub">${esc([p.price, p.sold_count ? "Đã bán: " + p.sold_count : "", p.shop_name].filter(Boolean).join(" · "))}</div>
       <div class="flex-row" style="margin-top:auto">
-        <button class="btn btn-primary btn-sm" style="flex:1" onclick="openCreateJobModal({product_id:'${esc(p.product_id)}'})">🎬 Tạo Video Từ SP Này</button>
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="openCreateJobModal({product_id:'${esc(p.product_id)}'})">🎬 Tạo Video</button>
+        <button class="btn btn-cyan btn-sm" onclick="jumpToChoCodeProduct('${esc(p.product_id)}')">🔎 Soi</button>
         <button class="btn btn-sm" onclick="copyText('${esc(p.product_id)}')">Copy ID</button>
         <button class="btn btn-danger btn-sm" onclick="deleteProduct('${esc(p.product_id)}')">✕</button>
       </div>
@@ -960,6 +980,49 @@ async function loadMcpAudit() {
   </tr>`).join("");
 }
 
+async function loadTelegramTasks() {
+  try {
+    const r = await api("/api/v1/telegram/tasks?limit=25");
+    const sub = r.subagents || {};
+    const rs = sub.research || { active_count: 0, max_workers: 4 };
+    const rd = sub.render || { active_count: 0, max_workers: 4 };
+    const pills = document.getElementById("tg-subagent-pills");
+    if (pills) {
+      pills.innerHTML = `
+        <span class="pill cyan mono">🔎 Research Subagent: ${rs.active_count}/${rs.max_workers} đang chạy</span>
+        <span class="pill green mono">🎬 Render Subagent: ${rd.active_count}/${rd.max_workers} đang chạy</span>`;
+    }
+    const tb = document.getElementById("tg-tasks-tbody");
+    if (!tb) return;
+    const rows = r.tasks || [];
+    if (!rows.length) {
+      tb.innerHTML = `<tr><td colspan="6" class="empty-state">Chưa có tác vụ Telegram Subagent nào.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = rows.map((t) => {
+      const aBadge = t.agent_type === "research" ? '<span class="pill cyan">🔎 Research</span>' : (t.agent_type === "render" ? '<span class="pill green">🎬 Render</span>' : '<span class="pill">⚙️ System</span>');
+      const pLink = t.parent_task_id ? `<div class="card-sub mono">↩ Reply từ ${esc(t.parent_task_id)}</div>` : "";
+      const canCancel = t.status === "running" || t.status === "queued";
+      return `<tr>
+        <td class="mono"><b>${esc(t.id)}</b>${pLink}</td>
+        <td>${aBadge}<div class="card-sub mono">${esc(t.intent || "")}</div></td>
+        <td style="max-width:260px">${esc((t.prompt_text || "").slice(0, 95))}</td>
+        <td>${statusPill(t.status)}</td>
+        <td style="max-width:240px;font-size:12px;color:var(--muted)">${esc((t.stage_msg || t.error || "").slice(0, 100))}</td>
+        <td>${canCancel ? `<button class="btn btn-danger btn-sm" onclick="cancelTelegramTask('${esc(t.id)}')">Hủy</button>` : "—"}</td>
+      </tr>`;
+    }).join("");
+  } catch {}
+}
+
+async function cancelTelegramTask(tid) {
+  try {
+    await api(`/api/v1/telegram/tasks/${encodeURIComponent(tid)}/cancel`, { method: "POST" });
+    toast(`Đã hủy tác vụ ${tid}`);
+    await loadTelegramTasks();
+  } catch (e) { toast(e.message, "err"); }
+}
+
 // ---------------- Live WebSocket Log Dock ----------------
 function connectLogWS() {
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
@@ -990,5 +1053,826 @@ function toggleLogDock() {
 
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+// ---------------- Research TikTok API (KaloData + ChoCode 145 Endpoints) ----------------
+function switchTikTokSubTab(sub) {
+  STATE.ttapiSubTab = sub;
+  document.querySelectorAll("#ttapi-subtabs .subtab").forEach((b) => b.classList.toggle("active", b.dataset.sub === sub));
+  document.querySelectorAll(".ttapi-panel").forEach((p) => { p.style.display = p.id === `ttapi-panel-${sub}` ? "block" : "none"; });
+  if (sub === "kalodata") loadTikTokHistory();
+  if (sub === "video") loadResearchDownloads();
+  if (sub === "endpoints" && !STATE.ttapiEndpoints.length) loadChoCodeEndpoints();
+}
+
+function jumpToChoCodeProduct(pid, action = "affiliate_info") {
+  switchTab("research");
+  switchTikTokSubTab("product");
+  document.getElementById("cho-prod-id").value = pid || "";
+  document.getElementById("cho-prod-action").value = action;
+}
+
+function jumpToChoCodeVideo(awemeId, action = "download") {
+  switchTab("research");
+  switchTikTokSubTab("video");
+  document.getElementById("cho-vid-id").value = awemeId || "";
+  document.getElementById("cho-vid-action").value = action;
+}
+
+async function loadTikTokApiStatus(checkHealth = false) {
+  try {
+    const r = await api(`/api/v1/tiktok-api/status?check_health=${checkHealth ? "true" : "false"}`);
+    const k = r.kalodata || {};
+    const c = r.chocode || {};
+
+    const kPill = document.getElementById("ttapi-kalo-pill");
+    if (k.configured) {
+      kPill.className = "pill green mono";
+      kPill.textContent = `KaloData: OK (${k.token_preview})${k.trial_mode ? " · Trial" : ""}`;
+    } else {
+      kPill.className = "pill amber";
+      kPill.textContent = "KaloData: Chưa có Token";
+    }
+    if (k.last_task_id && !document.getElementById("kalo-task-id").value) {
+      document.getElementById("kalo-task-id").value = k.last_task_id;
+    }
+    document.getElementById("kalo-trial-mode").checked = k.trial_mode !== false;
+    document.getElementById("mk-kalo-trial").checked = k.trial_mode !== false;
+
+    const cPill = document.getElementById("ttapi-cho-pill");
+    if (c.configured) {
+      cPill.className = c.health_ok === false ? "pill red mono" : "pill green mono";
+      cPill.textContent = `ChoCode: ${c.health_ok === false ? "Lỗi Health" : "OK"} (${c.key_preview})`;
+    } else {
+      cPill.className = "pill amber";
+      cPill.textContent = "ChoCode: Chưa có API Key";
+    }
+    document.getElementById("ttapi-ep-pill").textContent = `${c.endpoints_count || 145} Endpoints`;
+    updateQuotaPill(c.quota_remaining);
+    STATE.webVaultUrl = r.web_vault_capture_url || "";
+    const wPill = document.getElementById("ttapi-web-pill");
+    if (wPill) {
+      if (STATE.webVaultUrl) {
+        wPill.className = "pill green mono";
+        wPill.textContent = `Kho Web: OK (${STATE.webVaultUrl.split("/c/").pop()})`;
+      } else {
+        wPill.className = "pill";
+        wPill.textContent = "Kho Web: Chưa gắn";
+      }
+    }
+    if (checkHealth) {
+      if (c.health_ok) toast(`ChoCode Health OK! Quota còn lại: ${c.quota_remaining ?? "—"}`);
+      else if (c.health_error) toast(`ChoCode Health lỗi: ${c.health_error}`, "err");
+      else toast("Đã cập nhật trạng thái khóa TikTok API.");
+    }
+  } catch (e) {
+    if (checkHealth) toast(e.message, "err");
+  }
+}
+
+function updateQuotaPill(q) {
+  const qPill = document.getElementById("ttapi-quota-pill");
+  if (!qPill) return;
+  if (q !== null && q !== undefined && String(q) !== "") {
+    qPill.className = "pill green mono";
+    qPill.textContent = `Quota ChoCode còn: ${q}`;
+  } else {
+    qPill.className = "pill";
+    qPill.textContent = "Quota: —";
+  }
+}
+
+function openTikTokKeysModal() {
+  document.getElementById("mk-kalo-token").value = "";
+  document.getElementById("mk-cho-key").value = "";
+  document.getElementById("mk-web-url").value = STATE.webVaultUrl || "";
+  openModal("modal-ttapi-keys");
+}
+
+async function saveTikTokKeys() {
+  try {
+    const payload = {
+      kalodata_trial_mode: document.getElementById("mk-kalo-trial").checked,
+      web_vault_capture_url: document.getElementById("mk-web-url").value.trim(),
+      verify: true,
+    };
+    const kt = document.getElementById("mk-kalo-token").value.trim();
+    const ck = document.getElementById("mk-cho-key").value.trim();
+    if (kt) payload.kalodata_token = kt;
+    if (ck) payload.chocode_api_key = ck;
+    const r = await api("/api/v1/tiktok-api/keys", { method: "POST", body: JSON.stringify(payload) });
+    closeModal("modal-ttapi-keys");
+    toast("Đã lưu & đồng bộ khóa TikTok API + Kho Web!");
+    await loadTikTokApiStatus(false);
+    await loadHealth();
+    if (r.chocode && r.chocode.quota_remaining) updateQuotaPill(r.chocode.quota_remaining);
+  } catch (e) {
+    toast(e.message, "err");
+  }
+}
+
+function fillKaloPreset(txt) {
+  document.getElementById("kalo-query").value = txt;
+}
+
+function renderSimpleMarkdown(md) {
+  const safe = esc(md || "");
+  const lines = safe.split(/\r?\n/);
+  const out = [];
+  let inList = false;
+  let inTable = false;
+
+  const fmtInline = (s) => s
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\*([^*]+)\*/g, "<i>$1</i>");
+
+  const closeBlocks = () => {
+    if (inList) { out.push("</ul>"); inList = false; }
+    if (inTable) { out.push("</tbody></table></div>"); inTable = false; }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const t = raw.trim();
+    if (!t) { closeBlocks(); continue; }
+    if (/^---+$/.test(t)) { closeBlocks(); out.push("<hr style='border:none;border-top:1px solid var(--border);margin:10px 0' />"); continue; }
+
+    // Markdown table
+    if (t.startsWith("|") && t.endsWith("|")) {
+      const cells = t.slice(1, -1).split("|").map((c) => c.trim());
+      if (cells.every((c) => /^:?-+:?$/.test(c))) continue;
+      if (!inTable) {
+        if (inList) { out.push("</ul>"); inList = false; }
+        const nextT = (lines[i + 1] || "").trim();
+        const hasSep = nextT.startsWith("|") && nextT.includes("---");
+        out.push("<div class='table-wrap'><table>");
+        if (hasSep) {
+          out.push("<thead><tr>" + cells.map((c) => `<th>${fmtInline(c)}</th>`).join("") + "</tr></thead><tbody>");
+        } else {
+          out.push("<tbody><tr>" + cells.map((c) => `<td>${fmtInline(c)}</td>`).join("") + "</tr>");
+        }
+        inTable = true;
+      } else {
+        out.push("<tr>" + cells.map((c) => `<td>${fmtInline(c)}</td>`).join("") + "</tr>");
+      }
+      continue;
+    }
+    if (inTable) { out.push("</tbody></table></div>"); inTable = false; }
+
+    const hm = t.match(/^(#{1,4})\s+(.+)$/);
+    if (hm) {
+      closeBlocks();
+      const lvl = hm[1].length;
+      out.push(`<h${lvl}>${fmtInline(hm[2])}</h${lvl}>`);
+      continue;
+    }
+    const lm = t.match(/^[-*•]\s+(.+)$/) || t.match(/^\d+\.\s+(.+)$/);
+    if (lm) {
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push(`<li>${fmtInline(lm[1])}</li>`);
+      continue;
+    }
+    closeBlocks();
+    out.push(`<p style="margin:6px 0">${fmtInline(t)}</p>`);
+  }
+  closeBlocks();
+  return out.join("\n");
+}
+
+function renderKaloResult(res) {
+  if (res.task_id) document.getElementById("kalo-task-id").value = res.task_id;
+  const md = res.markdown || res.report || res.text || "";
+  STATE.lastKaloMarkdown = md;
+  document.getElementById("kalo-result-wrap").style.display = md ? "block" : "none";
+  document.getElementById("kalo-result-md").innerHTML = renderSimpleMarkdown(md);
+
+  const ext = res.extracted_ids || {};
+  const pids = ext.product_ids || [];
+  const vids = ext.video_ids || [];
+  const bar = document.getElementById("kalo-extracted-bar");
+  if (pids.length || vids.length) {
+    bar.style.display = "block";
+    const pHtml = pids.map((pid) => `
+      <span class="id-chip">
+        <span class="mono" style="color:#34d399">SP ${esc(pid)}</span>
+        <button class="btn btn-cyan btn-sm" onclick="jumpToChoCodeProduct('${esc(pid)}')">Soi</button>
+        <button class="btn btn-sm" onclick="crawlFromResearch('${esc(pid)}','auto')">Crawl</button>
+        <button class="btn btn-primary btn-sm" onclick="openCreateJobFromResearch('${esc(pid)}')">Video</button>
+      </span>`).join("");
+    const vHtml = vids.slice(0, 8).map((vid) => `
+      <span class="id-chip">
+        <span class="mono" style="color:#7dd3fc">VID ${esc(vid)}</span>
+        <button class="btn btn-amber btn-sm" onclick="quickDownloadVideo('${esc(vid)}')">⬇ MP4</button>
+      </span>`).join("");
+    bar.innerHTML = `<div class="label">Phát hiện nhanh từ báo cáo (${pids.length} Product ID · ${vids.length} Video ID):</div><div class="flex-row">${pHtml}${vHtml}</div>`;
+  } else {
+    bar.style.display = "none";
+  }
+}
+
+async function runKaloDataAsk() {
+  const query = document.getElementById("kalo-query").value.trim();
+  if (!query) { toast("Hãy nhập câu hỏi phân tích cho KaloData.", "err"); return; }
+  if (STATE.kaloPollTimer) { clearInterval(STATE.kaloPollTimer); STATE.kaloPollTimer = null; }
+
+  const btn = document.getElementById("btn-kalo-ask");
+  const stEl = document.getElementById("kalo-status-msg");
+  btn.disabled = true;
+  btn.textContent = "⏳ Đang gửi KaloPilot...";
+  stEl.textContent = "Đang gửi truy vấn lên KaloData KaloPilot AI...";
+
+  try {
+    const sub = await api("/api/v1/tiktok-api/kalodata/submit", {
+      method: "POST",
+      body: JSON.stringify({
+        query,
+        task_id: document.getElementById("kalo-task-id").value.trim() || undefined,
+        trial_mode: document.getElementById("kalo-trial-mode").checked,
+      }),
+    });
+    let activeTaskId = sub.task_id;
+    document.getElementById("kalo-task-id").value = activeTaskId;
+    const t0 = Date.now();
+    stEl.textContent = `Đã gửi thành công (task_id: ${activeTaskId}). Đang chờ KaloPilot phân tích dữ liệu...`;
+    loadTikTokHistory();
+
+    let attempts = 0;
+    const pollOnce = async () => {
+      attempts += 1;
+      const elapsed = Math.round((Date.now() - t0) / 1000);
+      try {
+        const res = await api(`/api/v1/tiktok-api/kalodata/result?task_id=${encodeURIComponent(activeTaskId)}&wait=false&auto_retry_trial=true`);
+        if (res.retried_trial && res.task_id) {
+          activeTaskId = res.task_id;
+          document.getElementById("kalo-task-id").value = activeTaskId;
+          stEl.textContent = `⚡ ${res.message} (${elapsed}s)`;
+          return;
+        }
+        if (res.status === "running" || res.status === "submitted") {
+          stEl.textContent = `⏳ KaloPilot đang phân tích (task_id: ${activeTaskId} · ${elapsed}s)...`;
+          if (elapsed > 240) {
+            clearInterval(STATE.kaloPollTimer); STATE.kaloPollTimer = null;
+            btn.disabled = false; btn.textContent = "🚀 Gửi KaloPilot & Chờ Báo Cáo";
+            stEl.textContent = `Quá 240s vẫn đang chạy — bạn có thể bấm "Kiểm tra Task ID" sau ít giây.`;
+          }
+          return;
+        }
+        clearInterval(STATE.kaloPollTimer); STATE.kaloPollTimer = null;
+        btn.disabled = false; btn.textContent = "🚀 Gửi KaloPilot & Chờ Báo Cáo";
+        renderKaloResult(res);
+        stEl.textContent = res.status === "completed"
+          ? `✅ Hoàn tất trong ${elapsed}s · task_id: ${res.task_id}${res.credits_consumed != null ? " · credits: " + res.credits_consumed : ""}`
+          : `⚠️ Trạng thái: ${res.status}`;
+        toast(res.status === "completed" ? "KaloData đã trả về báo cáo!" : `KaloData: ${res.status}`, res.status === "completed" ? "ok" : "err");
+        loadTikTokHistory();
+      } catch (err) {
+        clearInterval(STATE.kaloPollTimer); STATE.kaloPollTimer = null;
+        btn.disabled = false; btn.textContent = "🚀 Gửi KaloPilot & Chờ Báo Cáo";
+        stEl.textContent = `Lỗi kiểm tra kết quả: ${err.message}`;
+        toast(err.message, "err");
+      }
+    };
+
+    STATE.kaloPollTimer = setInterval(pollOnce, 6000);
+    setTimeout(pollOnce, 7000);
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = "🚀 Gửi KaloPilot & Chờ Báo Cáo";
+    stEl.textContent = `Lỗi: ${e.message}`;
+    toast(e.message, "err");
+  }
+}
+
+async function checkKaloDataResult() {
+  const tid = document.getElementById("kalo-task-id").value.trim();
+  try {
+    const res = await api(`/api/v1/tiktok-api/kalodata/result?task_id=${encodeURIComponent(tid)}&wait=false`);
+    renderKaloResult(res);
+    document.getElementById("kalo-status-msg").textContent = `Trạng thái: ${res.status} · task_id: ${res.task_id}`;
+    loadTikTokHistory();
+  } catch (e) {
+    toast(e.message, "err");
+  }
+}
+
+async function loadTikTokHistory() {
+  try {
+    const r = await api("/api/v1/tiktok-api/history?platform=kalodata&limit=20");
+    const box = document.getElementById("kalo-history-list");
+    const items = r.items || [];
+    if (!items.length) {
+      box.className = "empty-state";
+      box.innerHTML = "Chưa có lịch sử truy vấn KaloData.";
+      return;
+    }
+    box.className = "";
+    box.innerHTML = items.map((it) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="cursor:pointer;flex:1" onclick="openHistoryItem('${esc(it.id)}')">
+          <div><b>${esc((it.query || "").slice(0, 110))}</b></div>
+          <div class="card-sub mono">${esc(it.task_id || it.id)} · ${esc(it.status)}${it.meta_info ? " · " + esc(it.meta_info) : ""}</div>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-cyan btn-sm" onclick="openHistoryItem('${esc(it.id)}')">Xem</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteHistoryItem('${esc(it.id)}')">✕</button>
+        </div>
+      </div>`).join("");
+  } catch {}
+}
+
+async function openHistoryItem(rid) {
+  try {
+    const it = await api(`/api/v1/tiktok-api/history/${encodeURIComponent(rid)}`);
+    if (it.query) document.getElementById("kalo-query").value = it.query;
+    if (it.payload) renderKaloResult({ ...it.payload, task_id: it.task_id || it.payload.task_id });
+    toast("Đã nạp lại báo cáo từ lịch sử!");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+async function deleteHistoryItem(rid) {
+  await api(`/api/v1/tiktok-api/history/${encodeURIComponent(rid)}`, { method: "DELETE" });
+  await loadTikTokHistory();
+}
+
+// Smart extractor for ChoCode product/search/creator payloads so user gets instant 1-click actions
+function collectChoCodeEntities(data) {
+  const products = [];
+  const videos = [];
+  const reviews = [];
+  const seenP = new Set();
+  const seenV = new Set();
+
+  const walk = (o, d = 0) => {
+    if (!o || typeof o !== "object" || d > 8) return;
+    if (Array.isArray(o)) {
+      o.slice(0, 40).forEach((x) => walk(x, d + 1));
+      return;
+    }
+    const pid = o.product_id ? String(o.product_id) : "";
+    if (pid && /^\d{12,25}$/.test(pid) && !seenP.has(pid) && (o.title || o.product_name || o.commission_rate || o.price || o.sale_price || o.seo_url)) {
+      seenP.add(pid);
+      products.push({
+        product_id: pid,
+        title: o.title || o.product_name || "",
+        price: typeof o.price === "object" ? (o.price?.format_price || o.price?.real_price || o.price?.sale_price || "") : (o.sale_price || o.format_price || o.price || ""),
+        commission: o.commission_rate ?? o.estimated_commission ?? "",
+        shop: o.shop_name || o.seller_name || (o.seller && o.seller.name) || "",
+      });
+    }
+    const aid = o.aweme_id ? String(o.aweme_id) : ((o.id && /^7\d{16,20}$/.test(String(o.id))) ? String(o.id) : "");
+    if (aid && /^\d{15,22}$/.test(aid) && !seenV.has(aid) && (o.desc !== undefined || o.no_watermark_play_url || o.no_watermark_url || o.play_url || o.statistics || o.stats || o.video)) {
+      seenV.add(aid);
+      const st = o.statistics || o.stats || {};
+      videos.push({
+        aweme_id: aid,
+        desc: o.desc || o.title || "",
+        author: (o.author && (o.author.unique_id || o.author.nickname)) || o.creator || o.username || "",
+        plays: st.play_count ?? o.play_count ?? "",
+        likes: st.digg_count ?? o.digg_count ?? "",
+        play_url: o.no_watermark_play_url || o.no_watermark_url || o.play_url || "",
+      });
+    }
+    if ((o.review_text || o.content || o.text) && (o.rating || o.review_rating || o.sku_specification) && reviews.length < 15) {
+      reviews.push({
+        rating: o.rating || o.review_rating || "",
+        sku: o.sku_specification || o.sku_name || "",
+        text: String(o.review_text || o.content || o.text || "").slice(0, 260),
+      });
+    }
+    Object.values(o).forEach((v) => { if (v && typeof v === "object") walk(v, d + 1); });
+  };
+  walk(data, 0);
+  return { products: products.slice(0, 20), videos: videos.slice(0, 20), reviews };
+}
+
+function renderChoCodeEntitiesHtml(data, fallbackPid = "") {
+  const { products, videos, reviews } = collectChoCodeEntities(data);
+  const parts = [];
+  if (products.length) {
+    parts.push(`<div class="label">Sản phẩm phát hiện (${products.length}):</div>
+      <div class="tpl-grid" style="margin-bottom:12px">${products.map((p) => `
+        <div class="card" style="background:#0c121d;padding:12px">
+          <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+            <span class="pill green mono">${esc(p.product_id)}</span>
+            ${p.commission !== "" ? `<span class="pill amber">HH: ${esc(p.commission)}</span>` : ""}
+          </div>
+          <div style="font-weight:600;font-size:13px;margin-bottom:4px">${esc(p.title || "(Không tiêu đề)")}</div>
+          <div class="card-sub" style="margin-bottom:8px">${esc([p.price, p.shop].filter(Boolean).join(" · "))}</div>
+          <div class="flex-row">
+            <button class="btn btn-cyan btn-sm" onclick="jumpToChoCodeProduct('${esc(p.product_id)}')">🔎 Soi</button>
+            <button class="btn btn-sm" onclick="crawlFromResearch('${esc(p.product_id)}','auto')">🛍️ Crawl Kho</button>
+            <button class="btn btn-primary btn-sm" onclick="openCreateJobFromResearch('${esc(p.product_id)}')">🎬 Video</button>
+          </div>
+        </div>`).join("")}</div>`);
+  }
+  if (reviews.length) {
+    parts.push(`<div class="label">Đánh giá khách mua (${reviews.length} mẫu đầu):</div>
+      <div class="card" style="background:#0c121d;margin-bottom:12px;max-height:260px;overflow-y:auto">${reviews.map((rv) => `
+        <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px">
+          <span class="pill amber">${esc(rv.rating)}★</span>
+          ${rv.sku ? `<span class="pill" style="margin-left:4px">${esc(rv.sku)}</span>` : ""}
+          <div style="margin-top:4px;color:#e2e8f0">${esc(rv.text)}</div>
+        </div>`).join("")}</div>`);
+  }
+  if (videos.length) {
+    parts.push(`<div class="label">Video TikTok phát hiện (${videos.length}):</div>
+      <div class="tpl-grid" style="margin-bottom:12px">${videos.map((v) => `
+        <div class="card" style="background:#0c121d;padding:12px">
+          <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+            <span class="pill cyan mono">${esc(v.aweme_id)}</span>
+            ${v.plays !== "" ? `<span class="pill">▶ ${esc(v.plays)}</span>` : ""}
+          </div>
+          <div style="font-size:12.5px;margin-bottom:6px;color:#e2e8f0">${esc((v.desc || "(Không mô tả)").slice(0, 120))}</div>
+          ${v.author ? `<div class="card-sub" style="margin-bottom:8px">@${esc(v.author)}</div>` : ""}
+          <div class="flex-row">
+            <button class="btn btn-primary btn-sm" onclick="quickDownloadVideo('${esc(v.aweme_id)}','${esc(fallbackPid)}')">⬇ Tải MP4 Không Logo</button>
+            <button class="btn btn-sm" onclick="jumpToChoCodeVideo('${esc(v.aweme_id)}','detail')">Chi tiết</button>
+          </div>
+        </div>`).join("")}</div>`);
+  }
+  return parts.join("");
+}
+
+async function runChoCodeProduct() {
+  const pid = document.getElementById("cho-prod-id").value.trim();
+  if (!pid) { toast("Cần nhập Product ID TikTok Shop.", "err"); return; }
+  const btn = document.getElementById("btn-cho-prod");
+  btn.disabled = true; btn.textContent = "⏳ Đang truy xuất...";
+  try {
+    const action = document.getElementById("cho-prod-action").value;
+    const r = await api("/api/v1/tiktok-api/chocode/product", {
+      method: "POST",
+      body: JSON.stringify({
+        product_id: pid,
+        action,
+        seller_id: document.getElementById("cho-prod-seller").value.trim() || undefined,
+        keyword: document.getElementById("cho-prod-kw").value.trim() || undefined,
+        count: parseInt(document.getElementById("cho-prod-count").value, 10) || 20,
+      }),
+    });
+    updateQuotaPill(r.quota_remaining);
+    document.getElementById("cho-prod-summary").innerHTML = renderChoCodeEntitiesHtml(r.data, pid);
+    document.getElementById("cho-prod-json").textContent = JSON.stringify(r.data, null, 2);
+    document.getElementById("cho-prod-json-wrap").style.display = "block";
+    toast(`Đã truy xuất ChoCode (${action}) cho SP ${pid}!`);
+  } catch (e) {
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "🔍 Soi Sản Phẩm Ngay";
+  }
+}
+
+async function runChoCodeSearch() {
+  const kw = document.getElementById("cho-search-kw").value.trim();
+  if (!kw) { toast("Hãy nhập từ khóa tìm kiếm.", "err"); return; }
+  const btn = document.getElementById("btn-cho-search");
+  btn.disabled = true; btn.textContent = "⏳ Đang tìm...";
+  try {
+    const r = await api("/api/v1/tiktok-api/chocode/search", {
+      method: "POST",
+      body: JSON.stringify({
+        keyword: kw,
+        type: document.getElementById("cho-search-type").value,
+        count: parseInt(document.getElementById("cho-search-count").value, 10) || 20,
+      }),
+    });
+    updateQuotaPill(r.quota_remaining);
+    document.getElementById("cho-search-cards").innerHTML = renderChoCodeEntitiesHtml(r.data);
+    document.getElementById("cho-search-json").textContent = JSON.stringify(r.data, null, 2);
+    document.getElementById("cho-search-json-wrap").style.display = "block";
+    toast(`Tìm kiếm xong (${r.type})!`);
+  } catch (e) {
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "🔎 Tìm Kiếm Ngay";
+  }
+}
+
+async function runCreatorScanAndCrawl() {
+  const user = document.getElementById("cho-creator-user").value.trim();
+  if (!user) { toast("Hãy nhập @username của Creator.", "err"); return; }
+  const btn = document.getElementById("btn-cho-scan-crawl");
+  btn.disabled = true; btn.textContent = "⏳ Đang quét & crawl 2 kho...";
+  try {
+    const r = await api("/api/v1/tiktok-api/scan-creator", {
+      method: "POST",
+      body: JSON.stringify({
+        username: user,
+        limit: parseInt(document.getElementById("cho-creator-limit").value, 10) || 20,
+        days: parseInt(document.getElementById("cho-creator-days").value, 10) || 0,
+        sort_by: "views",
+        crawl_local: true,
+        sync_web: document.getElementById("cho-scan-web").checked,
+      }),
+    });
+    updateQuotaPill(r.quota_remaining);
+    const prods = r.unique_products || [];
+    const pidsText = (r.product_ids || []).join("\n");
+    STATE.lastScannedPidsText = pidsText;
+    const prodCards = prods.map((p, idx) => `
+      <div class="card" style="background:#0c121d;padding:12px">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+          <span class="pill green mono">#${idx + 1} · ${esc(p.product_id)}</span>
+          <span class="pill ${p.local_ok ? "green" : "red"}">Tool ${p.local_ok ? "✓" : "✕"}</span>
+          <span class="pill ${p.web_ok ? "cyan" : ""}">Web ${p.web_ok ? "✓" : "—"}</span>
+        </div>
+        <div style="font-weight:600;font-size:13px;margin-bottom:4px">${esc(p.title || "(Không tiêu đề)")}</div>
+        <div class="card-sub" style="margin-bottom:8px">${p.video_count} vid · Tổng ${p.total_views.toLocaleString()} view${p.price ? " · " + esc(p.price) : ""}</div>
+        <div class="flex-row">
+          <button class="btn btn-primary btn-sm" onclick="openCreateJobFromResearch('${esc(p.product_id)}')">🎬 Tạo Video</button>
+          <button class="btn btn-cyan btn-sm" onclick="jumpToChoCodeProduct('${esc(p.product_id)}')">🔎 Soi</button>
+          <a class="btn btn-sm" href="${esc(p.pdp_url)}" target="_blank" rel="noopener">🔗 Link SP</a>
+        </div>
+      </div>`).join("");
+    const pidStrip = pidsText ? `
+      <div class="card" style="background:#0c121d;margin-bottom:12px">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+          <b>📋 Danh sách ${prods.length} Product ID đã crawl về 2 kho (@${esc(r.username)})</b>
+          <div class="flex-row">
+            <button class="btn btn-sm" onclick="copyText(STATE.lastScannedPidsText || '')">📋 Copy List ID</button>
+            <button class="btn btn-primary btn-sm" onclick="openBatchJobFromPids(STATE.lastScannedPidsText || '')">🎬 Tạo Video SLL Tất Cả</button>
+          </div>
+        </div>
+        <pre class="code-box">${esc(pidsText)}</pre>
+      </div>` : "";
+    const vidHtml = renderChoCodeEntitiesHtml({ videos: r.videos });
+    document.getElementById("cho-creator-cards").innerHTML = `${pidStrip}<div class="tpl-grid" style="margin-bottom:12px">${prodCards}</div>${vidHtml}`;
+    document.getElementById("cho-creator-json").textContent = JSON.stringify(r, null, 2);
+    document.getElementById("cho-creator-json-wrap").style.display = "block";
+    toast(`✅ Quét @${r.username}: ${r.returned_videos_count} video · ${prods.length} SP đã crawl về 2 kho!`);
+    await loadProducts();
+    await loadHealth();
+  } catch (e) {
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "⚡ Quét Top View + Crawl SP Về 2 Kho (Tool + Web)";
+  }
+}
+
+function openBatchJobFromPids(pidsText) {
+  openCreateJobModal({});
+  setJobMode("batch");
+  document.getElementById("cj-batch-pids").value = pidsText || "";
+}
+
+async function runChoCodeCreator() {
+  const user = document.getElementById("cho-creator-user").value.trim();
+  if (!user) { toast("Hãy nhập @username của Creator.", "err"); return; }
+  const btn = document.getElementById("btn-cho-creator");
+  btn.disabled = true; btn.textContent = "⏳ Đang quét...";
+  try {
+    const r = await api("/api/v1/tiktok-api/chocode/creator", {
+      method: "POST",
+      body: JSON.stringify({
+        username: user,
+        mode: document.getElementById("cho-creator-mode").value,
+        limit: parseInt(document.getElementById("cho-creator-limit").value, 10) || 20,
+      }),
+    });
+    updateQuotaPill(r.quota_remaining);
+    document.getElementById("cho-creator-cards").innerHTML = renderChoCodeEntitiesHtml(r.data);
+    document.getElementById("cho-creator-json").textContent = JSON.stringify(r.data, null, 2);
+    document.getElementById("cho-creator-json-wrap").style.display = "block";
+    toast(`Đã quét kênh @${r.username} (${r.mode})!`);
+  } catch (e) {
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "👤 Quét Kênh Ngay";
+  }
+}
+
+async function runChoCodeVideo() {
+  const aid = document.getElementById("cho-vid-id").value.trim();
+  if (!aid) { toast("Hãy nhập aweme_id hoặc link video TikTok.", "err"); return; }
+  const action = document.getElementById("cho-vid-action").value;
+  const btn = document.getElementById("btn-cho-vid");
+  btn.disabled = true; btn.textContent = "⏳ Đang xử lý...";
+  try {
+    const r = await api("/api/v1/tiktok-api/chocode/video", {
+      method: "POST",
+      body: JSON.stringify({ aweme_id: aid, action }),
+    });
+    updateQuotaPill(r.quota_remaining);
+    const out = r.result || {};
+    const box = document.getElementById("cho-vid-result");
+    if (action === "download" && out.saved_to) {
+      box.innerHTML = `
+        <div class="card" style="background:#0c121d">
+          <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+            <span class="pill green mono">✅ Đã tải: ${esc(out.filename)} (${out.size_mb} MB)</span>
+            <div class="flex-row">
+              <button class="btn btn-sm" onclick="copyText('${esc(out.saved_to).replace(/\\/g, "\\\\")}')">Copy Path</button>
+              <a class="btn btn-cyan btn-sm" href="${fileUrl(out.saved_to)}" download>⬇ Lưu Về Máy</a>
+            </div>
+          </div>
+          <video controls style="width:100%;max-height:360px;border-radius:8px;background:#000" src="${fileUrl(out.saved_to)}"></video>
+        </div>`;
+      toast(`Đã tải video không logo (${out.size_mb} MB)!`);
+      await loadResearchDownloads();
+    } else {
+      const ent = renderChoCodeEntitiesHtml(out);
+      box.innerHTML = `${ent}<pre class="code-box" style="max-height:420px;overflow:auto">${esc(JSON.stringify(out, null, 2))}</pre>`;
+      toast(`Hoàn tất (${action})!`);
+    }
+  } catch (e) {
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "▶ Thực Thi";
+  }
+}
+
+async function quickDownloadVideo(awemeId, prefix = "") {
+  toast(`Đang tải video không logo ${awemeId}...`);
+  try {
+    const r = await api("/api/v1/tiktok-api/chocode/video", {
+      method: "POST",
+      body: JSON.stringify({ aweme_id: awemeId, action: "download", prefix }),
+    });
+    updateQuotaPill(r.quota_remaining);
+    toast(`✅ Đã tải ${r.result.filename} (${r.result.size_mb} MB) vào Kho MP4!`);
+    await loadResearchDownloads();
+  } catch (e) {
+    toast(e.message, "err");
+  }
+}
+
+async function loadResearchDownloads() {
+  try {
+    const r = await api("/api/v1/tiktok-api/downloads");
+    const items = r.downloads || [];
+    document.getElementById("dl-count").textContent = items.length;
+    const grid = document.getElementById("ttapi-downloads-grid");
+    if (!items.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Chưa có video MP4 không logo nào trong <span class="mono">data/research_downloads/</span>.</div>`;
+      return;
+    }
+    grid.innerHTML = items.map((d) => `
+      <div class="card" style="background:#0c121d;padding:11px;display:flex;flex-direction:column;gap:8px">
+        <div class="flex-row" style="justify-content:space-between">
+          <span class="mono" style="font-size:12px;font-weight:600;word-break:break-all">${esc(d.filename)}</span>
+          <span class="pill cyan mono">${d.size_mb} MB</span>
+        </div>
+        <video controls preload="metadata" style="width:100%;max-height:240px;border-radius:7px;background:#000" src="${fileUrl(d.path)}"></video>
+        <div class="flex-row" style="margin-top:auto">
+          <a class="btn btn-cyan btn-sm" style="flex:1" href="${fileUrl(d.path)}" download>⬇ Tải MP4</a>
+          <button class="btn btn-sm" onclick="copyText('${esc(d.path).replace(/\\/g, "\\\\")}')">Copy Path</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteResearchDownloadItem('${esc(d.filename)}')">✕</button>
+        </div>
+      </div>`).join("");
+  } catch {}
+}
+
+async function deleteResearchDownloadItem(filename) {
+  if (!confirm(`Xóa file ${filename}?`)) return;
+  await api(`/api/v1/tiktok-api/downloads/${encodeURIComponent(filename)}`, { method: "DELETE" });
+  toast("Đã xóa file video.");
+  await loadResearchDownloads();
+}
+
+async function crawlFromResearch(pid, method = "auto") {
+  if (!pid) { toast("Thiếu Product ID.", "err"); return; }
+  toast(`Đang crawl SP ${pid} (${method}) vào kho Muse...`);
+  try {
+    const r = await api("/api/v1/products/crawl", {
+      method: "POST",
+      body: JSON.stringify({ product_input: pid, method }),
+    });
+    if (r.ok) {
+      toast(`✅ Đã lưu SP '${(r.product.title || pid).slice(0, 45)}' (${(r.product.images || []).length} ảnh) vào Kho!`);
+      await loadProducts();
+      await loadHealth();
+    } else {
+      toast(r.product?.message || "Cần xác minh trình duyệt.", "err");
+    }
+  } catch (e) {
+    toast(e.message, "err");
+  }
+}
+
+function openCreateJobFromResearch(pid) {
+  if (!pid) { toast("Thiếu Product ID.", "err"); return; }
+  openCreateJobModal({ product_id: pid });
+}
+
+// 145 Endpoints Explorer (Offline OpenAPI, 0 Quota)
+async function loadChoCodeEndpoints() {
+  try {
+    const r = await api("/api/v1/tiktok-api/chocode/endpoints");
+    STATE.ttapiEndpoints = r.endpoints || [];
+    STATE.ttapiEpTags = r.tags || [];
+    renderEndpointTagChips();
+    filterChoCodeEndpoints();
+  } catch (e) {
+    toast(e.message, "err");
+  }
+}
+
+function renderEndpointTagChips() {
+  const box = document.getElementById("ep-tag-chips");
+  const total = STATE.ttapiEndpoints.length;
+  const allBtn = `<button class="chip-btn ${!STATE.ttapiActiveTag ? "active" : ""}" onclick="selectEndpointTag('')">Tất cả (${total})</button>`;
+  const tagBtns = STATE.ttapiEpTags.map((t) =>
+    `<button class="chip-btn ${STATE.ttapiActiveTag === t.tag ? "active" : ""}" onclick="selectEndpointTag('${esc(t.tag)}')">${esc(t.tag)} (${t.count})</button>`
+  ).join("");
+  box.innerHTML = allBtn + tagBtns;
+}
+
+function selectEndpointTag(tag) {
+  STATE.ttapiActiveTag = tag;
+  renderEndpointTagChips();
+  filterChoCodeEndpoints();
+}
+
+function filterChoCodeEndpoints() {
+  const kw = (document.getElementById("ep-search-kw")?.value || "").trim().toLowerCase();
+  const list = STATE.ttapiEndpoints.filter((ep) => {
+    if (STATE.ttapiActiveTag && !(ep.tags || []).includes(STATE.ttapiActiveTag)) return false;
+    if (kw && !ep.path.toLowerCase().includes(kw) && !ep.summary.toLowerCase().includes(kw) && !ep.description.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  const box = document.getElementById("ep-list-box");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty-state">Không tìm thấy endpoint phù hợp.</div>`;
+    return;
+  }
+  box.innerHTML = list.map((ep) => `
+    <div class="ep-item" onclick="selectEndpointForCall('${esc(ep.name)}', this)">
+      <div class="flex-row" style="justify-content:space-between;margin-bottom:3px">
+        <span class="mono" style="font-size:12.5px;font-weight:600;color:#e2e8f0">${esc(ep.name)}</span>
+        <span class="pill ${ep.method === "POST" ? "amber" : "cyan"} mono">${esc(ep.method)}</span>
+      </div>
+      <div class="card-sub">${esc(ep.summary || ep.path)}</div>
+    </div>`).join("");
+}
+
+async function selectEndpointForCall(epName, el) {
+  document.querySelectorAll("#ep-list-box .ep-item").forEach((x) => x.classList.remove("active"));
+  if (el) el.classList.add("active");
+  try {
+    const r = await api(`/api/v1/tiktok-api/chocode/endpoints?endpoint=${encodeURIComponent(epName)}`);
+    const spec = r.spec || {};
+    const method = spec.post && !spec.get ? "POST" : "GET";
+    const op = spec[method.toLowerCase()] || spec.get || spec.post || {};
+    document.getElementById("ep-caller-title").textContent = `${method} ${r.path}`;
+    document.getElementById("ep-caller-desc").textContent = op.description || op.summary || "";
+    document.getElementById("ep-call-name").value = epName;
+    document.getElementById("ep-call-method").value = method;
+
+    const qParams = {};
+    (op.parameters || []).forEach((p) => {
+      if (p.in === "query" && p.name) qParams[p.name] = p.schema?.default ?? "";
+    });
+    document.getElementById("ep-call-params").value = Object.keys(qParams).length ? JSON.stringify(qParams, null, 2) : "";
+
+    let bodySample = "";
+    if (r.request_body_schema) {
+      if (r.request_body_schema.example) bodySample = JSON.stringify(r.request_body_schema.example, null, 2);
+      else if (r.request_body_schema.properties) {
+        const obj = {};
+        Object.entries(r.request_body_schema.properties).forEach(([k, v]) => { obj[k] = v.default ?? ""; });
+        bodySample = JSON.stringify(obj, null, 2);
+      }
+    }
+    document.getElementById("ep-call-body").value = bodySample;
+  } catch (e) {
+    toast(e.message, "err");
+  }
+}
+
+async function runUniversalChoCodeCall() {
+  const endpoint = document.getElementById("ep-call-name").value.trim();
+  if (!endpoint) { toast("Cần nhập tên endpoint ChoCode.", "err"); return; }
+  const method = document.getElementById("ep-call-method").value;
+  let params = null;
+  let body = null;
+  const rawP = document.getElementById("ep-call-params").value.trim();
+  const rawB = document.getElementById("ep-call-body").value.trim();
+  try {
+    if (rawP) params = JSON.parse(rawP);
+    if (rawB) body = JSON.parse(rawB);
+  } catch (e) {
+    toast("JSON Params hoặc Body không hợp lệ: " + e.message, "err");
+    return;
+  }
+  const btn = document.getElementById("btn-ep-call");
+  btn.disabled = true; btn.textContent = "⏳ Đang gọi...";
+  try {
+    const r = await api("/api/v1/tiktok-api/chocode/call", {
+      method: "POST",
+      body: JSON.stringify({ endpoint, method, params, body }),
+    });
+    updateQuotaPill(r.quota_remaining);
+    document.getElementById("ep-call-meta").textContent = `OK · ${r.endpoint} · Quota còn: ${r.quota_remaining ?? "—"}`;
+    document.getElementById("ep-call-resp").textContent = JSON.stringify(r.data, null, 2);
+    document.getElementById("ep-call-resp-wrap").style.display = "block";
+    toast(`Gọi ${r.endpoint} thành công!`);
+  } catch (e) {
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "🚀 Gọi Endpoint";
+  }
+}
 
 window.addEventListener("DOMContentLoaded", bootstrap);

@@ -11,6 +11,7 @@ from PIL import Image
 
 from .config import DATA_DIR, PROJECTS_DIR, load_settings, push_log
 from .store import STORE
+from .tiktok_api import CHOCODE, extract_product_record_from_chocode, resolve_chocode_api_key
 
 REPO_CATALOG_FILE = DATA_DIR / "repo_research_catalog.json"
 
@@ -342,10 +343,45 @@ def _crawl_via_logged_in_chrome_cdp(pid: str, cdp_port: int = 9222) -> dict[str,
         return None
 
 
+def _crawl_via_chocode(pid: str, require_key: bool = False) -> dict[str, Any] | None:
+    """Crawl real-time TikTok Shop PDP, SKUs & Affiliate info via ChoCode TikTok App API."""
+    key, _ = resolve_chocode_api_key()
+    if not key:
+        if require_key:
+            raise ValueError(
+                "Chưa cấu hình ChoCode X-API-Key. Hãy vào tab 'Research TikTok API' để nhập khóa ChoCode."
+            )
+        return None
+    detail_resp: dict[str, Any] | None = None
+    aff_resp: dict[str, Any] | None = None
+    skus_resp: dict[str, Any] | None = None
+    try:
+        detail_resp = CHOCODE.get_product_detail(pid)
+    except Exception:
+        detail_resp = None
+    record = extract_product_record_from_chocode(pid, detail_resp=detail_resp)
+    if record is None or not record.get("image_urls") or not record.get("title"):
+        try:
+            aff_resp = CHOCODE.get_product_affiliate_info(pid)
+        except Exception:
+            aff_resp = None
+        try:
+            skus_resp = CHOCODE.get_product_skus(pid)
+        except Exception:
+            skus_resp = None
+        record = extract_product_record_from_chocode(
+            pid,
+            detail_resp=detail_resp,
+            skus_resp=skus_resp,
+            aff_resp=aff_resp,
+        )
+    return record
+
+
 def crawl_product(raw_input: str, method: str = "auto", max_images: int = 12, force_refresh: bool = False) -> dict[str, Any]:
     """
     Crawl product metadata and images by Product ID or TikTok Shop URL.
-    Order for method='auto': Local Cache -> SPAI Auto API -> Direct PDP OG -> Local Chrome CDP.
+    Order for method='auto': Local Cache -> SPAI Auto API -> Repo Catalog -> ChoCode API (if configured) -> Direct PDP OG -> Local Chrome CDP.
     """
     pid, og_fallback_title = resolve_input_to_pid(raw_input)
     if not pid:
@@ -373,10 +409,14 @@ def crawl_product(raw_input: str, method: str = "auto", max_images: int = 12, fo
     cdp_port = int(st.get("tiktok_chrome_cdp_port") or 9222)
     raw_data: dict[str, Any] | None = None
 
-    if method in ("auto", "spaiauto"):
+    if method == "chocode":
+        raw_data = _crawl_via_chocode(pid, require_key=True)
+    if raw_data is None and method in ("auto", "spaiauto"):
         raw_data = _crawl_via_spaiauto(pid)
     if raw_data is None and method in ("auto", "spaiauto", "catalog"):
         raw_data = _crawl_via_repo_catalog(pid)
+    if raw_data is None and method == "auto":
+        raw_data = _crawl_via_chocode(pid, require_key=False)
     if raw_data is None and method in ("auto", "meta"):
         raw_data = _crawl_via_direct_og(pid)
     if raw_data is None and method in ("auto", "browser"):
@@ -394,8 +434,8 @@ def crawl_product(raw_input: str, method: str = "auto", max_images: int = 12, fo
 
     if raw_data is None:
         raise RuntimeError(
-            f"Không thể lấy thông tin sản phẩm {pid} tự động (SPAI Auto / PDP / Chrome CDP :{cdp_port}). "
-            "Hãy kiểm tra kết nối mạng, mở Chrome đã đăng nhập TikTok Shop (--remote-debugging-port=9222), hoặc thêm ảnh thủ công."
+            f"Không thể lấy thông tin sản phẩm {pid} tự động (SPAI Auto / ChoCode / PDP / Chrome CDP :{cdp_port}). "
+            "Hãy kiểm tra kết nối mạng, cấu hình ChoCode API Key, mở Chrome đã đăng nhập TikTok Shop (--remote-debugging-port=9222), hoặc thêm ảnh thủ công."
         )
 
     if not raw_data.get("title") and og_fallback_title:

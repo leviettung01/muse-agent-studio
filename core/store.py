@@ -224,6 +224,43 @@ class StudioStore:
                     response_json TEXT NOT NULL,
                     created_at INTEGER NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS research_history (
+                    id TEXT PRIMARY KEY,
+                    platform TEXT NOT NULL,
+                    action TEXT DEFAULT '',
+                    query TEXT DEFAULT '',
+                    task_id TEXT DEFAULT '',
+                    status TEXT DEFAULT 'completed',
+                    summary TEXT DEFAULT '',
+                    payload_json TEXT DEFAULT '{}',
+                    meta_info TEXT DEFAULT '',
+                    created_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS tg_tasks (
+                    id TEXT PRIMARY KEY,
+                    agent_type TEXT NOT NULL,
+                    intent TEXT DEFAULT '',
+                    parent_task_id TEXT DEFAULT '',
+                    chat_id INTEGER DEFAULT 0,
+                    user_msg_id INTEGER DEFAULT 0,
+                    prompt_text TEXT DEFAULT '',
+                    status TEXT DEFAULT 'queued',
+                    stage_msg TEXT DEFAULT '',
+                    context_json TEXT DEFAULT '{}',
+                    result_summary TEXT DEFAULT '',
+                    error TEXT DEFAULT '',
+                    created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS tg_msg_links (
+                    message_id INTEGER PRIMARY KEY,
+                    chat_id INTEGER DEFAULT 0,
+                    task_id TEXT NOT NULL,
+                    agent_type TEXT NOT NULL,
+                    role TEXT DEFAULT 'bot_result',
+                    extra_json TEXT DEFAULT '{}',
+                    created_at INTEGER NOT NULL
+                );
                 """
             )
             self._conn.commit()
@@ -732,6 +769,233 @@ class StudioStore:
                 (kh, rh, json.dumps(response, ensure_ascii=False), _now()),
             )
             self._conn.commit()
+
+    # ---------------- TikTok API Research History ----------------
+    def _row_to_research(self, row: sqlite3.Row, include_payload: bool = True) -> dict[str, Any]:
+        d = dict(row)
+        raw_p = d.pop("payload_json", "{}") or "{}"
+        if include_payload:
+            try:
+                d["payload"] = json.loads(raw_p)
+            except Exception:
+                d["payload"] = {}
+        return d
+
+    def save_research_item(self, data: dict[str, Any]) -> dict[str, Any]:
+        rid = str(data.get("id") or "").strip() or f"res_{uuid.uuid4().hex[:12]}"
+        now = _now()
+        payload_str = json.dumps(data.get("payload") or {}, ensure_ascii=False)
+        # Keep DB tidy: cap stored raw payload to 180 KB per record
+        if len(payload_str) > 180_000:
+            payload_str = json.dumps(
+                {"truncated": True, "preview": payload_str[:160_000]},
+                ensure_ascii=False,
+            )
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO research_history (id, platform, action, query, task_id, status, summary, payload_json, meta_info, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    status=excluded.status, summary=excluded.summary, payload_json=excluded.payload_json,
+                    meta_info=excluded.meta_info, task_id=COALESCE(NULLIF(excluded.task_id,''), research_history.task_id)
+                """,
+                (
+                    rid,
+                    str(data.get("platform") or "chocode"),
+                    str(data.get("action") or ""),
+                    str(data.get("query") or "")[:1000],
+                    str(data.get("task_id") or ""),
+                    str(data.get("status") or "completed"),
+                    str(data.get("summary") or "")[:800],
+                    payload_str,
+                    str(data.get("meta_info") or "")[:300],
+                    int(data.get("created_at") or now),
+                ),
+            )
+            self._conn.commit()
+            return self.get_research_item(rid)  # type: ignore
+
+    def get_research_item(self, rid: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM research_history WHERE id=?", (rid,)).fetchone()
+            return self._row_to_research(row, include_payload=True) if row else None
+
+    def get_research_by_task_id(self, task_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM research_history WHERE task_id=? ORDER BY created_at DESC LIMIT 1",
+                (task_id,),
+            ).fetchone()
+            return self._row_to_research(row, include_payload=True) if row else None
+
+    def list_research_history(
+        self,
+        platform: str | None = None,
+        limit: int = 40,
+        include_payload: bool = False,
+    ) -> list[dict[str, Any]]:
+        with self._lock:
+            if platform:
+                rows = self._conn.execute(
+                    "SELECT * FROM research_history WHERE platform=? ORDER BY created_at DESC LIMIT ?",
+                    (platform, max(1, min(200, limit))),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    "SELECT * FROM research_history ORDER BY created_at DESC LIMIT ?",
+                    (max(1, min(200, limit)),),
+                ).fetchall()
+            return [self._row_to_research(r, include_payload=include_payload) for r in rows]
+
+    def delete_research_item(self, rid: str) -> bool:
+        with self._lock:
+            cur = self._conn.execute("DELETE FROM research_history WHERE id=?", (rid,))
+            self._conn.commit()
+            return cur.rowcount > 0
+
+    # ---------------- Telegram Multi-Subagent Tasks & Reply Links ----------------
+    def _row_to_tg_task(self, row: sqlite3.Row) -> dict[str, Any]:
+        d = dict(row)
+        try:
+            d["context"] = json.loads(d.pop("context_json", "{}") or "{}")
+        except Exception:
+            d["context"] = {}
+        return d
+
+    def create_tg_task(self, data: dict[str, Any]) -> dict[str, Any]:
+        agent = str(data.get("agent_type") or "research").lower()
+        prefix = "RES" if agent == "research" else ("RND" if agent == "render" else "SYS")
+        tid = str(data.get("id") or "").strip() or f"{prefix}-{uuid.uuid4().hex[:6]}"
+        now = _now()
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO tg_tasks (
+                    id, agent_type, intent, parent_task_id, chat_id, user_msg_id,
+                    prompt_text, status, stage_msg, context_json, result_summary, error, created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    tid,
+                    agent,
+                    str(data.get("intent") or ""),
+                    str(data.get("parent_task_id") or ""),
+                    int(data.get("chat_id") or 0),
+                    int(data.get("user_msg_id") or 0),
+                    str(data.get("prompt_text") or "")[:2000],
+                    str(data.get("status") or "queued"),
+                    str(data.get("stage_msg") or "Đang xếp hàng")[:400],
+                    json.dumps(data.get("context") or {}, ensure_ascii=False),
+                    str(data.get("result_summary") or "")[:2000],
+                    str(data.get("error") or "")[:1000],
+                    now,
+                    now,
+                ),
+            )
+            self._conn.commit()
+            return self.get_tg_task(tid)  # type: ignore
+
+    def get_tg_task(self, tid: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM tg_tasks WHERE id=?", (tid,)).fetchone()
+            return self._row_to_tg_task(row) if row else None
+
+    def update_tg_task(self, tid: str, **fields: Any) -> dict[str, Any] | None:
+        if "context" in fields:
+            # Merge context cleanly when updating
+            cur = self.get_tg_task(tid)
+            merged = dict((cur or {}).get("context") or {})
+            if isinstance(fields["context"], dict):
+                merged.update(fields["context"])
+            fields["context_json"] = json.dumps(merged, ensure_ascii=False)
+            fields.pop("context")
+        fields["updated_at"] = _now()
+        allowed = {"status", "stage_msg", "context_json", "result_summary", "error", "updated_at", "intent", "parent_task_id"}
+        updates = {k: v for k, v in fields.items() if k in allowed}
+        if not updates:
+            return self.get_tg_task(tid)
+        cols = ", ".join(f"{k}=?" for k in updates)
+        with self._lock:
+            self._conn.execute(f"UPDATE tg_tasks SET {cols} WHERE id=?", (*updates.values(), tid))
+            self._conn.commit()
+            return self.get_tg_task(tid)
+
+    def list_tg_tasks(
+        self,
+        agent_type: str | None = None,
+        status: str | None = None,
+        limit: int = 40,
+    ) -> list[dict[str, Any]]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if agent_type:
+            clauses.append("agent_type=?")
+            params.append(agent_type)
+        if status:
+            clauses.append("status=?")
+            params.append(status)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with self._lock:
+            rows = self._conn.execute(
+                f"SELECT * FROM tg_tasks {where} ORDER BY created_at DESC LIMIT ?",
+                (*params, max(1, min(200, limit))),
+            ).fetchall()
+            return [self._row_to_tg_task(r) for r in rows]
+
+    def delete_tg_task(self, tid: str) -> bool:
+        with self._lock:
+            self._conn.execute("DELETE FROM tg_msg_links WHERE task_id=?", (tid,))
+            cur = self._conn.execute("DELETE FROM tg_tasks WHERE id=?", (tid,))
+            self._conn.commit()
+            return cur.rowcount > 0
+
+    def link_tg_message(
+        self,
+        message_id: int,
+        task_id: str,
+        agent_type: str,
+        chat_id: int = 0,
+        role: str = "bot_result",
+        extra: dict[str, Any] | None = None,
+    ) -> None:
+        if not message_id or not task_id:
+            return
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT OR REPLACE INTO tg_msg_links (message_id, chat_id, task_id, agent_type, role, extra_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    int(message_id),
+                    int(chat_id or 0),
+                    str(task_id),
+                    str(agent_type or "research"),
+                    str(role or "bot_result"),
+                    json.dumps(extra or {}, ensure_ascii=False),
+                    _now(),
+                ),
+            )
+            self._conn.commit()
+
+    def get_tg_msg_link(self, message_id: int) -> dict[str, Any] | None:
+        if not message_id:
+            return None
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM tg_msg_links WHERE message_id=?", (int(message_id),)).fetchone()
+            if not row:
+                return None
+            d = dict(row)
+            try:
+                d["extra"] = json.loads(d.pop("extra_json", "{}") or "{}")
+            except Exception:
+                d["extra"] = {}
+            task = self.get_tg_task(d["task_id"])
+            if task:
+                d["task"] = task
+            return d
 
 
 STORE = StudioStore()
