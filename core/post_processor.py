@@ -405,6 +405,7 @@ def build_ass_and_srt(
     dim_text = ""
     dim_align = 2  # Bottom-center giant condensed white-outlined KT style (locked msg_id 1526-1529)
     dim_font_size = 175
+    dim_scale_x = 62
     if isinstance(product_dimensions, str):
         dim_text = product_dimensions.strip()
     elif isinstance(product_dimensions, dict) and product_dimensions.get("enabled", True):
@@ -412,8 +413,13 @@ def build_ass_and_srt(
         if product_dimensions.get("alignment") in (1, 2, 3):
             dim_align = int(product_dimensions["alignment"])
         if product_dimensions.get("font_size"):
-            dim_font_size = max(120, min(220, int(product_dimensions["font_size"])))
+            dim_font_size = max(36, min(220, int(product_dimensions["font_size"])))
+    if dim_text and len(dim_text) > 16 and not (isinstance(product_dimensions, dict) and product_dimensions.get("font_size")):
+        dim_font_size = 44
+        dim_scale_x = 100
     dim_margin_v = 86 if has_health else 26
+    if dim_text:
+        margin_v = max(margin_v, 290 if dim_font_size >= 120 else 145)
 
     lines = [
         "[Script Info]",
@@ -426,7 +432,7 @@ def build_ass_and_srt(
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: Default,{font_name},{font_size},{prim_ass},{sec_ass},{out_ass},{back_ass},{bold},0,0,0,100,100,0,0,{border_style},{outline_w:.1f},{shadow_d:.1f},{alignment},{margin_h},{margin_h},{margin_v},1",
         f"Style: HealthDisc,Arial,28,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2.6,0,2,36,36,42,1",
-        f"Style: DimSpec,Arial,{dim_font_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,62,100,0,0,1,7.0,0,{dim_align},24,24,{dim_margin_v},1",
+        f"Style: DimSpec,Arial,{dim_font_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,{dim_scale_x},100,0,0,1,{7.0 if dim_scale_x < 100 else 3.2:.1f},0,{dim_align},24,24,{dim_margin_v},1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
@@ -496,6 +502,9 @@ def render_comment_card_png(cfg: dict[str, Any], out_png: pathlib.Path) -> pathl
     Supported `style` values:
     - `white_pill`: High-CTR stacked rounded white pills with ultra-bold black centered text (86% width)
     - `black_pill`: High-CTR stacked rounded black pills with ultra-bold white centered text (86% width)
+    - `white_block`: Giant single rounded white quote block (supports `<r>...</r>` red highlights)
+    - `fb_comment`: Facebook-style comment card with avatar, bold name, `<r>...</r>` red highlights & Thích/Trả lời bar
+    - `tiktok_comment`: Native TikTok comment card with avatar, verified check, bold text & Trả lời/Tim bar
     - `big_reply`: Large 86%-width TikTok Native white Reply Card with bold 44px body text
     - `light` / `dark`: Standard compact Postfully reply bubble (backward-compatible)
     """
@@ -506,8 +515,206 @@ def render_comment_card_png(cfg: dict[str, Any], out_png: pathlib.Path) -> pathl
     f_body_p = win_fonts / "segoeuib.ttf"
 
     raw_text = str(cfg.get("text") or "Sản phẩm này dùng có tốt không ạ?").strip()
-    preserve_digits = bool(cfg.get("preserve_digits", style_raw in ("white_pill", "black_pill", "big_reply")))
+    preserve_digits = bool(
+        cfg.get(
+            "preserve_digits",
+            style_raw in ("white_pill", "black_pill", "white_block", "fb_comment", "tiktok_comment", "big_reply"),
+        )
+    )
     body = raw_text if preserve_digits else numbers_to_vietnamese_words(raw_text)
+
+    def _wrap_rich_lines(text_src: str, font_obj: ImageFont.FreeTypeFont, max_line_w: int, draw_obj: ImageDraw.ImageDraw) -> list[list[tuple[str, bool]]]:
+        """Parse optional `<r>...</r>` spans into word-wrapped lines of `(word, is_red)`."""
+        out_lines: list[list[tuple[str, bool]]] = []
+        space_w = draw_obj.textlength(" ", font=font_obj)
+        for para in text_src.splitlines():
+            tokens: list[tuple[str, bool]] = []
+            for part in re.split(r"(<r>.*?</r>)", para, flags=re.DOTALL):
+                if not part:
+                    continue
+                is_red = part.startswith("<r>") and part.endswith("</r>")
+                inner = part[3:-4] if is_red else part
+                for w in inner.split():
+                    tokens.append((w, is_red))
+            cur_line: list[tuple[str, bool]] = []
+            cur_w = 0.0
+            for word, is_red in tokens:
+                ww = draw_obj.textlength(word, font=font_obj)
+                cand_w = ww if not cur_line else cur_w + space_w + ww
+                if cur_line and cand_w > max_line_w:
+                    out_lines.append(cur_line)
+                    cur_line = [(word, is_red)]
+                    cur_w = ww
+                else:
+                    cur_line.append((word, is_red))
+                    cur_w = cand_w
+            if cur_line:
+                out_lines.append(cur_line)
+        return out_lines or [[(re.sub(r"</?r>", "", text_src), False)]]
+
+    def _measure_rich_line(tokens: list[tuple[str, bool]], font_obj: ImageFont.FreeTypeFont, draw_obj: ImageDraw.ImageDraw) -> float:
+        if not tokens:
+            return 0.0
+        sp_w = draw_obj.textlength(" ", font=font_obj)
+        return sum(draw_obj.textlength(w, font=font_obj) for w, _ in tokens) + sp_w * (len(tokens) - 1)
+
+    def _draw_rich_line(
+        draw_obj: ImageDraw.ImageDraw,
+        x_start: float,
+        y_pos: float,
+        tokens: list[tuple[str, bool]],
+        font_obj: ImageFont.FreeTypeFont,
+        base_col: tuple[int, int, int, int],
+        red_col: tuple[int, int, int, int],
+    ) -> None:
+        sp_w = draw_obj.textlength(" ", font=font_obj)
+        cx = x_start
+        for idx_t, (w, is_red) in enumerate(tokens):
+            draw_obj.text((cx, y_pos), w, font=font_obj, fill=red_col if is_red else base_col)
+            cx += draw_obj.textlength(w, font=font_obj)
+            if idx_t < len(tokens) - 1:
+                cx += sp_w
+
+    # 1a. Giant Single Rounded White Quote Card (`white_block`)
+    if style_raw == "white_block":
+        font_sz = int(cfg.get("font_size") or 46)
+        f_blk = ImageFont.truetype(str(f_body_p if f_body_p.is_file() else "arialbd.ttf"), font_sz * ss) if f_body_p.is_file() else ImageFont.load_default()
+        card_w = int(cfg.get("card_width") or 920) * ss
+        pad_x = 34 * ss
+        pad_y = 26 * ss
+        radius = 28 * ss
+        margin = 18 * ss
+        max_tw = card_w - 2 * pad_x
+
+        dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        lines = _wrap_rich_lines(body, f_blk, max_tw, dummy)
+        line_h = int(font_sz * 1.28) * ss
+        box_h = len(lines) * line_h + 2 * pad_y
+        full_w = card_w + 2 * margin
+        full_h = box_h + 2 * margin
+
+        canvas = Image.new("RGBA", (full_w, full_h), (0, 0, 0, 0))
+        sh = Image.new("RGBA", (full_w, full_h), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        sd.rounded_rectangle([margin, margin + 5 * ss, margin + card_w, margin + box_h + 5 * ss], radius=radius, fill=(0, 0, 0, 68))
+        canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=9 * ss)))
+
+        d = ImageDraw.Draw(canvas)
+        d.rounded_rectangle([margin, margin, margin + card_w, margin + box_h], radius=radius, fill=(255, 255, 255, 250))
+        align = str(cfg.get("align") or "center").lower()
+        base_col = (16, 18, 26, 255)
+        red_col = (220, 38, 38, 255)
+        for i, tokens in enumerate(lines):
+            lw = _measure_rich_line(tokens, f_blk, dummy)
+            tx = (margin + pad_x) if align == "left" else (full_w - lw) / 2.0
+            ty = margin + pad_y + i * line_h - int(font_sz * 0.08) * ss
+            _draw_rich_line(d, tx, ty, tokens, f_blk, base_col, red_col)
+
+        canvas.resize((full_w // ss, full_h // ss), Image.Resampling.LANCZOS).save(str(out_png), format="PNG")
+        return out_png
+
+    # 1b. Facebook Comment Card (`fb_comment`) & Native TikTok Comment Card (`tiktok_comment`)
+    if style_raw in ("fb_comment", "tiktok_comment"):
+        is_fb = style_raw == "fb_comment"
+        font_sz = int(cfg.get("font_size") or 42)
+        name_sz = int(cfg.get("name_size") or 32)
+        meta_sz = 26
+        f_body = ImageFont.truetype(str(f_body_p if f_body_p.is_file() else "arialbd.ttf"), font_sz * ss) if f_body_p.is_file() else ImageFont.load_default()
+        f_name = ImageFont.truetype(str(f_body_p if f_body_p.is_file() else "arialbd.ttf"), name_sz * ss) if f_body_p.is_file() else ImageFont.load_default()
+        f_meta = ImageFont.truetype(str(f_hdr_p if f_hdr_p.is_file() else "arial.ttf"), meta_sz * ss) if f_hdr_p.is_file() else ImageFont.load_default()
+
+        display_name = str(cfg.get("author") or cfg.get("username") or ("Thế Đặng" if is_fb else "minh_anh86")).strip()
+        card_w = int(cfg.get("card_width") or 920) * ss
+        pad_x = 28 * ss
+        pad_y = 22 * ss
+        av_sz = 72 * ss
+        gap_av = 18 * ss
+        margin = 18 * ss
+        max_tw = (card_w - 2 * pad_x) if is_fb else (card_w - 2 * pad_x - av_sz - gap_av)
+
+        dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        lines = _wrap_rich_lines(body, f_body, max_tw, dummy)
+        line_h = int(font_sz * 1.28) * ss
+        hdr_block_h = av_sz if is_fb else int(name_sz * 1.45) * ss
+        footer_h = 46 * ss
+        body_gap = 14 * ss if is_fb else 10 * ss
+        if is_fb:
+            box_h = pad_y * 2 + hdr_block_h + body_gap + len(lines) * line_h + 18 * ss + footer_h
+        else:
+            right_col_h = hdr_block_h + body_gap + len(lines) * line_h + 16 * ss + footer_h
+            box_h = pad_y * 2 + max(av_sz, right_col_h)
+
+        full_w = card_w + 2 * margin
+        full_h = box_h + 2 * margin
+        canvas = Image.new("RGBA", (full_w, full_h), (0, 0, 0, 0))
+        sh = Image.new("RGBA", (full_w, full_h), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        sd.rounded_rectangle([margin, margin + 6 * ss, margin + card_w, margin + box_h + 6 * ss], radius=24 * ss, fill=(0, 0, 0, 72))
+        canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=10 * ss)))
+
+        d = ImageDraw.Draw(canvas)
+        x0, y0 = margin, margin
+        d.rounded_rectangle([x0, y0, x0 + card_w, y0 + box_h], radius=24 * ss, fill=(255, 255, 255, 252))
+
+        # Circular avatar silhouette with warm accent palette
+        ax, ay = x0 + pad_x, y0 + pad_y
+        av_palettes = [(66, 133, 244, 255), (219, 68, 55, 255), (15, 157, 88, 255), (244, 160, 0, 255), (124, 58, 237, 255)]
+        av_bg = av_palettes[sum(ord(ch) for ch in display_name) % len(av_palettes)]
+        d.ellipse([ax, ay, ax + av_sz, ay + av_sz], fill=av_bg)
+        d.ellipse([ax + int(av_sz * 0.30), ay + int(av_sz * 0.21), ax + int(av_sz * 0.70), ay + int(av_sz * 0.61)], fill=(255, 255, 255, 235))
+        d.pieslice([ax + int(av_sz * 0.14), ay + int(av_sz * 0.62), ax + int(av_sz * 0.86), ay + int(av_sz * 1.18)], 180, 360, fill=(255, 255, 255, 235))
+
+        name_x = ax + av_sz + gap_av
+        name_y = ay + (av_sz - int(name_sz * 1.2) * ss) // 2 if is_fb else ay + 2 * ss
+        d.text((name_x, name_y), display_name, font=f_name, fill=(16, 18, 26, 255) if is_fb else (88, 92, 102, 255))
+
+        # Optional TikTok blue verified tick badge
+        if (not is_fb) and bool(cfg.get("verified", True)):
+            nw = dummy.textlength(display_name, font=f_name)
+            bx = int(name_x + nw + 10 * ss)
+            bs = int(name_sz * 0.78) * ss
+            by = int(name_y + 4 * ss)
+            d.ellipse([bx, by, bx + bs, by + bs], fill=(32, 213, 236, 255))
+            d.line([(bx + bs * 0.26, by + bs * 0.54), (bx + bs * 0.44, by + bs * 0.72), (bx + bs * 0.74, by + bs * 0.32)], fill=(255, 255, 255, 255), width=max(2, 3 * ss))
+
+        body_x = (x0 + pad_x) if is_fb else name_x
+        body_y = (ay + av_sz + body_gap) if is_fb else (ay + hdr_block_h + body_gap)
+        base_col = (16, 18, 26, 255)
+        red_col = (220, 38, 38, 255)
+        for i, tokens in enumerate(lines):
+            _draw_rich_line(d, body_x, body_y + i * line_h - int(font_sz * 0.06) * ss, tokens, f_body, base_col, red_col)
+
+        foot_y = y0 + box_h - pad_y - footer_h + 10 * ss
+        if is_fb:
+            d.text((body_x, foot_y), "Thích     Trả lời", font=f_meta, fill=(101, 103, 107, 255))
+            ic_sz = 28 * ss
+            rx = x0 + card_w - pad_x - ic_sz
+            # Red heart badge + Blue circle thumbs-up badge
+            d.ellipse([rx, foot_y, rx + ic_sz, foot_y + ic_sz], fill=(243, 62, 88, 255))
+            hx, hy = rx + ic_sz * 0.5, foot_y + ic_sz * 0.54
+            hs = ic_sz * 0.23
+            d.ellipse([hx - hs * 1.4, hy - hs * 1.1, hx + hs * 0.1, hy + hs * 0.3], fill=(255, 255, 255, 255))
+            d.ellipse([hx - hs * 0.1, hy - hs * 1.1, hx + hs * 1.4, hy + hs * 0.3], fill=(255, 255, 255, 255))
+            d.polygon([(hx - hs * 1.35, hy - hs * 0.05), (hx + hs * 1.35, hy - hs * 0.05), (hx, hy + hs * 1.35)], fill=(255, 255, 255, 255))
+            rx2 = rx - ic_sz + 4 * ss
+            d.ellipse([rx2, foot_y, rx2 + ic_sz, foot_y + ic_sz], fill=(24, 119, 242, 255), outline=(255, 255, 255, 255), width=2 * ss)
+            d.rectangle([rx2 + ic_sz * 0.30, foot_y + ic_sz * 0.45, rx2 + ic_sz * 0.72, foot_y + ic_sz * 0.76], fill=(255, 255, 255, 255))
+            d.rectangle([rx2 + ic_sz * 0.44, foot_y + ic_sz * 0.25, rx2 + ic_sz * 0.62, foot_y + ic_sz * 0.50], fill=(255, 255, 255, 255))
+        else:
+            date_lbl = str(cfg.get("date_label") or "2 ngày")
+            likes_lbl = str(cfg.get("likes") or "1.842")
+            d.text((body_x, foot_y), f"{date_lbl}     Trả lời", font=f_meta, fill=(120, 124, 134, 255))
+            likes_w = dummy.textlength(likes_lbl, font=f_meta)
+            hx = x0 + card_w - pad_x - likes_w - 34 * ss
+            hy = foot_y + 12 * ss
+            hs = 7 * ss
+            d.ellipse([hx - hs * 1.2, hy - hs, hx + hs * 0.1, hy + hs * 0.3], fill=(254, 44, 85, 255))
+            d.ellipse([hx - hs * 0.1, hy - hs, hx + hs * 1.2, hy + hs * 0.3], fill=(254, 44, 85, 255))
+            d.polygon([(hx - hs * 1.15, hy), (hx + hs * 1.15, hy), (hx, hy + hs * 1.3)], fill=(254, 44, 85, 255))
+            d.text((hx + 16 * ss, foot_y), likes_lbl, font=f_meta, fill=(100, 104, 114, 255))
+
+        canvas.resize((full_w // ss, full_h // ss), Image.Resampling.LANCZOS).save(str(out_png), format="PNG")
+        return out_png
 
     # 1. TikTok stacked rounded pill blocks (white_pill / black_pill)
     if style_raw in ("white_pill", "black_pill"):
@@ -952,11 +1159,16 @@ def _extract_speech_segments(
 
         islands = _detect_repeated_tail_audio(ff, path, islands, dur, is_final_scene=is_final_scene)
 
-        # 65ms lead-in & 70ms tail-out: ZERO clipped consonants while keeping natural tight TikTok pacing
+        # 65ms lead-in & generous tail-out (450ms on final scene so closing syllables NEVER clip)
         merged: list[tuple[float, float]] = []
         for idx, (is0, ie0) in enumerate(islands):
             pad_in = 0.065 if idx == 0 else 0.055
-            pad_out = 0.070 if idx == len(islands) - 1 else 0.055
+            if is_final_scene and idx == len(islands) - 1:
+                pad_out = 0.45
+            elif idx == len(islands) - 1:
+                pad_out = 0.14
+            else:
+                pad_out = 0.065
             seg_s = max(0.0, is0 - pad_in)
             seg_e = min(dur, ie0 + pad_out)
             if merged and (seg_s - merged[-1][1]) <= max(0.06, max_internal_pause - 0.11):
@@ -1272,14 +1484,16 @@ def render_final_video(
     fps = int(post_cfg.get("fps") or 30)
 
     probes = [probe_video(p) for p in scene_paths]
-    speed = min(1.5, max(0.8, float(post_cfg.get("playback_speed") or 1.0)))
+    raw_spd = post_cfg.get("playback_speed")
+    speed = min(1.5, max(0.8, float(1.20 if raw_spd is None else raw_spd)))
     use_speed = abs(speed - 1.0) > 0.01
     ff = find_ffmpeg()
     trim_silence = bool(post_cfg.get("trim_scene_silence", True))
     smooth_trans = bool(post_cfg.get("smooth_transitions", True))
-    # Preserve natural 0.2–0.75s breathing/3-beat nod pauses while trimming awkward dead-air stalls > 0.95s
-    raw_max_pause = float(post_cfg.get("max_internal_pause_sec") or 0.45)
-    max_pause = max(raw_max_pause, 0.95) if smooth_trans else raw_max_pause
+    # Preserve crisp natural 0.15–0.35s breath pauses (Rule #39 @daumegym31 cadence), trimming dead-air > max_pause
+    explicit_pause = "max_internal_pause_sec" in post_cfg and post_cfg.get("max_internal_pause_sec") is not None
+    raw_max_pause = float(post_cfg.get("max_internal_pause_sec") or 0.35)
+    max_pause = raw_max_pause if explicit_pause else (0.38 if smooth_trans else raw_max_pause)
     n_scenes_tot = len(scene_paths)
     scene_subsegs: list[list[tuple[float, float]]] = [
         _extract_speech_segments(

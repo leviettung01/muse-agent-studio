@@ -343,6 +343,8 @@ def patch_account(aid: str, payload: dict[str, Any] = Body(...)):
     acc = STORE.patch_account(aid, payload)
     if not acc:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản.")
+    if "proxy" in payload:
+        MUSE_POOL.invalidate_worker_if_idle(aid)
     return {"ok": True, "account": acc}
 
 
@@ -463,17 +465,23 @@ async def check_all_proxies():
 
 @app.post("/api/v1/proxies/auto-assign", dependencies=[Depends(require_api_auth)])
 def auto_assign_proxies():
-    proxies = [p for p in STORE.list_proxies() if p.get("status") != "dead"]
+    all_proxies = STORE.list_proxies()
+    proxies = [p for p in all_proxies if p.get("status") != "dead"]
     if not proxies:
         raise HTTPException(status_code=400, detail="Không có proxy khả dụng để phân bổ.")
     accs = STORE.list_accounts(include_secrets=False)
     assigned = 0
+    counts: dict[str, int] = {p["id"]: 0 for p in all_proxies}
     for idx, acc in enumerate(accs):
         prx = proxies[idx % len(proxies)]
         STORE.patch_account(acc["id"], {"proxy": prx["raw"], "proxy_country": prx.get("country_code", "")})
+        MUSE_POOL.invalidate_worker_if_idle(acc["id"])
+        counts[prx["id"]] = counts.get(prx["id"], 0) + 1
         assigned += 1
-    push_log(f"Đã gán tự động proxy 1-1 cho {assigned} tài khoản Muse.", "info", "proxies")
-    return {"ok": True, "assigned": assigned}
+    for p in all_proxies:
+        STORE.upsert_proxy({**p, "assigned_count": counts.get(p["id"], 0)})
+    push_log(f"Đã gán tự động proxy 1-1 cho {assigned} tài khoản Muse ({len(proxies)} proxy khả dụng).", "info", "proxies")
+    return {"ok": True, "assigned": assigned, "proxies_used": len(proxies)}
 
 
 @app.delete("/api/v1/proxies/{pid}", dependencies=[Depends(require_api_auth)])

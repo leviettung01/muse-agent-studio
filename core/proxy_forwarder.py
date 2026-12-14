@@ -67,27 +67,87 @@ def proxy_url(item: dict[str, Any]) -> str:
     return f"{proto}://{item['host']}:{item['port']}"
 
 
-def check_proxy_health(item: dict[str, Any], timeout: int = 8) -> dict[str, Any]:
+def build_requests_proxies(raw_proxy: str) -> dict[str, str] | None:
+    if not raw_proxy or not str(raw_proxy).strip():
+        return None
+    item = parse_proxy_line(str(raw_proxy))
+    if not item:
+        return None
+    pu = proxy_url(item)
+    return {"http": pu, "https": pu}
+
+
+def _probe_proxy_once(item: dict[str, Any], timeout: int = 8) -> dict[str, Any] | None:
     purl = proxy_url(item)
     proxies = {"http": purl, "https": purl}
     t0 = time.time()
-    for url in ("http://ip-api.com/json/?fields=status,country,countryCode,query", "https://ipinfo.io/json"):
+    # Include IPv6-capable endpoints (ipwho.is, cloudflare trace) so IPv6-only proxies are detected accurately.
+    probes = (
+        ("ipwho", "https://ipwho.is/"),
+        ("ipapi", "http://ip-api.com/json/?fields=status,country,countryCode,query"),
+        ("ipinfo", "https://ipinfo.io/json"),
+        ("cftrace", "https://cloudflare.com/cdn-cgi/trace"),
+    )
+    for kind, url in probes:
         try:
             r = requests.get(url, proxies=proxies, timeout=timeout)
-            if r.status_code == 200:
-                data = r.json()
-                cc = (data.get("countryCode") or data.get("country") or "").upper()
-                country = data.get("country") or cc
-                return {
-                    **item,
-                    "status": "live",
-                    "country": country,
-                    "country_code": cc,
-                    "latency_ms": int((time.time() - t0) * 1000),
-                    "checked_at": int(time.time()),
-                }
+            if r.status_code != 200:
+                continue
+            if kind == "cftrace":
+                kv: dict[str, str] = {}
+                for ln in (r.text or "").splitlines():
+                    if "=" in ln:
+                        k, v = ln.split("=", 1)
+                        kv[k.strip()] = v.strip()
+                cc = (kv.get("loc") or "").upper()
+                if kv.get("ip") or cc:
+                    return {
+                        **item,
+                        "status": "live",
+                        "country": cc,
+                        "country_code": cc,
+                        "latency_ms": int((time.time() - t0) * 1000),
+                        "checked_at": int(time.time()),
+                    }
+                continue
+            data = r.json()
+            if not isinstance(data, dict):
+                continue
+            if kind == "ipwho" and data.get("success") is False:
+                continue
+            if kind == "ipapi" and str(data.get("status") or "").lower() == "fail":
+                continue
+            cc = str(data.get("countryCode") or data.get("country_code") or data.get("country") or "").upper()
+            if len(cc) > 2:
+                cc = ""
+            country = str(data.get("country") or cc)
+            return {
+                **item,
+                "status": "live",
+                "country": country,
+                "country_code": cc,
+                "latency_ms": int((time.time() - t0) * 1000),
+                "checked_at": int(time.time()),
+            }
         except Exception:
             continue
+    return None
+
+
+def check_proxy_health(item: dict[str, Any], timeout: int = 8) -> dict[str, Any]:
+    res = _probe_proxy_once(item, timeout=timeout)
+    if res:
+        return res
+    # Many providers label standard HTTP/CONNECT proxies (which tunnel HTTPS) as "https://".
+    # If TLS-to-proxy failed, retry as plain HTTP CONNECT proxy and normalize protocol/raw when it works.
+    if str(item.get("protocol") or "").lower() == "https":
+        fallback_raw = str(item.get("raw") or "")
+        if fallback_raw.lower().startswith("https://"):
+            fallback_raw = "http://" + fallback_raw[8:]
+        cand = {**item, "protocol": "http", "raw": fallback_raw or item.get("raw", "")}
+        res = _probe_proxy_once(cand, timeout=timeout)
+        if res:
+            return res
     return {
         **item,
         "status": "dead",

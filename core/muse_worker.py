@@ -26,7 +26,7 @@ from .config import (
     load_settings,
     push_log,
 )
-from .proxy_forwarder import FORWARDER_MGR, check_proxy_health, parse_proxy_line, proxy_url
+from .proxy_forwarder import FORWARDER_MGR, build_requests_proxies, check_proxy_health, parse_proxy_line, proxy_url
 from .store import ESSENTIAL_COOKIES, STORE
 
 UA_CHROME = (
@@ -406,16 +406,21 @@ class AccountChromeWorker:
                         return self.cdp_port
                 except Exception:
                     pass
-            # Reuse an already-live Chrome attached to this profile dir (e.g. after server restart)
+            expected_pserver = FORWARDER_MGR.ensure_for_raw(self.proxy_raw) if self.proxy_raw else ""
+            expected_sig = f"{self.proxy_raw}|{expected_pserver}"
+            sig_file = self.profile_dir / ".proxy_sig"
+            # Reuse an already-live Chrome attached to this profile dir ONLY if its proxy signature matches
             dap = self.profile_dir / "DevToolsActivePort"
-            if dap.is_file():
+            if dap.is_file() and sig_file.is_file():
                 try:
-                    p_str = dap.read_text(encoding="utf-8", errors="ignore").splitlines()[0].strip()
-                    if p_str.isdigit():
-                        p_num = int(p_str)
-                        if requests.get(f"http://127.0.0.1:{p_num}/json/version", timeout=1.5).status_code == 200:
-                            self.cdp_port = p_num
-                            return self.cdp_port
+                    saved_sig = sig_file.read_text(encoding="utf-8", errors="ignore").strip()
+                    if saved_sig == expected_sig:
+                        p_str = dap.read_text(encoding="utf-8", errors="ignore").splitlines()[0].strip()
+                        if p_str.isdigit():
+                            p_num = int(p_str)
+                            if requests.get(f"http://127.0.0.1:{p_num}/json/version", timeout=1.5).status_code == 200:
+                                self.cdp_port = p_num
+                                return self.cdp_port
                 except Exception:
                     pass
             # Clean up any orphaned Chrome holding this exact profile directory lock
@@ -460,16 +465,18 @@ class AccountChromeWorker:
             ]
             if self.headless:
                 args.append("--headless=new")
-            if self.proxy_raw:
-                pserver = FORWARDER_MGR.ensure_for_raw(self.proxy_raw)
-                if pserver:
-                    args.append(f"--proxy-server={pserver}")
+            if expected_pserver:
+                args.append(f"--proxy-server={expected_pserver}")
             args.append("about:blank")
             self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             for _ in range(45):
                 try:
                     r = requests.get(f"http://127.0.0.1:{self.cdp_port}/json/version", timeout=1.5)
                     if r.status_code == 200:
+                        try:
+                            sig_file.write_text(expected_sig, encoding="utf-8")
+                        except Exception:
+                            pass
                         return self.cdp_port
                 except Exception:
                     time.sleep(0.4)
@@ -781,11 +788,16 @@ class AccountChromeWorker:
                     or "{}"
                 )
                 tail = st_info.get("tail") or ""
-                if re.search(r"out of credits|token limit|额度不足|积分不足|达到上限", tail, re.I):
-                    raise MuseQuotaError("Tài khoản Muse đã hết hạn mức (token limit / out of credits).")
+                cur_txt = st_info.get("txt") or ""
+                quota_blob = f"{cur_txt}\n{tail}"
+                if re.search(
+                    r"out of credits|token limit|video limit|24\s*hours?\s*has been reached|limit for the last\s*24|giới hạn video|chạm giới hạn|daily limit|quota reached|额度不足|积分不足|达到上限",
+                    quota_blob,
+                    re.I,
+                ):
+                    raise MuseQuotaError(f"Tài khoản Muse đã chạm giới hạn 24h/credits: {(cur_txt or tail)[:140]}")
                 if time.time() - t0 > 60 and re.search(r"Still sending|Delivery not confirmed", tail, re.I):
                     raise MuseGenerationError("Tin nhắn không gửi được lên VM Muse (Still sending).")
-                cur_txt = st_info.get("txt") or ""
                 has_stop = bool(st_info.get("stop"))
                 if cur_txt and not has_stop and not re.search(r"\.(?:webp|png|jpe?g|mp4|webm)|generating|creating|rendering|imagine_media", cur_txt, re.I):
                     if cur_txt == last_agent_txt:
@@ -1053,6 +1065,16 @@ class MuseWorkerPool:
         with self._lock:
             return sum(self._active_per_acc.values())
 
+    def invalidate_worker_if_idle(self, aid: str) -> bool:
+        with self._lock:
+            if self._active_per_acc.get(aid, 0) > 0:
+                return False
+            w = self._workers.pop(aid, None)
+            if w is not None:
+                w.stop()
+                return True
+            return False
+
     def muse2api_healthy(self) -> bool:
         now = time.time()
         cached_ts = getattr(self, "_m2a_health_ts", 0.0)
@@ -1263,10 +1285,15 @@ class MuseWorkerPool:
                 tried.add(aid)
                 try:
                     st = load_settings()
+                    desired_proxy = acc.get("proxy", "") or ""
                     with self._lock:
                         worker = self._workers.get(aid)
+                        if worker is not None and (worker.proxy_raw or "") != desired_proxy and self._active_per_acc.get(aid, 0) <= 1:
+                            worker.stop()
+                            self._workers.pop(aid, None)
+                            worker = None
                         if worker is None:
-                            worker = AccountChromeWorker(aid, proxy_raw=acc.get("proxy", ""), headless=bool(st.get("headless_workers", True)))
+                            worker = AccountChromeWorker(aid, proxy_raw=desired_proxy, headless=bool(st.get("headless_workers", True)))
                             self._workers[aid] = worker
                     res = worker.generate_media(
                         cookies=acc.get("cookies") or {},
@@ -1564,7 +1591,7 @@ class MuseWorkerPool:
               return false;
             })()"""
             has_inp = False
-            for _ in range(15):
+            for _ in range(25):
                 time.sleep(0.8)
                 if _detect_human_gate(cdp):
                     keep_open_for_user = True
@@ -1578,7 +1605,7 @@ class MuseWorkerPool:
                         "cdp_port": port,
                         "message": "Trang đăng nhập xuất hiện cổng xác minh người dùng. Hãy xác nhận trực tiếp trên cửa sổ Chrome đang mở rồi nhấn 'Sync Cookie'.",
                     }
-                if bool(cdp.js(find_email_js)):
+                if bool(cdp.js("(function(){var s=['input[inputmode=\"email\"]','input[type=\"email\"]','input[name=\"email\"]','input[autocomplete*=\"username\"]','input[aria-label*=\"email\" i]','input[placeholder*=\"email\" i]']; for(var k=0;k<s.length;k++){var l=document.querySelectorAll(s[k]); for(var j=0;j<l.length;j++){if(l[j].offsetParent!==null && Object.keys(l[j]).some(function(p){return p.indexOf('__reactProps')===0;})) return true;}} return false;})()")):
                     has_inp = True
                     break
 
@@ -1608,49 +1635,56 @@ class MuseWorkerPool:
             # Snapshot existing inbox messages BEFORE submitting email
             ignore_ids = _snapshot_mail_ids(email, mail_url)
 
-            # Focus email input and insert text via CDP (reliable with React controlled inputs)
-            cdp.js(
+            # Real mouse click + execCommand('insertText') after React hydration reliably triggers Continue state
+            inp_rect = cdp.js(
                 """(function(){
                   var sels = ['input[inputmode="email"]','input[type="email"]','input[name="email"]','input[autocomplete*="username"]','input[aria-label*="email" i]','input[placeholder*="email" i]'];
                   for (var i = 0; i < sels.length; i++) {
                     var list = document.querySelectorAll(sels[i]);
                     for (var j = 0; j < list.length; j++) {
                       if (list[j].offsetParent !== null) {
-                        var inp = list[j];
-                        inp.focus();
-                        var s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-                        s.call(inp, '');
-                        inp.dispatchEvent(new Event('input', {bubbles:true}));
-                        return true;
+                        var r = list[j].getBoundingClientRect();
+                        list[j].focus();
+                        return {x: r.left + r.width / 2, y: r.top + r.height / 2};
                       }
                     }
                   }
-                  return false;
+                  return null;
                 })()"""
             )
-            cdp.send("Input.insertText", {"text": email})
-            time.sleep(0.8)
-            clicked = bool(
-                cdp.js(
+            if inp_rect:
+                cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": inp_rect["x"], "y": inp_rect["y"], "button": "left", "clickCount": 1})
+                cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": inp_rect["x"], "y": inp_rect["y"], "button": "left", "clickCount": 1})
+                time.sleep(0.2)
+            cdp.js(f"document.execCommand('selectAll', false, null); document.execCommand('insertText', false, {json.dumps(email)});")
+
+            btn_rect = None
+            for _ in range(12):
+                time.sleep(0.3)
+                btn_rect = cdp.js(
                     """(function(){
-                      var btns = Array.from(document.querySelectorAll('button[type="submit"], button'));
+                      var btns = Array.from(document.querySelectorAll('form button[type="submit"], button[type="submit"], button'));
                       for (var i = 0; i < btns.length; i++) {
                         var b = btns[i];
                         var t = (b.innerText || '').trim().toLowerCase();
                         if (b.offsetParent !== null && !b.disabled && (b.type === 'submit' || t === 'continue' || t === 'next')) {
-                          b.click();
-                          return true;
+                          var r = b.getBoundingClientRect();
+                          return {x: r.left + r.width / 2, y: r.top + r.height / 2};
                         }
                       }
-                      return false;
+                      return null;
                     })()"""
                 )
-            )
-            if not clicked:
+                if btn_rect:
+                    break
+            if btn_rect:
+                cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": btn_rect["x"], "y": btn_rect["y"], "button": "left", "clickCount": 1})
+                cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": btn_rect["x"], "y": btn_rect["y"], "button": "left", "clickCount": 1})
+            else:
                 cdp.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
                 cdp.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
 
-            time.sleep(3.5)
+            time.sleep(4.0)
             # Re-check verification gate after submitting email
             if _detect_human_gate(cdp):
                 keep_open_for_user = True
@@ -1660,40 +1694,56 @@ class MuseWorkerPool:
 
             # Wait for OTP email and fill (supports single input or segmented 6-digit boxes)
             otp = _fetch_otp_from_mail_providers(email, max_wait=55, ignore_ids=ignore_ids, mail_url=mail_url)
-            focused_otp = bool(
-                cdp.js(
-                    """(function(){
-                      var sels = ['input[autocomplete="one-time-code"]','input[inputmode="numeric"]','input[name*="code" i]','input[aria-label*="code" i]','input[placeholder*="code" i]','input[type="text"]','input[type="tel"]'];
-                      for (var i = 0; i < sels.length; i++) {
-                        var list = document.querySelectorAll(sels[i]);
-                        for (var j = 0; j < list.length; j++) {
-                          if (list[j].offsetParent !== null) {
-                            list[j].focus();
-                            return true;
-                          }
-                        }
+            otp_rect = cdp.js(
+                """(function(){
+                  var sels = ['input[autocomplete="one-time-code"]','input[inputmode="numeric"]','input[name*="code" i]','input[aria-label*="code" i]','input[placeholder*="code" i]','input[type="text"]','input[type="tel"]'];
+                  for (var i = 0; i < sels.length; i++) {
+                    var list = document.querySelectorAll(sels[i]);
+                    for (var j = 0; j < list.length; j++) {
+                      if (list[j].offsetParent !== null) {
+                        list[j].focus();
+                        var r = list[j].getBoundingClientRect();
+                        return {x: r.left + r.width / 2, y: r.top + r.height / 2, count: list.length};
                       }
-                      return false;
-                    })()"""
-                )
+                    }
+                  }
+                  return null;
+                })()"""
             )
-            if focused_otp:
-                cdp.send("Input.insertText", {"text": otp})
+            if otp_rect:
+                cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": otp_rect["x"], "y": otp_rect["y"], "button": "left", "clickCount": 1})
+                cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": otp_rect["x"], "y": otp_rect["y"], "button": "left", "clickCount": 1})
+                time.sleep(0.2)
+                cdp.js(f"document.execCommand('insertText', false, {json.dumps(otp)});")
+                time.sleep(0.6)
+                # Fallback for segmented 6 single-char boxes if execCommand only populated 1 box
+                otp_len = int(cdp.js("(function(){var v=''; document.querySelectorAll('input').forEach(function(el){if(el.offsetParent!==null) v+=(el.value||'');}); return v.length;})()") or 0)
+                if otp_len < len(otp):
+                    boxes = cdp.js("(function(){var a=[]; document.querySelectorAll('input').forEach(function(el){if(el.offsetParent!==null){var r=el.getBoundingClientRect(); a.push({x:r.left+r.width/2,y:r.top+r.height/2});}}); return a;})()") or []
+                    for idx, ch in enumerate(otp):
+                        if idx < len(boxes):
+                            cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": boxes[idx]["x"], "y": boxes[idx]["y"], "button": "left", "clickCount": 1})
+                            cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": boxes[idx]["x"], "y": boxes[idx]["y"], "button": "left", "clickCount": 1})
+                        cdp.js(f"document.execCommand('selectAll', false, null); document.execCommand('insertText', false, {json.dumps(ch)});")
+                        time.sleep(0.08)
                 time.sleep(0.8)
-                cdp.js(
+                next_rect = cdp.js(
                     """(function(){
-                      var btns = Array.from(document.querySelectorAll('button[type="submit"], button'));
+                      var btns = Array.from(document.querySelectorAll('form button[type="submit"], button[type="submit"], button'));
                       for (var i = 0; i < btns.length; i++) {
                         var b = btns[i];
                         var t = (b.innerText || '').trim().toLowerCase();
                         if (b.offsetParent !== null && !b.disabled && (b.type === 'submit' || t === 'continue' || t === 'verify' || t === 'next')) {
-                          b.click();
-                          return true;
+                          var r = b.getBoundingClientRect();
+                          return {x: r.left + r.width / 2, y: r.top + r.height / 2};
                         }
                       }
-                      return false;
+                      return null;
                     })()"""
                 )
+                if next_rect:
+                    cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": next_rect["x"], "y": next_rect["y"], "button": "left", "clickCount": 1})
+                    cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": next_rect["x"], "y": next_rect["y"], "button": "left", "clickCount": 1})
             time.sleep(4.0)
 
             # Check again for verification gate after OTP

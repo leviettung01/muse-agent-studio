@@ -14,6 +14,7 @@ data/*
 !data/repo_research_catalog.json
 !data/tts_vietnamese_rules.md
 !data/viral_comment_hooks_14.md
+!data/viral_comment_master_15.md
 !data/daumegym31_pain_trust_template.md
 !data/watch_channels.json
 !data/broll_library/
@@ -39,4 +40,8 @@ Thumbs.db
 
 # Heavy third-party voice-conversion runtime & model checkpoints (install via tools/install_seed_vc.bat)
 tools/seed-vc/
+
+# Temporary Chrome debug/login profiles (contain browser sessions/cookies)
+scratch/_dbg_dom_prof*/
+scratch/_dbg_login_prof*/
 

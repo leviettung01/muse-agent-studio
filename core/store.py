@@ -527,7 +527,7 @@ class StudioStore:
                     raw=excluded.raw, protocol=excluded.protocol, username=excluded.username, password=excluded.password,
                     status=excluded.status, country=excluded.country, country_code=excluded.country_code,
                     latency_ms=excluded.latency_ms, local_port=COALESCE(NULLIF(excluded.local_port,0), proxies.local_port),
-                    checked_at=excluded.checked_at
+                    assigned_count=excluded.assigned_count, checked_at=excluded.checked_at
                 """,
                 (
                     item["id"],

@@ -75,3 +75,28 @@
 - Giữ trọn **nhịp sốc – đời – hài** nhưng **KHÔNG** đưa từ tục bẩn quá mức hoặc từ bệnh lý nặng/thuốc tây (*"thuốc ngủ", "chữa khỏi", "đặc trị", "viêm..."*) vào lời thoại nói ra trên Muse AI (thay bằng *"bỏ gì không em"*, *"êm hẳn"*, *"nhẹ tênh"*, *"dễ vào giấc hẳn"*).
 - Mọi con số viết bằng chữ Tiếng Việt (`8–15` từ/câu thoại).
 - Mỗi video tuân thủ **Standard #10**: đổi trang phục thanh lịch & bối cảnh chuyên gia ngập sản phẩm khác nhau.
+
+
+---
+
+## IV. BỘ MỞ RỘNG 19 CHIẾN LƯỢC (SỐ THỨ TỰ 1 → 19) & 3 MẪU THẺ MỚI
+
+Toàn bộ danh sách đầy đủ **19 chiến lược tăng dần 1 → 19** và khung 4 cảnh chuẩn được lưu tại:
+`data/viral_comment_master_15.md`
+
+### Tóm tắt 9 chiến lược mới (`11 → 19` theo thứ tự tăng dần):
+- **11 (Chốt combo tặng người thân vì giá sốc):** *"Nếu đúng giá <r>chưa tới XXk</r> mua tặng bố/mẹ, cho anh lấy <r>3 cái</r>!"* -> Thẻ `fb_comment`.
+- **12 (Khen sướng nhưng cà khịa đắt/bé/mau hết):** *"Dùng thích quá nhưng hơi đắt, hộp bé dùng <r>2 tháng đã hết</r>!"* -> Thẻ `tiktok_comment`.
+- **13 (Hiệu quả nhanh tới mức than dư phí):** *"Mới dùng <r>nửa lọ</r> đã ưng rồi, <r>còn nửa lọ vứt phí quá</r> sao không bán chai nhỏ!"* -> Thẻ `white_block`.
+- **14 (Khen êm mượt nhưng trách không bán lọ to):** *"Êm không rát tí nào mà sao không bán chai to, mua lọ nhỏ <r>mất công quá</r>!"* -> Thẻ `white_block`.
+- **15 (Bức xúc "nói giá sale 1 đằng thu giá gốc 1 nẻo"):** *"Dùng thích thật mà mồm nói XXk sao bấm vào lại ra 300k thế?!"* -> Thẻ `tiktok_comment`.
+- **16 (Đưa ảnh kết quả thật sau 1 liệu trình hỏi dùng tiếp không):** *"Tình trạng lâu năm dùng hết 1 tuýp mờ hẳn rồi thì có nên dùng tiếp không?!"* -> Thẻ `white_block` + ảnh đối chứng.
+- **17 (Thú nhận vấn đề tế nhị khó nói dù vệ sinh kỹ):** *"Ngứa ngáy có mùi dù rửa nước sạch kỹ rồi, có cứu được không?!"* -> Thẻ `tiktok_comment`.
+- **18 (Người thân lén mua dùng giúp chồng/bố mẹ bất ngờ sau 3 ngày):** *"Lén đổi cho ông xã/bố mẹ dùng có 3 hôm mà mê tít luôn!"* -> Thẻ `tiktok_comment`.
+- **19 (Vừa mua kịp lúc thì gặp kiểm tra/tình huống thực tế thoát mất tiền oan):** *"Vừa mua hôm trước hôm sau gặp chuyện, tí nữa mất toi 25 triệu!"* -> Thẻ `tiktok_comment`.
+
+### Style Thẻ Comment Mới Hỗ Trợ Sẵn Trong `render_comment_card_png`:
+- `fb_comment` (avatar + tên + chữ `<r>màu đỏ</r>` + thanh `Thích / Trả lời 👍❤️`)
+- `tiktok_comment` (avatar + username + tick xanh + thanh `2 ngày Trả lời ❤️ 2.653`)
+- `white_block` (khối trắng bo góc lớn 90% chiều ngang, hỗ trợ `<r>màu đỏ</r>`)
+- `white_pill` / `big_reply` (giữ tương thích đầy đủ)

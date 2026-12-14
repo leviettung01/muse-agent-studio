@@ -1,0 +1,110 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "products": [
+      {
+        "product_id": "1734322708029212514",
+        "status": 1,
+        "product_base": {
+          "title": "Nước giặt hoa hồng Thùng 2 túi, mỗi túi 2 kg nước giặt, lưu hương thơm dài lâu, đánh tan vết bẩn cứng đầu",
+          "images": [
+            {
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/ce2a732255a84278ac8c437c57678e7c~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=4d62ed9a&shcp=9b759fb9&idc=my2&from=1298328986"
+              ]
+            }
+          ],
+          "sold_count": 761,
+          "price": {
+            "original_price": "139.998₫",
+            "real_price": "54.999₫",
+            "discount": "-61%",
+            "price_prefix": "",
+            "da_info": "{\"origin_price\":\"139998\",\"available_price\":\"54999\",\"currency\":\"VND\"}"
+          },
+          "da_info": "{\"volume\":\"761\",\"volume_type\":\"sold\"}"
+        },
+        "skus": [
+          {
+            "sku_id": "1734323623149537122"
+          },
+          {
+            "sku_id": "1734323623149602658"
+          },
+          {
+            "sku_id": "1738884131274131298"
+          },
+          {
+            "sku_id": "1738884131274196834"
+          },
+          {
+            "sku_id": "1738930195468486498"
+          },
+          {
+            "sku_id": "1738945859724937058"
+          },
+          {
+            "sku_id": "1738945859725002594"
+          }
+        ],
+        "add_to_cart_button": {
+          "status": 1,
+          "click_hint": ""
+        },
+        "seller_id": "7494356072045119330",
+        "promotion_view": {
+          "promotion_items": [
+            {
+              "id": "7717840875574413076",
+              "name": "Giảm 15K ₫",
+              "style": 8,
+              "type": 6,
+              "countdown": "",
+              "start_time": "",
+              "end_time": "",
+              "status": 0,
+              "price": "",
+              "voucher_id": "0",
+              "log_extra": "{\"log_id\":\"20261212203216F9858B95ECD8E53443DB\",\"coupon_type\":\"1\",\"coupon_name\":\"15000\",\"threshold_amount\":null,\"coupon_type_info\":\"{\\\"cost_role\\\":\\\"seller\\\",\\\"business_type\\\":\\\"no_min_spend\\\",\\\"user_type\\\":\\\"all\\\",\\\"channel\\\":\\\"all\\\",\\\"task_type\\\":\\\"no\\\",\\\"use_channel\\\":\\\"all\\\",\\\"extra_info\\\":\\\"\\\",\\\"coupon_enhance_info\\\":\\\"\\\",\\\"logistics_services\\\":\\\"\\\"}\",\"coupon_cost_role\":\"seller\",\"coupon_style\":\"\",\"shop_id\":\"7494356072045119330\",\"available_limit\":\"\",\"coupon_id\":\"-1\",\"coupon_type_id\":\"7717840875574413076\",\"task_type\":\"no\",\"residual_claim_quantity\":\"9997975\",\"unusable_reason_type\":\"\",\"is_from_cashback\":0,\"promotion_label_level\":\"2\",\"promotion_code\":\"\",\"dmp_set_id\":\"no\",\"product_scope\":0,\"rights_cnt\":0,\"rights_content\":\"\",\"source_key\":\"\",\"template_key\":\"seller_regular_voucher\",\"coupon_enhance_info\":\"\",\"promotion_container_type\":\"commodity_coupons\",\"coupon_amount_value\":\"15000\",\"coupon_threshold_value\":\"\",\"valid_time_start\":0,\"valid_time_end\":0,\"benefit_type\":\"\",\"is_plus_tag\":0,\"coupon_deduction_value\":\"\",\"coupon_logo_type\":null,\"instance_key\":\"\",\"is_plus_tagged\":0}"
+            }
+          ]
+        },
+        "biz_type": 0,
+        "enhanced_brand_logo": {
+          "seller_logo": {
+            "height": 300,
+            "width": 300,
+            "uri": "tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073",
+            "url_list": [
+              "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039",
+              "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039"
+            ]
+          },
+          "seller_name": "Đồng Tâm Điểu"
+        },
+        "promotion_info": {},
+        "da_info": "{\"seller_logo_type\":\"empty\"}",
+        "common_da_info": {
+          "logo_da_info": "{\"logo_type\":\"\"}",
+          "trans_da_info": ""
+        }
+      }
+    ],
+    "cart_entry": {
+      "link": "aweme://roma_redirect/?spark_page=cart",
+      "item_count": 0
+    },
+    "contain_multi_panel_resp": true,
+    "promotion_resource": {},
+    "server_time": 1797078736413,
+    "video_expansion_voucher": {
+      "expansion_voucher": {
+        "display_form": 0
+      }
+    },
+    "multi_anchor_ymal_schema": {
+      "open_url": "aweme://lynxview?use_spark=1&hide_nav_bar=1&hide_status_bar=0&trans_status_bar=1&web_bg_color=fff&variable_height=100%25&__live_platform__=webcast&url=https%3A%2F%2Flf16-gecko-source.tiktokcdn.com%2Fobj%2Fbyte-gurd-source-sg%2Ftiktok%2Ffe%2Flive%2Ftiktok_ecom_rec_pages%2Frec_ymal%2Ftemplate.js&btm_a=a2270&btm_b=b58272&page_name=video_muti_anchor&scene=video_multi_anchor_landing_page_guess_like&enter_from=homepage_hot&previous_page=video&traffic_source_list=null&context_anchor_type=4&context_product_info_list=%5B%7B%22id%22%3A%221734322708029212514%22%7D%5D"
+    }
+  }
+}

@@ -259,3 +259,139 @@ TUYỆT ĐỐI BỎ các câu comment hỏi đáp hiền lành, lịch sự, nh�
      - Không thiếu kích thước (`Chuẩn #20`: có `KT:` / `Quy cách` rõ nét).
      - Không lỗi ảnh tĩnh (`Chuẩn #24`: cắt chuyển liên tục 4 góc quay & tư thế khác nhau + nhịp cắt động mượt mỗi 3–5 giây).
      - Không lỗi sao chép (`Chuẩn #25`: `0%` clip từ kênh khác → 100% nội dung nguyên bản độc quyền!).
+
+
+## 26. QUY TẮC VIDEO THUẦN CHUYỂN ĐỘNG 100% — CẤM TUYỆT ĐỐI GHÉP ẢNH TĨNH, CẮT GHÉP CẢNH NGOÀI, PIP & LỚP PHỦ THỪA (Khóa cứng từ chỉ đạo anh Chung msg_id 1615)
+- **Chỉ đạo bắt buộc:** Bỏ hoàn toàn mọi kiểu ghép ảnh tĩnh (Ken Burns/macro photo zoompan), bỏ hoàn toàn cắt ghép B-roll ngoài, bỏ PIP, bỏ bong bóng bình luận, bỏ thẻ ảnh sản phẩm đè khung!
+- **Cấu trúc chuẩn duy nhất cho mọi video từ nay về sau:**
+  - **100% khung hình là video AI chuyển động sống liên tục (Pure Live Muse AI Video)** từ giây đầu đến giây cuối, chia **3–4 góc máy & tư thế nhân vật tự nhiên khác nhau trong cùng 1 bối cảnh** (Standard #24: cầm sản phẩm lên / đặt xuống bàn / nghiêng góc bàn chỉ chi tiết / cầm lại chốt đơn) — nhân vật luôn hiện diện tự nhiên trong khung hình (không truyền ảnh không mặt vào cảnh nói có thoại!).
+  - **Chỉ giữ duy nhất lớp chữ tối thiểu cần thiết:** Phụ đề `SUB-001` sắc nét + dòng kích thước `KT:` trắng viền đen không nền hộp (Standard #20) + dòng khuyến cáo `HealthDisc` nếu là ngành Sức khỏe/Mỹ phẩm (Standard #22).
+  - Tuyệt đối sạch bóng lớp phủ thừa, 0% clip kênh khác (Standard #25), 0% ảnh ghép tĩnh!
+
+
+## 27. QUY TẮC BẮT BUỘC KIỂM DUYỆT CẢ ÂM THANH LỜI THOẠI THỰC TẾ TRƯỚC KHI GIAO (Khóa cứng từ lỗi fallback thoại msg_id 1632)
+- **Nguyên nhân đã sửa tận gốc trong `core/orchestrator.py`:** Trước đây `_normalize_scene_prompt()` chỉ tìm lời thoại trong `video_prompt` mà bỏ qua trường `voice_text`, khiến mọi cảnh gửi qua API tùy chỉnh bị rơi về thoại mặc định `"Nói nhanh trọng tâm về dòng..."` dù phụ đề hiển thị đúng kịch bản.
+- **Khóa bảo vệ 2 lớp vĩnh viễn:**
+  1. `core/orchestrator.py` đã được vá cứng: luôn nhận `voice_text` làm nguồn thoại chính khi `video_prompt` không nhúng `Vietnamese dialogue:` (và luôn nhúng `Vietnamese dialogue: "<voice_text>"` trong prompt để bảo vệ kép).
+  2. **Kiểm duyệt âm thanh bắt buộc trước khi gửi Telegram:** Ngoài kiểm duyệt hình ảnh 8–12 khung hình, **BẮT BUỘC kiểm tra audio thực tế** (nghe/nhận diện lời thoại của từng cảnh hoặc file final) để chắc chắn 100% **giọng đọc khớp đúng kịch bản thật**, tuyệt đối **KHÔNG có cảnh nào bị rơi về câu mặc định `"Nói nhanh trọng tâm..."`** rồi mới được phép gửi anh Chung!
+
+
+## 28. QUY TẮC KHÓA CỨNG HÌNH DẠNG SẢN PHẨM — CẤM BIẾN HÌNH / BIẾN MẤT / LƠ LỬNG (Khóa cứng từ phản hồi anh Chung msg_id 1641)
+- **Nguyên nhân thực tế gây biến hình sản phẩm trên video AI (đã bắt tận tay qua lưới 24 khung hình ở Batch 52 Video 2):**
+  1. Khi ảnh gốc để nhân vật **cầm 2 sản phẩm lớn bằng cả 2 tay cùng lúc** (không còn tay rảnh để diễn cử chỉ), mô hình video AI sẽ tự **xóa mất / làm tan chảy / làm lơ lửng** 1 sản phẩm để giải phóng tay cho nhân vật khua tay khi nói!
+  2. Khi prompt yêu cầu **xoay/nghiêng/nhấc mạnh bao bì mềm** (túi nước giặt, bịch, hộp lớn), hình dạng túi dễ bị cong méo, nhảy chữ nhãn hoặc biến dạng giữa cảnh.
+- **QUY TẮC KHÓA CỨNG VẬT LÝ VĨNH VIỄN (Standard #28):**
+  1. **LUÔN để ít nhất 1 bàn tay hoàn toàn RẢNH trong mọi ảnh gốc (anchor) cho cảnh nói:**
+     - **Tốt nhất cho bộ 2+ sản phẩm / sản phẩm lớn (túi 2L, can, chậu, hộp to):** Đặt **sản phẩm đứng vững chắc trên mặt bàn** phía trước nhân vật (tiếp xúc phẳng chắc trên mặt gỗ/bàn, không thể lơ lửng hay biến mất!), hoặc **tối đa chỉ cầm 1 sản phẩm ổn định bằng 1 tay**, còn tay kia **hoàn toàn rảnh** để làm cử chỉ tự nhiên. **CẤM cầm 2 sản phẩm lớn trên cả 2 tay trong cảnh nói!**
+  2. **Prompt khóa cứng vật lý (`ZERO PRODUCT MORPHING / RIGID PACKAGING LOCK`):** Luôn mô tả rõ sản phẩm giữ nguyên vị trí, hình dạng cứng vững từ khung hình đầu tới khung hình cuối — **KHÔNG biến mất, KHÔNG lơ lửng, KHÔNG bị nhấc/lắc/xoay mạnh gây méo bao bì**, mọi chuyển động tập trung vào biểu cảm gương mặt, ánh mắt và cử chỉ bàn tay rảnh.
+  3. **Kiểm duyệt QA 16–24 khung hình dày (mỗi ~1.5–2 giây/khung) + soi phóng to mắt/khuôn mặt cả 4 cảnh trước khi giao:**
+     - Bắt buộc soi dày từng phân cảnh (tối thiểu 4–6 khung/cảnh) để bảo đảm sản phẩm **0% biến hình, 0% biến mất, 0% lơ lửng**.
+     - **Khóa cứng màu mắt & đặc điểm khuôn mặt (`STRICT EYE COLOR LOCK`):** Mọi prompt cảnh nói của nhân vật Việt Nam bắt buộc ghi rõ `natural dark brown-black Vietnamese eyes matching the reference image (NEVER blue, green, gray, hazel, or color-shifting irises)` và phải **kiểm tra phóng to vùng mắt cả 4 cảnh** trước khi gửi anh Chung (tránh tuyệt đối lỗi 1 cảnh bị AI đổi sang mắt xanh/xám như phản hồi msg_id 1645)!
+
+
+## 29. QUY TẮC KHÓA CỨNG BÀN TĨNH — HAI TAY RẢNH (`TABLETOP STILL-LIFE + EMPTY HANDS LOCK`) CHỐNG NHẢY TAY / BIẾN MẤT ĐỒ (Khóa cứng từ phản hồi msg_id 1668–1669)
+- **Hiện tượng đã bắt tận tay:** Khi đặt lọ/chai/tuýp nhỏ trên bàn nhưng chỉ viết câu phủ định (`"NEVER lift"`), AI vẫn tự cho nhân vật nhấc 1 lọ lên rồi làm **nhảy lọ từ tay phải sang tay trái** hoặc **biến mất lọ thứ hai trên bàn**.
+- **Giải pháp khẳng định tuyệt đối (`TABLETOP STILL-LIFE + EMPTY HANDS LOCK`):**
+  1. Mô tả khẳng định rõ ràng vị trí của **cả hai bàn tay** trong mọi prompt cảnh nói: *"Left hand stays resting calmly flat on the wooden table edge; ONLY the empty open right hand gestures gracefully in mid-air at chest height well above the table, with 5 crisp empty fingers (both hands stay completely empty — ZERO objects held)"*, đồng thời khẳng định sản phẩm trên bàn đứng yên tuyệt đối (`motionless and permanently glued to the tabletop surface from frame 1 to the final frame`).
+  2. **Kiểm duyệt bắt buộc trên lưới 16–24 khung hình:** Nếu **BẤT KỲ CẢNH NÀO** có hiện tượng sản phẩm tự nhấc lên rồi nhảy tay, biến mất lọ thứ 2 hoặc biến dạng → **BẮT BUỘC dựng lại riêng cảnh đó trước khi gửi anh Chung**, TUYỆT ĐỐI không giao cảnh bị nhảy/biến mất sản phẩm!
+  3. **Tránh lặp chữ số gây nói lắp ở câu mở đầu (msg_id 1664):** Không viết cụm lặp chữ số sát nhau (như `"chín nghìn chín trăm"`) — luôn dùng cụm tròn trịa dễ đọc (`"chưa đến mười nghìn"`, `"chỉ hơn hai mươi nghìn"`).
+
+
+## 30. QUY TẮC ĐA GÓC QUAY CHÂN THỰC & CẦM TỪNG SẢN PHẨM KHÔNG BIẾN HÌNH (`MULTI-ANGLE + PRE-HELD SINGLE-ITEM SHOWCASE LOCK` — Khóa cứng từ góp ý anh Chung msg_id 1752)
+- **Chỉ đạo từ anh Chung (`msg_id: 1752`, góp ý trên video Ví da nam WilsanPOLO):** Khi quay video cần **thay đổi góc quay nhẹ nhàng giữa các phân cảnh** cho sinh động, đồng thời **nhân vật có thể cầm từng sản phẩm lên trên tay** để giới thiệu chân thực — nhưng **TUYỆT ĐỐI KHÔNG để sản phẩm bị biến hình, cánh tay/ngón tay bị méo mó hay biến dạng bất kỳ chi tiết nào**.
+- **Nguyên tắc kỹ thuật cốt lõi chống 100% biến hình tay & sản phẩm:**
+  - **CẤM yêu cầu AI thực hiện thao tác "với tay xuống bàn → chộp lấy → nhấc bổng lên" giữa chừng 1 cảnh quay** (đây là nguyên nhân chính khiến AI bóp méo cánh tay, dư/méo ngón tay và biến dạng sản phẩm).
+  - Thay vào đó, áp dụng kiến trúc **Đa Khung Hình Neo Cầm Sẵn Từng Món (`4-Angle Pre-Held Anchors` + `PRE-HELD SINGLE-ITEM LOCK` trong `core/orchestrator.py`)**:
+    1. **Cảnh 1 (Mở đầu — Góc trung trực diện, sản phẩm bày gọn trên bàn — `TABLETOP STILL-LIFE`):** Nhân vật nhìn trực diện camera, hai tay rảnh diễn cử chỉ cuốn hút mở đầu; trọn bộ sản phẩm bày sắc nét đúng tỷ lệ 1:1 trên bàn.
+    2. **Cảnh 2 (Cầm món 1 — Đổi góc máy nghiêng 20°–30° hoặc cận trung hơn — `PRE-HELD SINGLE-ITEM LOCK`):** Ảnh gốc riêng của Cảnh 2 (cùng nhân vật, cùng áo, cùng căn phòng, mắt nâu đen tự nhiên) thể hiện nhân vật **ĐÃ CẦM SẴN đúng 1 sản phẩm ở tầm ngực bằng 1 bàn tay chuẩn 5 ngón giải phẫu**, các món còn lại nằm yên trên bàn, bàn tay kia hoàn toàn rảnh để diễn cử chỉ. Trong chuyển động video, tay cầm giữ vững sản phẩm và chỉ xoay/nghiêng nhẹ cổ tay `5°–10°` bắt sáng tự nhiên (cấm thả, xoay mạnh, mở tung hay đổi tay giữa cảnh).
+    3. **Cảnh 3 (Cầm món 2 / Màu 2 / Chi tiết — Đổi góc máy chếch ngược lại 20°–30° hoặc cận hơn — `PRE-HELD SINGLE-ITEM LOCK`):** Ảnh gốc riêng của Cảnh 3 đổi sang góc quay khác trong cùng căn phòng và **CẦM SẴN món thứ 2 / màu thứ 2** (VD: Cảnh 2 cầm ví màu đen, Cảnh 3 cầm ví màu nâu bò) bằng 1 bàn tay chuẩn 5 ngón + 1 tay rảnh diễn cử chỉ tự nhiên.
+    4. **Cảnh 4 (Chốt đơn CTA — Trở về góc trung-cận trực diện ấm áp):** Góc máy trực diện gần hơn Cảnh 1 một chút (sản phẩm đặt gọn trên bàn hoặc cầm vững 1 món ngang ngực), nhân vật chốt đơn tự nhiên và chỉ tay rảnh về giỏ hàng góc trái.
+- **Kiểm duyệt 3 tầng bắt buộc (Standard #27–#30):** Duyệt kỹ ảnh neo 5 ngón tay & dáng sản phẩm TRƯỚC khi render; sau render soi kỹ lưới 16–24 khung hình (kiểm tra từng ngón tay, cánh tay, cổ tay, hình dáng sản phẩm 0% biến dạng) + soi phóng to mắt 4 cảnh + nghe trực tiếp toàn bộ 3 file MP3. Nếu bất kỳ cảnh nào có dù 1% méo tay/méo sản phẩm → **bắt buộc dựng lại riêng cảnh đó trước khi bàn giao**.
+
+
+## 31. QUY TẮC MỞ RÕ SẢN PHẨM THẬT BÊN TRONG + CẦM LÊN KHEN CẤU TẠO & CÔNG DỤNG (`INNER-PRODUCT & STRUCTURE SHOWCASE LOCK` — Khóa cứng từ góp ý anh Chung msg_id 1878)
+- **Chỉ đạo từ anh Chung (`msg_id: 1878`, góp ý trên video Ticcis Hoa Tuyết Liên):** Với mọi sản phẩm đóng hộp / đóng bịch / đóng chai, **TUYỆT ĐỐI KHÔNG chỉ cầm vỏ hộp bên ngoài suốt cả video**. Người xem cần được nhìn thấy **hình ảnh sản phẩm thật bên trong** (VD: miếng lót thảo dược thật bên trong hộp, tờ giấy rút 2 lớp thật bên trong bịch, túi lọc trà + ly trà pha vàng óng thật bên trong hộp trà, viên ngậm/viên súc miệng thật bên trong vỉ/hộp, chất tinh chất/nước rửa chén thật bên trong chai).
+- **Quy chuẩn dựng bắt buộc cho mọi sản phẩm đóng gói (kết hợp Chuẩn #30):**
+  1. **Ít nhất 1 phân cảnh nhân vật CẦM TRỰC TIẾP SẢN PHẨM BÊN TRONG lên tay** (ảnh neo riêng `PRE-HELD SINGLE-ITEM LOCK` với bàn tay chuẩn 5 ngón cầm món bên trong bên cạnh vỏ hộp đặt trên bàn) để **khen chi tiết về cấu tạo từng lớp / chất liệu / kết cấu** và **tác dụng thực tế tốt như thế nào** (vẫn lọc sạch 100% từ cấm y tế/chính sách Chuẩn #22).
+  2. **Ít nhất 1 góc cận cảnh AI nguyên bản (`MACRO-HAND-SILENT`, 3.0–3.5s)** soi sát **sản phẩm thật bên trong đặt cạnh vỏ hộp thật**, thấy rõ kết cấu bề mặt/lõi/chất liệu để tăng tối đa độ tin cậy và tỷ lệ chốt đơn.
+
+
+## 32. QUY TẮC SLIDE ẢNH THẬT SẢN PHẨM GÓC TRÊN TRÁI + HIỂN THỊ KÍCH THƯỚC (`TOP-LEFT REAL PRODUCT SLIDE LOCK` — Khóa cứng từ góp ý anh Chung msg_id 1896)
+- **Chỉ đạo từ anh Chung (`msg_id: 1896`):** Khi sản xuất video cần **tìm hiểu kỹ các ảnh thật của sản phẩm** và **tạo 1 slide sưu tập nhiều ảnh thật sản phẩm hiển thị ở góc trên bên trái màn hình**, kích thước **vừa đủ, cân đối (không quá to che mặt nhân vật, không quá nhỏ khó nhìn)**, đồng thời tiếp tục giữ chuẩn hiển thị kích thước thực `KT:` (`Chuẩn #20`).
+- **Quy chuẩn kỹ thuật bắt buộc (`product_slide_overlay` trong `core/post_processor.py`):**
+  1. **Tuyển chọn 4–6 ảnh thật rõ nét nhất của sản phẩm** từ thư mục ảnh sản phẩm thật (bao gồm ảnh hộp/sản phẩm thật, ảnh ruột bên trong, ảnh công năng/ứng dụng thực tế, ảnh thông số kích thước; **loại bỏ** các ảnh chữ thuần túy như banner cam kết chung chung hay ảnh mờ vỡ).
+  2. **Kích thước & vị trí chuẩn cân đối (`top_left_compact`):** Khung ảnh bo góc mềm mại, viền trắng mỏng sạch sẽ, kích thước **`280–300px`** (`box_size: 290` trên khung `1080x1920`), đặt gọn ở **góc trên bên trái (`x: 28, y: 48` hoặc `28:34`)** — hoàn toàn tách biệt khỏi khuôn mặt nhân vật ở giữa và tách biệt khỏi thẻ bình luận/phụ đề/dòng `KT:` ở phía dưới.
+  3. **Chuyển ảnh mượt theo nhịp nội dung:** Slide tự động chuyển lần lượt qua bộ sưu tập ảnh thật của sản phẩm để người xem đối chiếu trực tiếp hàng thật song song với nhân vật đang giới thiệu và góc quay cận AI nguyên bản.
+
+
+## 33. FORM CHUẨN VÀNG CHỐT ĐƠN ĐA NHỊP — THÍ NGHIỆM THỰC TẾ (`GOLD MASTER FORM B56-P04-V1` — Anh Chung chốt khen & yêu cầu lưu cố định tại msg_id 1910)
+- **Chỉ đạo từ anh Chung (`msg_id: 1910`, khen trên bản `1738721394620270034_nv3_b56_v1_fixed.mp4`):** *"Tôi rất thích cái form này đấy xem video nó rất là hút nó có rất là nhiều những cái điểm nhấn nhá nâng cầm sản phẩm quan sát quay xa và có những cái thí nghiệm rất là hay bạn hãy lưu nó lại và những cái video sau bạn cũng làm tương tự như thế này nhé."*
+- **Cấu trúc 5 nhịp chuẩn vàng BẮT BUỘC lưu và áp dụng đồng bộ cho MỌI video từ nay về sau:**
+  1. **Nhịp 1 — Quay xa trung cảnh trực diện đặt bàn (`S1 Tabletop Wide/Medium`, 0–8.8s):** Thiết lập trọn bộ sản phẩm thật trên bàn, hai tay rảnh mở câu cuốn hút (hoặc thẻ bình luận `white_pill` gây tò mò), kèm slide sưu tập 4–5 ảnh thật bo góc gọn ở góc trên bên trái (`286–290px`, `x=28, y=46`) và dòng kích thước thật `KT:` rõ ràng phía dưới.
+  2. **Nhịp 2 — Cận trung nghiêng trái cầm trực tiếp ruột sản phẩm thật (`S2 Left-Angle MCU Pre-Held Inner Product`, 8.8–17.6s):** Nhân vật cầm chắc sản phẩm thật bên trong (lưới silicon, túi lọc trà, miếng bọt gel đậm đặc, bàn chải nhỏ tinh chất, viên ngậm/viên súc miệng...) ngang ngực bằng 5 ngón tay chuẩn giải phẫu giữ vững tới tận giây cuối cảnh (`9.8s`), khen cấu tạo & công dụng bằng cảm xúc thật.
+  3. **Nhịp 3 — Quay xa nghiêng phải đặt bàn + Cắt cảnh Thí Nghiệm / Thao Tác Thực Tế Cận Cảnh AI (`S3 Right-Angle Tabletop + 3.0–3.2s Full-Screen Live AI Demo/Experiment Cutaway`, 17.6–26.4s):** Đổi góc quay xa đặt sản phẩm xuống bàn, lồng mượt **cảnh quay cận tay thực hiện thí nghiệm / thao tác thật với sản phẩm** (đặt lưới lên miệng bình hoa, nhúng túi lọc vào ly trà vàng bốc khói, bóp bọt gel đậm đặc lên đĩa sứ, nhỏ tinh chất xanh lên bàn chải, thả viên súc miệng sủi bọt, xịt vòi ống đỏ vào bản lề...); tự động ẩn khung slide góc trên trái trong 3.2s cận cảnh thí nghiệm toàn màn hình, giữ nguyên phụ đề `SUB-001` & `KT:`/`HealthDisc` khớp từng pixel.
+  4. **Nhịp 4 — Cận trung trực diện chốt đơn giữ chắc sản phẩm tới tận khung hình cuối (`S4 Closer Front CTA Ironclad Hold`, 26.4–35.5s):** Giữ vững sản phẩm trên tay từ `0.0s` tới tận giây cuối cùng `9.8s` (TUYỆT ĐỐI không hạ tay hay làm mất sản phẩm ở 1–2 giây cuối — bắt buộc soi kiểm khung cuối `_ends4.jpg` trước khi giao!), tay rảnh chỉ ấm áp về giỏ hàng góc trái.
+  5. **Kiểm duyệt 4 tầng khép kín trước bàn giao:** (1) Lưới 16 khung hình toàn video + (2) Khung cuối 4 cảnh `_ends4.jpg` khóa 0% biến mất sản phẩm cuối cảnh + (3) Phóng to mắt 4 cảnh `_eyes4.jpg` khóa 100% mắt nâu đen + (4) Nghe trực tiếp 100% file MP3 (34–42 từ/cảnh, 0% cắt chữ, 0% lời mẫu máy móc).
+
+
+## 34. QUY TẮC DIỄN XUẤT ĐỌC BÌNH LUẬN CHĂM CHÚ — CHẬM RÃI — TẬP TRUNG (`ATTENTIVE SLOW COMMENT-READING LOCK` — Khóa cứng từ góp ý anh Chung msg_id 1920)
+- **Chỉ đạo từ anh Chung (`msg_id: 1920`, góp ý trên Cảnh 1 của `1736974215787153075_nv3_b56_v3_final.mp4`):** *"Khi đọc comment bạn đọc to rõ, thật chăm chú, đọc chậm, thể hiện sự tập trung — làm lại đoạn này nha, các đoạn sau bạn làm tốt rồi."*
+- **Quy chuẩn diễn xuất bắt buộc cho Cảnh 1 mọi video dạng trả lời bình luận (`01_comment_gian_tiep`):**
+  1. **3.5–4.5 giây đầu (Đọc bình luận):** Nhân vật hơi nghiêng nhẹ đầu, ánh mắt tập trung chăm chú nhìn xuống thẻ bình luận (`white_pill`), **đọc to, rõ từng chữ, nhịp chậm rãi có điểm dừng tự nhiên**, nét mặt thể hiện sự lắng nghe chân thành và tò mò (TUYỆT ĐỐI không đọc lướt nhanh hay nói vội).
+  2. **Chuyển nhịp trả lời:** Sau khi đọc trọn câu bình luận, ngưng nhẹ `0.3s` rồi ngẩng ánh mắt thẳng vào ống kính, nở nụ cười rạng rỡ đầy hào hứng để phản hồi tự nhiên và cuốn hút.
+  3. **Tự động khóa trong `muse_submit_helper.py`:** Mọi job có `comment_card.enabled = True` tự động chèn chỉ dẫn diễn xuất đọc bình luận chậm rãi, tập trung vào `video_prompt` của Cảnh 1!
+
+
+## 35. QUY TẮC KHỚP 100% HÌNH DẠNG & BAO BÌ THỰC TẾ GIỮA ẢNH GÓC TRÁI VÀ ANCHOR/MACRO (Khóa cứng từ nhắc nhở anh Chung `msg_id: 2026` ngày 13/12/2026)
+- **Nguyên nhân lỗi nghiêm trọng đã bắt trên `1736746630625265657` (Batch 57):** Ảnh thật góc trái là **tuýp đứng màu kem trắng nắp bật (`C Lab Herbal Repair 50g`)**, nhưng vì tiêu đề có chữ `"gói"` nên dựng nhầm sang **túi/gói + chai bơm nâu** và ghi `KT: Gói 50g` → lệch 100% bao bì thực tế khi đối chiếu góc trái, dễ bị nền tảng quét vi phạm mô tả sai sự thật!
+- **QUY TẮC BẮT BUỘC VĨNH VIỄN (Standard #35):**
+  1. **MỌI sản phẩm trước khi viết prompt anchor/macro/badge `KT:`** BẮT BUỘC phải **xem trực tiếp từng ảnh `prod_1..` bằng mắt** (KHÔNG đoán hình dáng bao bì chỉ qua tiêu đề chữ!): tuýp / chai bơm / lọ nắp vặn / gói pouch / hộp giấy / vỉ viên phải **trùng khớp 100%** kiểu dáng, màu sắc, nắp đậy và chữ thương hiệu với ảnh góc trên trái màn hình.
+  2. **Kiểm tra đối chiếu chéo Slide góc trái vs Video chính (Cross-Check Mandatory):** Trong bước kiểm tra `4-layer QA` và `splice_verify`, **BẮT BUỘC đặt cạnh nhau để đối chiếu ảnh trong slide góc trái và sản phẩm nhân vật đang cầm / cảnh macro** — khác kiểu chai/tuýp/màu sắc/thương hiệu dù chỉ 1 cảnh → **CẤM GIAO**, phải dựng lại ngay đúng hình dáng thật!
+  3. **Không dùng vỏ/dụng cụ lạ trong Macro:** Cảnh Macro Cận Tay CHỈ được thao tác với **đúng bao bì thật của sản phẩm** (VD: sản phẩm là tuýp trắng `C Lab 50g` thì bóp gel từ **đúng tuýp trắng đó**, tuyệt đối không tự chế thêm chai bơm hay gói khác!).
+
+
+## 36. QUY TẮC CHIẾN LƯỢC 01 KỊCH TÍNH GIẬT TÍT (`VIRAL DRAMATIC COMMENT HOOK LOCK` — Khóa cứng từ chỉ đạo anh Chung `msg_id: 2032`)
+- **Chỉ đạo từ anh Chung (`msg_id: 2032`, góp ý trên `1736633143360522049`):** *"Chọn dạng đọc Commet kịch tính hơn , trong hệ thống chiến lược 01 đi , chưa đủ mạnh , giật tít"*.
+- **Quy chuẩn bắt buộc cho MỌI video dùng Chiến lược `01` (`01_comment_gian_tiep`) và làm mẫu chủ lực:**
+  1. **CẤM mở đầu bằng bình luận hỏi đáp hiền lành, nhạt nhòa** (*"dùng có tốt không em?", "sản phẩm này thế nào shop?"*).
+  2. **BẮT BUỘC chọn 1 trong 6 công thức kịch tính trong `data/viral_comment_hooks_14.md`** (`01-A` Mắng yêu nghi ngờ bỏ chất gì vào, `01-B` Hoảng hốt "Chết rồi / Phát khiếp", `01-C` Tả thực hài đòi bán hộp to, `01-D` Thách đố cược 100–1000 hộp, `01-E` Review xưng Tao lo ngưng dùng, `01-F` Nỗi đau kịch khung chạm tự ái), dài `10–16` từ để đọc hết 100% nguyên văn trên thẻ `white_pill`.
+  3. **Diễn xuất Cảnh 1 bắt buộc kịch tính 3 nhịp:** Cúi/liếc đọc chăm chú từng chữ -> giật mình ngước thẳng mắt bật phản ứng mạnh (*"Trời ơi làm em hết hồn!"*) -> bẻ lái mượt vào cơ chế lành tính (vẫn lọc sạch từ thuốc tây/chữa bệnh Chuẩn #22 để qua 100% Muse AI & TikTok Shop).
+
+
+## 37. GOLDEN PRODUCT-LOCK PROMPT & CENTER-SCREEN SHOP SLIDESHOW (KHÓA CHỦ NHẬT 2076–2078)
+- **Mẫu Prompt Khóa Cứng 100% Sản Phẩm Thực Tế (bắt buộc kèm vào mọi prompt tạo ảnh & video):**
+  > *"Giữ nguyên 100% thiết kế, màu sắc, chất liệu, kiểu dáng, họa tiết, tem nhãn và tỷ lệ kích thước thực tế của [TÊN SẢN PHẨM] như trong ảnh sản phẩm đính kèm. Tuyệt đối không tự ý thay đổi màu sắc, không đổi phom dáng, không thêm hoặc bớt chi tiết, không làm biến dạng chữ hay logo trên sản phẩm. Đặt chính xác chiếc [TÊN SẢN PHẨM] này vào bối cảnh: [bối cảnh cụ thể]. Tỷ lệ kích thước đúng thực tế so với bàn tay người mẫu và đồ vật xung quanh; ánh sáng môi trường hài hòa tự nhiên giữ đúng màu gốc của sản phẩm thật; chuyển động camera mượt mà, tập trung rõ nét vào sản phẩm."*
+- **Slide Ảnh Thực Tế Chính Giữa Màn Hình (`center_showcase` / `broll_overlay`, thay thế slide góc nhỏ):**
+  - Bỏ slide nhỏ ở góc trên (`product_slide_overlay: enabled=False`).
+  - Dùng `broll_overlay` (`avoid_speaker_face: True`, bo góc viền trắng có đổ bóng, an toàn dưới cằm mẫu & trên phụ đề) chạy **4–6 ảnh thực tế của shop (`prod_1..prod_6`) ở chính giữa vùng thân/trọng tâm màn hình**, mỗi ảnh hiển thị **~2.0 giây**, xen kẽ khoảng nghỉ ngắn (`0.5s–0.7s`) chuyển nhịp mượt mà sang ảnh tiếp theo sau khi thẻ comment (0–5.3s) ẩn đi.
+
+
+## 38. KHÓA TRANG PHỤC KÍN ĐÁO ĐA MÀU & BỐI CẢNH CHUYÊN GIA NGÀNH HÀNG (KHÓA CHỦ NHẬT 2082)
+- **Giữ nguyên mẫu NV3 (100% đồng nhất gương mặt & kiểu tóc nửa đầu mượt đen).**
+- **Trang phục kín đáo chuẩn chính sách TikTok:** Dùng dáng đầm công sở / đầm wrap midi **tay ngắn hoặc tay lửng kín vai, cổ chữ V thanh lịch vừa phải (KHÔNG hở vai trễ, KHÔNG cổ khoét sâu)** nhằm bảo đảm 100% sạch chính sách.
+- **Đổi màu đầm theo từng sản phẩm/video:** Luân phiên tông màu sang trọng khác nhau cho từng sản phẩm hoặc biến thể (xanh rêu/sage, be kem, xanh pastel, xanh navy đậm, đỏ đô trầm, xám ngọc trai, tím khói) để không bị trùng lặp kênh.
+- **Bối cảnh chuyên gia đúng ngành hàng:** Thiết kế phòng studio/bàn tư vấn phù hợp đúng sản phẩm (TPCN/y tế -> góc tư vấn sức khỏe tủ kính/cây xanh sáng sạch; mỹ phẩm/da -> studio chăm sóc da tinh gọn; gia dụng/tiện ích -> bàn thử nghiệm sáng gọn chuyên nghiệp).
+
+
+## 39. NHỊP ĐỌC, TỐC ĐỘ NÓI & NGẮT NGHỈ CHUẨN VIRAL TIKTOK (KHÓA TỪ MẪU @daumegym31 `ZSGSNe4qw` — `msg_id: 2110`)
+- **Mục tiêu tốc độ thực tế đo từ mẫu `ZSGSNe4qw` (`274 từ / 49.1 giây ≈ 5.5–6.0 từ/giây`):**
+  1. **Tăng mật độ thoại tự nhiên (`28–35 từ / phân cảnh 10s`):** Viết câu giàu nhịp đời thường, xưng hô gần gũi (*"mọi người/bạn/anh chị em/mình"*), cài từ đệm tự nhiên (*"nhá, đấy, này, ấy, đúng không, thử em này nè, nhìn xem"*), tránh văn viết khô hoặc câu quá ngắn bị lê thê.
+  2. **Siết khoảng lặng chết & tăng tốc phát mượt (`playback_speed` + `max_internal_pause_sec`):**
+     - Đặt `playback_speed = 1.18` (giữ nguyên cao độ tự nhiên qua `rubberband`/`atempo`, không méo giọng) để biến nhịp Veo gốc thành nhịp bán hàng nhanh, năng lượng, cuốn hút chuẩn TikTok Shop.
+     - Siết `max_internal_pause_sec = 0.28` (chỉ giữ nhịp lấy hơi tự nhiên `0.15s–0.30s` giống đúng video mẫu `ZSGSNe4qw`, loại bỏ mọi khoảng ngắt dài `> 0.35s`), đồng thời **VẪN GIỮ NGUYÊN `pad_out = 0.45s` ở phân cảnh cuối** để âm cuối luôn tròn trịa 100%.
+  3. **Kiểm tra thính giác sau dựng:** Luôn nghe lại `final_audio.mp3` để chắc chắn nhịp đọc dứt khoát, nhanh gọn mà rõ chữ, không dính chữ, không cụt âm cuối.
+
+
+## 40. QUY TẮC VẬT LÝ & TRỌNG LƯỢNG THỰC TẾ (`HEAVY-ITEM WEIGHT REALISM LOCK` — Khóa từ góp ý anh Chung `msg_id: 2215, 2222`)
+- **Chỉ đạo từ anh Chung (`msg_id: 2215`):** Sản phẩm có khối lượng nặng thực tế (VD: túi nước giặt `3.6Kg`, túi phân bón/bột gỗ `500g–1Kg`, hộp hương nặng, chảo/nồi gang) KHÔNG được cầm nhẹ tênh bằng 1 tay hoặc đầu ngón tay như túi rỗng!
+- **Bắt buộc thể hiện đúng trọng lượng thật:**
+  1. Cảnh mở đầu cần nhấc: **bê bằng cả 2 tay** (1 tay nắm quai xách trên, 1 tay/cẳng tay đỡ sát đáy túi căng tròn trĩu xuống), dáng hơi cúi/gồng vai và biểu cảm hơi nhăn/tập trung lấy sức cho thấy độ nặng đầm tay thật sự.
+  2. Cảnh thoại giữa & chốt đơn CTA: **đặt sản phẩm đứng vững trên mặt bàn/máy giặt/kệ**, tuyệt đối không để lơ lửng hay cầm hờ bằng 1 tay như đồ không trọng lượng.
+
+
+## 41. BỘ 4 NHÓM QUY TẮC KIỂM DUYỆT TUYỆT ĐỐI TIKTOK SHOP AFFILIATE (`msg_id: 2233`)
+Mọi kịch bản, lời thoại, phụ đề, anchor và B-roll từ nay về sau BẮT BUỘC tự rà soát qua cả 4 nhóm trước khi render/xuất bản:
+1. **TRUNG THỰC SẢN PHẨM & TỶ LỆ:** Giữ đúng 100% hình dáng, màu sắc, chất liệu, kích thước, tỷ lệ thật theo mô tả gốc (không phóng đại, không nâng cấp chất liệu ảo). CẤM Before-After phóng đại/phi thực tế (như làm da trắng bật tông tức thì).
+2. **CẤM NHÂN VẬT THẨM QUYỀN & THAO TÚNG TÂM LÝ:** Tuyệt đối KHÔNG dùng hình ảnh bác sĩ, dược sĩ, giáo sư, chuyên gia y tế, bác sĩ thú y, công an, quân đội, nhà sư hoặc người nổi tiếng/người thật có bản quyền; không dựng cảnh bi kịch, thảm họa, bệnh tật thương tâm, cháy nổ, lũ lụt.
+3. **NGÔN TỪ, LỜI THOẠI & PHỤ ĐỀ AN TOÀN:** Văn phong đời thường tự nhiên, khách quan; CẤM từ cam kết tuyệt đối/thổi phồng (`"trị dứt điểm"`, `"chữa khỏi 100%"`, `"hiệu quả tức thì"`, `"thần tốc"`, `"số 1"`, `"tốt nhất thị trường"`, `"cam kết khỏi"`, `"tuyệt đối"`, `"100%"`, `"chữa/trị"`, `"tốt nhất"`); sức khỏe/tiêu hóa/mỹ phẩm chỉ nói hỗ trợ & cảm giác dễ chịu/thoải mái/thông thoáng; không bịa khuyến mãi/giá/quà/freeship; không nhắc tên sàn/MXH khác (`Shopee`, `Lazada`, `Facebook`, `Zalo`...).
+4. **CHẤT LƯỢNG HÌNH ẢNH, ÂM THANH & NGUYÊN BẢN:** Cảnh có chuyển động tự nhiên demo cách dùng thật (không đứng đọc thoại tĩnh); không lỗi thừa/thiếu ngón tay, méo mặt, bề mặt lỗ chỗ gây khó chịu; gắn chặt đúng sản phẩm trên link giỏ hàng; tuân thủ gắn nhãn nội dung AI (`AIGC`) và dùng âm thanh thương mại hợp lệ.

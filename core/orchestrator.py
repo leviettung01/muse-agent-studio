@@ -532,6 +532,7 @@ class JobOrchestrator:
         style_seed: int = 0,
         is_female: bool = False,
         voice_prompt_en: str = "",
+        voice_text: str = "",
     ) -> str:
         """Build a concise, brisk, natural, Muse-accepted talking-head video prompt with 3 progressive tiers
         and 6 distinct storytelling angles so videos stay fast-paced, crisp, and diverse:
@@ -546,6 +547,8 @@ class JobOrchestrator:
             re.I | re.S,
         )
         dialogue = m_dial.group(1).strip() if m_dial else ""
+        if not dialogue and str(voice_text or "").strip():
+            dialogue = f'"{str(voice_text).strip()}"'
         if not dialogue:
             qs = re.findall(r'"[^"]{2,}"', raw)
             dialogue = " ".join(qs)
@@ -561,9 +564,44 @@ class JobOrchestrator:
         uses_space_install = bool(re.search(r"SPACE-INSTALL-DEMO|full-body wide|living-room shot|living-room framing|wall/window shot", raw, re.I))
         uses_wood_tabletop = bool(re.search(r"WOOD-TABLE-DEMO|wooden-tabletop", raw, re.I))
         uses_fore_macro = bool(re.search(r"FORE-MACRO|foreground macro|foreground-hero|pushes the key|black-tabletop|matte-black tabletop", raw, re.I))
-        uses_real_item_hold = uses_space_install or uses_wood_tabletop or uses_fore_macro or bool(re.search(r"1:1|long-handled|upright|broom|brush|mop|cây|chổi|bàn chải|cầm luôn|anchor", raw, re.I))
+        if re.search(r"FACTORY-CONVEYOR-SILENT|CONVEYOR-ROW-SILENT", raw, re.I):
+            return (
+                "Create a 9:16 vertical 6-second photorealistic live-action factory documentary cutaway video continuing seamlessly from the attached photograph. "
+                "STRICTLY NO foreground human face, NO talking, NO speech, NO subtitles, NO text overlays, NO watermarks. "
+                "Keep the exact gleaming stainless-steel conveyor belt and the exact neat row of upright rigid 1:1 product bottles from the attached photograph in tack-sharp focus. "
+                "Perform ONLY a calm, smooth, slow cinematic tracking glide forward along the conveyor belt while the neat row of bottles moves gently and steadily along the stainless-steel track, with bright overhead LED highlights glinting cleanly off the glossy labels and softly blurred factory workers moving naturally far in the background — "
+                "100% rigid bottle shape and label fidelity, 0% morphing."
+            )
+        if re.search(r"MACRO-HAND-SILENT|PURE-MACRO-HAND", raw, re.I):
+            return (
+                "Create a 9:16 vertical 6-second photorealistic live-action macro product close-up video continuing seamlessly from the attached studio photograph. "
+                "STRICTLY NO human face, NO talking, NO speech, NO subtitles, NO text overlays, NO watermarks. "
+                "Keep the exact natural 5-fingered hand and the exact rigid 1:1 product from the attached photograph in tack-sharp center foreground focus against the exact softly blurred studio background. "
+                "Perform ONLY a calm, smooth, ultra-realistic 8-degree wrist tilt left and right so warm natural daylight glints across the real material grain and metallic details — "
+                "100% rigid product shape, 0% morphing, 5 crisp anatomically perfect fingers from frame 1 to the final frame."
+            )
 
-        if caller_vis:
+        uses_pre_held_showcase = bool(re.search(r"PRE-HELD SINGLE-ITEM|PRE-HELD SHOWCASE|STEADY HAND-HOLD LOCK", raw, re.I))
+        uses_tabletop_still = (not uses_pre_held_showcase) and bool(re.search(r"TABLETOP STILL-LIFE|EMPTY HANDS LOCK|permanently glued|ZERO LIFTING|TABLETOP & WEAR LOCK|planted flat upright on the (?:wooden )?table", raw, re.I))
+        uses_real_item_hold = (not uses_tabletop_still) and (not uses_pre_held_showcase) and (uses_space_install or uses_wood_tabletop or uses_fore_macro or bool(re.search(r"1:1|long-handled|upright|broom|brush|mop|cây|chổi|bàn chải|cầm luôn|anchor", raw, re.I)))
+
+        if uses_pre_held_showcase:
+            gesture = (
+                f"PRE-HELD SINGLE-ITEM ANATOMY & RIGIDITY LOCK: In the attached anchor image, {subj_cap.lower()} is ALREADY holding ONE single rigid product steadily at chest height in one natural 5-fingered hand — "
+                f"maintain that EXACT grip, EXACT 5 crisp anatomically normal fingers, EXACT solid arm proportions, and EXACT rigid product shape/label/size from frame 1 to the final frame. "
+                f"Allow ONLY a gentle, calm, realistic 5-10 degree wrist tilt or slight forward presentation nod to catch natural daylight — "
+                f"STRICTLY NEVER drop, toss, spin rapidly, squeeze, bend, open, duplicate, vanish, or switch the product to the other hand, and NEVER warp, stretch, or distort the arms, elbows, or fingers. "
+                f"{subj_cap}'s OTHER hand remains 100% empty and makes natural conversational gestures in mid-air at chest height matching {poss} speech (5 crisp bare fingers). "
+                f"Any remaining products resting on the table stay 100% motionless, rigid, and untouched in their exact pixel positions."
+            )
+        elif uses_tabletop_still:
+            gesture = (
+                f"Both of {poss} hands remain completely empty throughout the entire clip: {poss} left hand rests calmly on the table edge "
+                f"while ONLY {poss} empty open right hand makes natural conversational gestures in mid-air at chest height matching {poss} brisk speech "
+                f"(5 crisp empty fingers per hand; ZERO objects ever picked up, touched, lifted, or held). "
+                f"Every product resting on the table in the attached anchor image stays 100% motionless, solid, rigid, and identical in its exact pixel position from frame 1 to the final frame."
+            )
+        elif caller_vis:
             gesture = caller_vis
         elif m_act:
             gesture = m_act.group(1).strip()
@@ -571,7 +609,7 @@ class JobOrchestrator:
             gesture = f"{subj_cap} holds the exact product from the attached anchor image naturally in true-to-life 1:1 scale and makes crisp, purposeful gestures with {poss} free hand matching {poss} brisk speech."
         else:
             gesture = f"{subj_cap} holds the exact product from the attached anchor image steadily in {poss} left hand (viewer's right) at true-to-life 1:1 scale and makes crisp, purposeful hand gestures matching {poss} brisk speech."
-        if scene_num == 3 and not caller_vis:
+        if scene_num == 3 and not caller_vis and not uses_tabletop_still and not uses_pre_held_showcase:
             gesture = f"{subj_cap} keeps holding the exact product from the attached anchor image in true-to-life 1:1 scale, nods crisply, and makes one clean downward gesture toward the lower-left corner at the end."
 
         voice_region = (
@@ -588,21 +626,21 @@ class JobOrchestrator:
             f"{voice_lead} "
             "(crisp, distinct, crystal-clear Vietnamese diction — strictly NEVER rushed, NEVER slurring or swallowing any syllables, articulating the very first words and final words of the sentence with 100% clarity at a steady lively ~3.7 syllables/sec pace, connecting clauses smoothly with minimal mid-sentence pauses and upbeat positive energy; "
             "precise, natural 1:1 lip-sync matching every spoken Vietnamese syllable; "
-            "bright, fresh, wide-awake, energetic presenter face with sparkling alert eyes and smooth relaxed brows — "
+            "bright, fresh, wide-awake, energetic presenter face with sparkling alert natural dark brown-black Vietnamese eyes matching the anchor image pixel-for-pixel (STRICTLY NEVER blue, gray, green, hazel, or light-colored irises) and smooth relaxed brows — "
             "STRICTLY NO SMILING, NO GRINNING, NO LAUGHING, AND STRICTLY NO FROWNING, NO FURROWED BROWS, NO SQUINTING, NO GRIMACING, NO AGING OR ADDED STUBBLE even when describing discomfort — "
             "keep identical facial appearance, identical skin tone, identical camera distance, identical head size, and identical lighting pixel-for-pixel matching the attached anchor image with zero zoom drift — "
             "start speaking clearly near 0.2s, speak each sentence ONCE ONLY, and finish the final syllable cleanly around 8.8–9.1 seconds closing lips naturally)"
         )
         clean_dir = "Keep the video frame 100% clean: strictly zero burned-in subtitles, zero black caption bars, zero text overlays, zero watermarks."
 
-        if tier <= 1:
+        if tier <= 2:
             clean_dial = cls._clean_muse_speech(dialogue) if dialogue else (
                 f'[0.0-3.0s] "Nói nhanh trọng tâm về dòng {short_prod} này nhé." '
                 f'[3.0-6.1s] "Sản phẩm hoàn thiện chắc chắn, thông tin quy cách rõ ràng." '
                 f'[6.1-9.5s] "Rất tiện cho mọi người duy trì sử dụng đều đặn mỗi ngày."'
             )
             clean_dial = numbers_to_vietnamese_words(clean_dial)
-            if tier == 1:
+            if tier >= 1:
                 # Retry on another account keeping user's script intact, softening only tricky policy/refusal terms
                 for src, dst in (
                     ("trẻ sơ sinh", "các bé nhỏ"),
@@ -614,7 +652,28 @@ class JobOrchestrator:
                     ("giá đang rất tốt", "mức giá ưu đãi tốt"),
                 ):
                     clean_dial = clean_dial.replace(src, dst)
-            if uses_space_install:
+            if tier == 2:
+                return (
+                    "Create a brisk, lively 9:16 vertical 10-second animated clip from the attached AI-generated studio character illustration "
+                    "(original fictional character, not a real person). "
+                    f"Steady tripod camera, keep the exact character, {attire_keep}, and product unchanged, radiant upbeat friendly expression with natural gestures. "
+                    f"{clean_dir} {pace_dir}: {clean_dial}"
+                )
+            if uses_pre_held_showcase:
+                hold_clause = (
+                    "in the exact camera angle and framing of the attached anchor image, ALREADY holding ONE single exact 1:1 product steadily in one natural 5-fingered hand at chest height while any remaining items on the table stay 100% motionless and untouched"
+                )
+                cam_clause = (
+                    "Locked tripod vertical 9:16 camera matching the exact camera angle, focal distance, and framing of the attached anchor image (ZERO camera jump, ZERO morphing), natural warm daylight."
+                )
+            elif uses_tabletop_still:
+                hold_clause = (
+                    "standing naturally behind the tabletop while ALL products from the attached anchor image remain 100% motionless, upright, untouched, and permanently resting in their exact spots on the tabletop (strictly ZERO products lifted, held, moved, shrunk, or disappearing)"
+                )
+                cam_clause = (
+                    "Locked tripod vertical 9:16 waist-up camera matching the attached anchor image pixel-for-pixel (ZERO zoom, ZERO pan), natural warm daylight."
+                )
+            elif uses_space_install:
                 hold_clause = (
                     "inside the exact same real-world room setting actively demonstrating the exact unboxed full-size 1:1 product from the attached anchor image (strictly NO cardboard packaging box)"
                 )
@@ -753,6 +812,7 @@ class JobOrchestrator:
                 style_seed=style_seed,
                 is_female=is_female,
                 voice_prompt_en=str((ch_meta or {}).get("voice_prompt_en") or ""),
+                voice_text=str(sc.get("voice_text") or ""),
             )
             try:
                 res = self._media.generate(

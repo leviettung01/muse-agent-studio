@@ -1,0 +1,1430 @@
+{
+  "product_info": {
+    "code": 0,
+    "message": "success",
+    "data": {
+      "products": [
+        {
+          "product_id": "1734322708029212514",
+          "status": 1,
+          "product_base": {
+            "title": "Nước giặt hoa hồng Thùng 2 túi, mỗi túi 2 kg nước giặt, lưu hương thơm dài lâu, đánh tan vết bẩn cứng đầu",
+            "images": [
+              {
+                "url_list": [
+                  "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/ce2a732255a84278ac8c437c57678e7c~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=4d62ed9a&shcp=9b759fb9&idc=my2&from=1298328986"
+                ]
+              }
+            ],
+            "sold_count": 761,
+            "price": {
+              "original_price": "139.998₫",
+              "real_price": "54.999₫",
+              "discount": "-61%",
+              "price_prefix": "",
+              "da_info": "{\"origin_price\":\"139998\",\"available_price\":\"54999\",\"currency\":\"VND\"}"
+            },
+            "da_info": "{\"volume\":\"761\",\"volume_type\":\"sold\"}"
+          },
+          "skus": [
+            {
+              "sku_id": "1734323623149537122"
+            },
+            {
+              "sku_id": "1734323623149602658"
+            },
+            {
+              "sku_id": "1738884131274131298"
+            },
+            {
+              "sku_id": "1738884131274196834"
+            },
+            {
+              "sku_id": "1738930195468486498"
+            },
+            {
+              "sku_id": "1738945859724937058"
+            },
+            {
+              "sku_id": "1738945859725002594"
+            }
+          ],
+          "add_to_cart_button": {
+            "status": 1,
+            "click_hint": ""
+          },
+          "seller_id": "7494356072045119330",
+          "promotion_view": {
+            "promotion_items": [
+              {
+                "id": "7717840875574413076",
+                "name": "Giảm 15K ₫",
+                "style": 8,
+                "type": 6,
+                "countdown": "",
+                "start_time": "",
+                "end_time": "",
+                "status": 0,
+                "price": "",
+                "voucher_id": "0",
+                "log_extra": "{\"log_id\":\"202612122032098E7B9C3EA298A235EE65\",\"coupon_type\":\"1\",\"coupon_name\":\"15000\",\"threshold_amount\":null,\"coupon_type_info\":\"{\\\"cost_role\\\":\\\"seller\\\",\\\"business_type\\\":\\\"no_min_spend\\\",\\\"user_type\\\":\\\"all\\\",\\\"channel\\\":\\\"all\\\",\\\"task_type\\\":\\\"no\\\",\\\"use_channel\\\":\\\"all\\\",\\\"extra_info\\\":\\\"\\\",\\\"coupon_enhance_info\\\":\\\"\\\",\\\"logistics_services\\\":\\\"\\\"}\",\"coupon_cost_role\":\"seller\",\"coupon_style\":\"\",\"shop_id\":\"7494356072045119330\",\"available_limit\":\"\",\"coupon_id\":\"-1\",\"coupon_type_id\":\"7717840875574413076\",\"task_type\":\"no\",\"residual_claim_quantity\":\"9997977\",\"unusable_reason_type\":\"\",\"is_from_cashback\":0,\"promotion_label_level\":\"2\",\"promotion_code\":\"\",\"dmp_set_id\":\"no\",\"product_scope\":0,\"rights_cnt\":0,\"rights_content\":\"\",\"source_key\":\"\",\"template_key\":\"seller_regular_voucher\",\"coupon_enhance_info\":\"\",\"promotion_container_type\":\"commodity_coupons\",\"coupon_amount_value\":\"15000\",\"coupon_threshold_value\":\"\",\"valid_time_start\":0,\"valid_time_end\":0,\"benefit_type\":\"\",\"is_plus_tag\":0,\"coupon_deduction_value\":\"\",\"coupon_logo_type\":null,\"instance_key\":\"\",\"is_plus_tagged\":0}"
+              }
+            ]
+          },
+          "biz_type": 0,
+          "enhanced_brand_logo": {
+            "seller_logo": {
+              "height": 300,
+              "width": 300,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073~tplv-aphluv4xwc-resize-png:300:300.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=4d62ed9a&idc=my2&from=2422056039"
+              ]
+            },
+            "seller_name": "Đồng Tâm Điểu"
+          },
+          "promotion_info": {},
+          "da_info": "{\"seller_logo_type\":\"empty\"}",
+          "common_da_info": {
+            "logo_da_info": "{\"logo_type\":\"\"}",
+            "trans_da_info": ""
+          }
+        }
+      ],
+      "cart_entry": {
+        "link": "aweme://roma_redirect/?spark_page=cart",
+        "item_count": 0
+      },
+      "contain_multi_panel_resp": true,
+      "promotion_resource": {},
+      "server_time": 1797078730116,
+      "video_expansion_voucher": {
+        "expansion_voucher": {
+          "display_form": 0
+        }
+      },
+      "multi_anchor_ymal_schema": {
+        "open_url": "aweme://lynxview?use_spark=1&hide_nav_bar=1&hide_status_bar=0&trans_status_bar=1&web_bg_color=fff&variable_height=100%25&__live_platform__=webcast&url=https%3A%2F%2Flf16-gecko-source.tiktokcdn.com%2Fobj%2Fbyte-gurd-source-sg%2Ftiktok%2Ffe%2Flive%2Ftiktok_ecom_rec_pages%2Frec_ymal%2Ftemplate.js&btm_a=a2270&btm_b=b58272&page_name=video_muti_anchor&scene=video_multi_anchor_landing_page_guess_like&enter_from=homepage_hot&previous_page=video&traffic_source_list=null&context_anchor_type=4&context_product_info_list=%5B%7B%22id%22%3A%221734322708029212514%22%7D%5D"
+      }
+    }
+  },
+  "homepage_header": {
+    "code": 0,
+    "data": {
+      "store_common_data": {
+        "shop": {
+          "seller_id": "7494356072045119330",
+          "shop_name": "Đồng Tâm Điểu",
+          "logo": {
+            "height": 300,
+            "width": 300,
+            "mimetype": "",
+            "thumb_uri": "",
+            "uri": "tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073",
+            "url_list": [
+              "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073~tplv-aphluv4xwc-resize-webp:300:300.webp?dr=15582&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039",
+              "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/77074f09e6164647af43bcd23015e073~tplv-aphluv4xwc-resize-webp:300:300.webp?dr=15582&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039"
+            ]
+          },
+          "shop_rating": "4.8",
+          "sold_count": 13421,
+          "on_sell_product_count": 8,
+          "review_count": 909,
+          "status": 2,
+          "rating_details": [
+            {
+              "type": 1,
+              "rating": "4.8",
+              "ranking_percentage": "95"
+            },
+            {
+              "type": 2,
+              "rating": "4.8",
+              "ranking_percentage": "96"
+            },
+            {
+              "type": 3,
+              "rating": "4.5",
+              "ranking_percentage": "89"
+            },
+            {
+              "type": 4,
+              "rating": "5.0",
+              "ranking_percentage": "100"
+            },
+            {
+              "type": 5,
+              "rating": "4.6",
+              "ranking_percentage": "95"
+            }
+          ],
+          "store_label": {
+            "official_label": {
+              "label_image_light": {
+                "height": 45,
+                "width": 183,
+                "mimetype": "",
+                "thumb_uri": "",
+                "uri": "tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png",
+                "url_list": [
+                  "https://p16-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039",
+                  "https://p19-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039"
+                ]
+              },
+              "label_image_dark": {
+                "height": 45,
+                "width": 183,
+                "mimetype": "",
+                "thumb_uri": "",
+                "uri": "tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png",
+                "url_list": [
+                  "https://p16-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039",
+                  "https://p21-oec-va.ibyteimg.com/tos-maliva-i-acgf4d7es9-us/top_choice_star_shop.png~tplv-o3syd03w52-resize-png:183:45.png?dr=15580&t=555f072d&ps=933b5bde&shp=905da467&shcp=837c8b87&idc=my2&from=2422056039"
+                ]
+              },
+              "label_type": 4,
+              "label_type_str": "top_choice",
+              "position": 2
+            },
+            "top_brand_label": {}
+          },
+          "display_sold_count": "13.4K",
+          "exp_rate_percentile": 95,
+          "rate_display_style": 2,
+          "show_rate_not_applicable": false,
+          "is_on_holiday": false,
+          "display_on_sell_product_count": "8",
+          "creator": {
+            "user_id": "7579547328664732728",
+            "user_name": "Đồng Tâm Điểu",
+            "role": 1,
+            "user_info": {
+              "uid": "7579547328664732728",
+              "short_id": "0",
+              "nickname": "Đồng Tâm Điểu",
+              "follow_status": 0,
+              "aweme_count": 118,
+              "following_count": 32,
+              "follower_count": 80,
+              "room_id": 0,
+              "region": "VN",
+              "account_region": ""
+            },
+            "sec_user_id": "MS4wLjABAAAA4KC79niHARiQ_s1PFTohkX329dMEJbwnzezQWffEDhDRG_nD4WpSQbvWoxc2Ce1D",
+            "show_follow_button": true
+          },
+          "biz_type": 0,
+          "display_review_count": "909",
+          "store_sub_score": [
+            {
+              "type": 1,
+              "score": 0.9844,
+              "score_percentage": 98
+            },
+            {
+              "type": 2,
+              "score": 0.8257876069267682,
+              "score_percentage": 83
+            }
+          ],
+          "followers_count": 0,
+          "video_count": 0,
+          "profile_schema": "aweme://user/profile/7579547328664732728",
+          "shop_region": "VN",
+          "display_shop_rating": "4,8"
+        },
+        "live_info": {
+          "upcoming_start_time": 0
+        },
+        "shop_header_version": 0,
+        "extra_val": {
+          "crm_enter_shop_type": "0",
+          "enable_voucher_filter": "0",
+          "floating_shop_cart_ab_res": "0",
+          "recommend_sort_under_product_tab_filter": "0",
+          "shop_category_frontend_ab": "-1",
+          "shop_header_frame": "0",
+          "shop_header_frame_v2": "0",
+          "shop_header_v2": "0",
+          "shop_header_v2_non_official": "0",
+          "shop_mini_cart_ab_res": "0",
+          "show_recommend_under_filter": "0",
+          "us_uk_show_voucher_info": "0",
+          "use_hometab_first_screen_opt": "0",
+          "use_shop_packer": "1"
+        },
+        "can_share": true
+      },
+      "common_store_header_data": {
+        "background": {
+          "image": {
+            "height": 0,
+            "width": 0,
+            "mimetype": "",
+            "thumb_uri": "",
+            "uri": ""
+          },
+          "is_custom": false,
+          "shop_background_type": 6,
+          "default_color": "#3d0000",
+          "color_theme": 0
+        },
+        "im_pigeon_schema": "aweme://lynxview?bdhm_bid=pigeon_i18n_lynx&bundle=chat%2Ftemplate.js&channel=fe_tiktok_ecommerce_chat_lynx&dark_mode_reload=1&enable_canvas=1&enable_code_cache=1&enable_dynamic_v8=1&enable_prefetch=1&group=seller_im&hide_nav_bar=1&init_page_data=%7B%22shop_info%22%3A%7B%22shop_name%22%3A%22%C4%90%E1%BB%93ng%20T%C3%A2m%20%C4%90i%E1%BB%83u%22%2C%22shop_logo%22%3A%22https%3A%2F%2Fp16-oec-sg.ibyteimg.com%2Ftos-alisg-i-aphluv4xwc-sg%2F77074f09e6164647af43bcd23015e073~tplv-aphluv4xwc-resize-webp%3A300%3A300.webp%3Fdr%3D15582%5Cu0026t%3D555f072d%5Cu0026ps%3D933b5bde%5Cu0026shp%3D905da467%5Cu0026shcp%3D837c8b87%5Cu0026idc%3Dmy2%5Cu0026from%3D2422056039%22%7D%2C%22show_pre_form%22%3Afalse%7D&keyboard_adjust=0&opt_title=0&orderId=0&productId=0&screen_orientation=auto&shopId=7494356072045119330&source=14&status_bar_color=black&surl=https%3A%2F%2Flf-main-gecko-source.tiktokcdn.com%2Fobj%2Ftiktok-teko-multiversion-sg%2Fecom%2Fchat%2Ftlynx%2Ffe_tiktok_ecommerce_chat_lynx%2Fchat%2Ftemplate.js%3Fgroup%3Dseller_im&trans_status_bar=1&use_forest=1&use_spark=1",
+        "cart_entry": {
+          "link": "aweme://roma_redirect/?spark_page=cart",
+          "item_count": 1
+        },
+        "unread_message_count": 0,
+        "diversion_module": 2,
+        "skm_info": {}
+      }
+    },
+    "message": ""
+  },
+  "review_list": {
+    "code": 0,
+    "message": "success",
+    "data": {
+      "review_items": [
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7697161836474713876",
+              "rating": 5,
+              "display_text": "Xài nhiều lần rồi ok lắm. Chất nước giặt đậm đặc. Mùi hương nhẹ dễ chịu. Thơm lâu. Giao hàng nhanh. Đóng gói kỹ. Đánh giá cho shop 5 sao.",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1792135145629",
+              "reply_main_review": "Cảm ơn bạn rất nhiều vì đã dành 5 sao và ủng hộ Cửa hàng！ Chung sẽ luôn cải thiện sản phẩm và dịch vụ, đồng thời đảm bảo vận chuyển nhanh và an toàn nhất。 Mong sớm được phục vụ bạn lần sau",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Xài nhiều lần rồi ok lắm. Chất nước giặt đậm đặc. Mùi hương nhẹ dễ chịu. Thơm lâu. Giao hàng nhanh. Đóng gói kỹ. Đánh giá cho shop 5 sao."
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d6643f02c7494b1d85943f7cd6b58b60~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/a466724bf9b44589be178d08ef0bcf80~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "16 tháng Mười, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1737660671237719906",
+            "sku_specification": "Mặt hàng: Mua 1 Tặng 1 (2Túi)",
+            "review_user": {
+              "name": "•** K**u •** D**",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/cf11aa72f3b9ddf34974c8f251347f9c~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=67467558&x-expires=1797249600&x-signature=QNOh9v0vkg3m7az4oWtZkehRYdg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/cf11aa72f3b9ddf34974c8f251347f9c~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=2f48723f&x-expires=1797249600&x-signature=GndVipmfMC4ivA9AomrLCfKKaFc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/cf11aa72f3b9ddf34974c8f251347f9c~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=967d36ef&x-expires=1797249600&x-signature=O48rQ2UqeIDFn7SLl%2B2gBwSBfKg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6772476551802356737?sec_uid=MS4wLjABAAAAusLu-OGMZIhfk_oa21RGdyQQveeRS8InUQM00ci9I0Yi5SaaGp5NZFIp2EpCTYAQ&from_scene=8",
+              "user_id": "6772476551802356737"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "[Mua 1 Tặng 1] Nước Giặt Xả Hương Nước Hoa 2000ml Lưu Hương 48h dịu nhẹ với làn da, làm sạch không gây kích ứng tay.",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221737655087069169506%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1737655087069169506\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7699333477405312788",
+              "rating": 5,
+              "display_text": "Mùi hương: Nước giặt có mùi thơm dễ chịu Lưu Hương lâu rất thích\nChất liệu: Nước giặt có độ đậm đặc khác cao\nĐộ sạch: Giặt quần áo sạch sẽ",
+              "review_timestamp": "1792640770345",
+              "reply_main_review": "Cảm ơn bạn rất nhiều vì đã dành 5 sao và ủng hộ Cửa hàng！ Chung sẽ luôn cải thiện sản phẩm và dịch vụ, đồng thời đảm bảo vận chuyển nhanh và an toàn nhất。 Mong sớm được phục vụ bạn lần sau",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "plain_text": "",
+                  "tag_key": "Mùi hương",
+                  "tag_text": "Nước giặt có mùi thơm dễ chịu Lưu Hương lâu rất thích"
+                },
+                {
+                  "text_type": 2,
+                  "plain_text": "",
+                  "tag_key": "Chất liệu",
+                  "tag_text": "Nước giặt có độ đậm đặc khác cao"
+                },
+                {
+                  "text_type": 2,
+                  "plain_text": "",
+                  "tag_key": "Độ sạch",
+                  "tag_text": "Giặt quần áo sạch sẽ"
+                }
+              ],
+              "review_timestamp_fmt": "22 tháng Mười, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1734231019017439074",
+            "sku_specification": "Mặt hàng: Oải Hương 2 túi 4L",
+            "review_user": {
+              "name": "T**h N**n",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/musically-maliva-obj/1594805258216454~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=884bb77c&x-expires=1797249600&x-signature=eZZdY5oP6eBZE9ypZ4OXkpbh7KQ%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/musically-maliva-obj/1594805258216454~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=f6356f45&x-expires=1797249600&x-signature=mUDr9ciHEhp2oS2RdXNkc1EWHLE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/musically-maliva-obj/1594805258216454~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=ce1aa82a&x-expires=1797249600&x-signature=GJJlW7VmSQEvpRvKyRSlikduf%2FY%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6875200102093390850?sec_uid=MS4wLjABAAAAFxZFPus9yPsKyrwBWEKKyZ-Wa3uxGmkPVVB1T6ca1IFbhH8yWm-JlxVaAysH71lF&from_scene=8",
+              "user_id": "6875200102093390850"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Nước Giặt Hương Nước Hoa 4KG (2L 1Túi) – Oải Hương & Hoa Hồng – Thơm Lâu, Sạch Sâu, Lưu Hương Cả Ngày",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221733948123506640738%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1733948123506640738\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7711529832007255809",
+              "rating": 5,
+              "display_text": "Đang sử. Và tiếp tục mua sử dụng. Nước giặt đậm đặc vừa phải. Mùi thơm nhẹ dễ chịu. Giao hàng nhanh. Đóng gói kỹ. Đánh giá cho shop 5 sao.",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1795480455840",
+              "reply_main_review": "Cảm ơn bạn rất nhiều vì đã dành 5 sao và ủng hộ Cửa hàng！ Chung sẽ luôn cải thiện sản phẩm và dịch vụ, đồng thời đảm bảo vận chuyển nhanh và an toàn nhất。 Mong sớm được phục vụ bạn lần sau",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Đang sử. Và tiếp tục mua sử dụng. Nước giặt đậm đặc vừa phải. Mùi thơm nhẹ dễ chịu. Giao hàng nhanh. Đóng gói kỹ. Đánh giá cho shop 5 sao."
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/816fc7c035c041479c367c328c53a1b2~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/bd40f6312fa94353ba03b51d756c522c~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "2 tuần trước",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1734111274018244450",
+            "sku_specification": "Mặt hàng: Mua 1 tặng 1 【tổng 2 túi 4L】",
+            "review_user": {
+              "name": "•** K**u •** D**",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/cf11aa72f3b9ddf34974c8f251347f9c~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=67467558&x-expires=1797249600&x-signature=QNOh9v0vkg3m7az4oWtZkehRYdg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/cf11aa72f3b9ddf34974c8f251347f9c~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=2f48723f&x-expires=1797249600&x-signature=GndVipmfMC4ivA9AomrLCfKKaFc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/cf11aa72f3b9ddf34974c8f251347f9c~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=967d36ef&x-expires=1797249600&x-signature=O48rQ2UqeIDFn7SLl%2B2gBwSBfKg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/6772476551802356737?sec_uid=MS4wLjABAAAAusLu-OGMZIhfk_oa21RGdyQQveeRS8InUQM00ci9I0Yi5SaaGp5NZFIp2EpCTYAQ&from_scene=8",
+              "user_id": "6772476551802356737"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "[MUA 1 TẶNG 1] Nước Giặt Vườn Quyến Rũ Dịu Nhẹ, Sạch Vết Bẩn Thơm Vượt Trội, Can 2L",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/ae30b73914c94fb396fc08579b2cb5be",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/ae30b73914c94fb396fc08579b2cb5be~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/ae30b73914c94fb396fc08579b2cb5be~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221734110892856084322%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "139.998₫"
+          },
+          "da_info": "{\"product_id\":\"1734110892856084322\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"139998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7691276753138042630",
+              "rating": 5,
+              "display_text": "Mùi hương: Hương thơm dịu\nShop giao hàng nhanh , đúng như mẫu giá tiền hợp lý , mẫu mã phong phú đẹp còn được tặng quà mini",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1790764918040",
+              "reply_main_review": "Cảm ơn bạn rất nhiều vì đã dành 5 sao và ủng hộ Cửa hàng！ Chung sẽ luôn cải thiện sản phẩm và dịch vụ, đồng thời đảm bảo vận chuyển nhanh và an toàn nhất。 Mong sớm được phục vụ bạn lần sau",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Mùi hương",
+                  "tag_text": "Hương thơm dịu"
+                },
+                {
+                  "text_type": 1,
+                  "plain_text": "Shop giao hàng nhanh , đúng như mẫu giá tiền hợp lý , mẫu mã phong phú đẹp còn được tặng quà mini"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/31fe5d2f8863487c9a1eb37a12118cd0~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/e09c8d77e91b4353a28e2e4f24b54498~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "30 tháng Chín, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1737660671237719906",
+            "sku_specification": "Mặt hàng: Mua 1 Tặng 1 (2Túi)",
+            "review_user": {
+              "name": "B**m",
+              "user_id": ""
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": true,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "[Mua 1 Tặng 1] Nước Giặt Xả Hương Nước Hoa 2000ml Lưu Hương 48h dịu nhẹ với làn da, làm sạch không gây kích ứng tay.",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221737655087069169506%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1737655087069169506\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7628996253489350420",
+              "rating": 5,
+              "display_text": "Màu tím nước giặt bọt không nhiều mùi thơm không lâu mình vẫn thích loại Lavender lưu hương 72h hơn nhưng vẫn cho shop 5sao vì mình muốn trải nghiệm cho biết",
+              "review_timestamp": "1776264111169",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Màu tím nước giặt bọt không nhiều mùi thơm không lâu mình vẫn thích loại Lavender lưu hương 72h hơn nhưng vẫn cho shop 5sao vì mình muốn trải nghiệm cho biết"
+                }
+              ],
+              "review_timestamp_fmt": "15 tháng Tư, 2026",
+              "strike_through_required": false
+            },
+            "sku_id": "1734231019017439074",
+            "sku_specification": "Mặt hàng: Oải Hương 2 túi 4L",
+            "review_user": {
+              "name": "T**8",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/4d16c2c87631de591fa5d964d306a728~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=bb4046ce&x-expires=1797249600&x-signature=EupBrgj%2BX5JWHMnqk9ulrDGs%2BRM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/4d16c2c87631de591fa5d964d306a728~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=e6ab08fe&x-expires=1797249600&x-signature=8fMUQYkKj5u8lp6Ufl%2B7PQY%2BWEE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/4d16c2c87631de591fa5d964d306a728~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=c4a92763&x-expires=1797249600&x-signature=%2BlQ13s86rUuadRIr1FdYJIp3YWw%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7478649271857185793?sec_uid=MS4wLjABAAAAYBs0ybuTTavOQ3hH9bsESL9H1nDC0lAXz1zxi6q4T84l7uZ55MbBCBdPMLLbENip&from_scene=8",
+              "user_id": "7478649271857185793"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Nước Giặt Hương Nước Hoa 4KG (2L 1Túi) – Oải Hương & Hoa Hồng – Thơm Lâu, Sạch Sâu, Lưu Hương Cả Ngày",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221733948123506640738%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1733948123506640738\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7705916341485176596",
+              "rating": 5,
+              "display_text": "Mùi hương: Nước giặt thơm mùi thơm dễ chịu\nChất liệu: Ổn dễ dùng\nĐộ sạch: Sa chi sẽ khi gặt\nĐặc điểm: Dễ sd túi có nắp chắc chắn",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1794173466259",
+              "reply_main_review": "Cảm ơn bạn rất nhiều vì đã dành 5 sao và ủng hộ Cửa hàng！ Chung sẽ luôn cải thiện sản phẩm và dịch vụ, đồng thời đảm bảo vận chuyển nhanh và an toàn nhất。 Mong sớm được phục vụ bạn lần sau",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Mùi hương",
+                  "tag_text": "Nước giặt thơm mùi thơm dễ chịu"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất liệu",
+                  "tag_text": "Ổn dễ dùng"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Độ sạch",
+                  "tag_text": "Sa chi sẽ khi gặt"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Đặc điểm",
+                  "tag_text": "Dễ sd túi có nắp chắc chắn"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2935e91784174c2c9da5b7262c392fff~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "9 tháng Mười Một, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1734231019017439074",
+            "sku_specification": "Mặt hàng: Oải Hương 2 túi 4L",
+            "review_user": {
+              "name": "L** B**h T**",
+              "avatar": {
+                "url_list": [
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/f00ea353dd57cb99e26447f3d4d43d80~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=6bfa1a0b&x-expires=1797249600&x-signature=X6G2feCmMwyiJ5PXNdSvWSF1IgU%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/f00ea353dd57cb99e26447f3d4d43d80~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=d6a65baa&x-expires=1797249600&x-signature=jMegYzXK8oV%2BqMLiJ08UB%2B91MuE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/f00ea353dd57cb99e26447f3d4d43d80~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=c02d5e8d&x-expires=1797249600&x-signature=ZpIbZp894J0jQ9xb%2FiYNadzqlpY%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7510632163634054162?sec_uid=MS4wLjABAAAARJq8vf18l65Q9aOr17xo78kMmIj5O_ctQeLxwhTeEHvLdpGn9VT1zkoFiqUiUgxb&from_scene=8",
+              "user_id": "7510632163634054162"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Nước Giặt Hương Nước Hoa 4KG (2L 1Túi) – Oải Hương & Hoa Hồng – Thơm Lâu, Sạch Sâu, Lưu Hương Cả Ngày",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221733948123506640738%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1733948123506640738\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7703506970137069332",
+              "rating": 4,
+              "display_text": "Mùi hương: Dịu nhẹ\nĐộ sạch: Ổn\nChất liệu: Đậm đặc\nĐặc điểm: Ít bọt. Phải dùng nhiều nước giặc mới sạch nổi",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1793612488170",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Mùi hương",
+                  "tag_text": "Dịu nhẹ"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Độ sạch",
+                  "tag_text": "Ổn"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất liệu",
+                  "tag_text": "Đậm đặc"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Đặc điểm",
+                  "tag_text": "Ít bọt. Phải dùng nhiều nước giặc mới sạch nổi"
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/471a384cfd8c406998d9191a61bd2e67~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "2 tháng Mười Một, 2026",
+              "strike_through_required": false
+            },
+            "sku_id": "1733948200919336802",
+            "sku_specification": "Mặt hàng: Hoa Hồng + Oải Hương 2 túi 4L",
+            "review_user": {
+              "name": "꧁**c M** ❤**",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/647ef71d1d893c41419eee21d71c140d~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=f5332157&x-expires=1797249600&x-signature=J8UG1SR8N2hmawYNRsHASaNn%2Bxc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/647ef71d1d893c41419eee21d71c140d~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=64abc828&x-expires=1797249600&x-signature=%2BsQ%2F3bUky%2FpNncR36oTU44K77xM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/647ef71d1d893c41419eee21d71c140d~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=12022c55&x-expires=1797249600&x-signature=LWY495YvE2dNCYslIGDKMwtO79U%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7160299860150060058?sec_uid=MS4wLjABAAAASr6X2n_5DjCXeBFX9eieHBKthyWGWuSRRTHe_9m3EjdzfNtNbwHUx8u6NVrtV_Yr&from_scene=8",
+              "user_id": "7160299860150060058"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Nước Giặt Hương Nước Hoa 4KG (2L 1Túi) – Oải Hương & Hoa Hồng – Thơm Lâu, Sạch Sâu, Lưu Hương Cả Ngày",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221733948123506640738%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1733948123506640738\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7700194414770980628",
+              "rating": 4,
+              "display_text": "Với giá tiền này thì kh đòi hỏi gì.Nhưng thiệt lòng mà nói thì e giặt cái áo là hết bọt luôn ạ,mùi kh thơm nha,nó kỉu hắt hắt nhẹ í chứ kphai mùi thơm dịu.Giặt 2 bộ đồ e phải đổ 4 lần nước giặt luôn í,nó kh có bọt nhìu😥😢",
+              "review_timestamp": "1792841222712",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Với giá tiền này thì kh đòi hỏi gì.Nhưng thiệt lòng mà nói thì e giặt cái áo là hết bọt luôn ạ,mùi kh thơm nha,nó kỉu hắt hắt nhẹ í chứ kphai mùi thơm dịu.Giặt 2 bộ đồ e phải đổ 4 lần nước giặt luôn í,nó kh có bọt nhìu😥😢"
+                }
+              ],
+              "review_timestamp_fmt": "24 tháng Mười, 2026",
+              "strike_through_required": false
+            },
+            "sku_id": "1737660671237719906",
+            "sku_specification": "Mặt hàng: Mua 1 Tặng 1 (2Túi)",
+            "review_user": {
+              "name": "f** c**o t** đ**",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/fe99c9c26674183ee4cfa5bb21329fb8~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=ca604d2c&x-expires=1797249600&x-signature=hmv8hZq2NrxuitpqD%2FC2sZET9W8%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/fe99c9c26674183ee4cfa5bb21329fb8~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=5de43bf0&x-expires=1797249600&x-signature=IwQnRtTCVp31tGBzUMbuCdt%2BLdc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/fe99c9c26674183ee4cfa5bb21329fb8~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=07b674d9&x-expires=1797249600&x-signature=Z5cW7NM0CFFeDaTy6HYvn6xqTlo%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7384319415607002120?sec_uid=MS4wLjABAAAApAE38hdHKE1yxNCB_12aNG8M9baueuOJgurt9nvJue1m5NTQos7uPB-pxV7AJ5sq&from_scene=8",
+              "user_id": "7384319415607002120"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "[Mua 1 Tặng 1] Nước Giặt Xả Hương Nước Hoa 2000ml Lưu Hương 48h dịu nhẹ với làn da, làm sạch không gây kích ứng tay.",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221737655087069169506%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1737655087069169506\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7701192073105590017",
+              "rating": 5,
+              "display_text": "Nước giặt thơm và giặt sạch lắm nhe mọi người. Lần sao sẽ ủng hộ shop tiep\nMùi hương: Mùi hương de chui\nChất liệu: Do đặc vua phai\nĐộ sạch: OK lắm",
+              "review_timestamp": "1793073508076",
+              "reply_main_review": "Cảm ơn bạn rất nhiều vì đã dành 5 sao và ủng hộ Cửa hàng！ Chung sẽ luôn cải thiện sản phẩm và dịch vụ, đồng thời đảm bảo vận chuyển nhanh và an toàn nhất。 Mong sớm được phục vụ bạn lần sau",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 1,
+                  "plain_text": "Nước giặt thơm và giặt sạch lắm nhe mọi người. Lần sao sẽ ủng hộ shop tiep"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Mùi hương",
+                  "tag_text": "Mùi hương de chui"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất liệu",
+                  "tag_text": "Do đặc vua phai"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Độ sạch",
+                  "tag_text": "OK lắm"
+                }
+              ],
+              "review_timestamp_fmt": "27 tháng Mười, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1734231019017439074",
+            "sku_specification": "Mặt hàng: Oải Hương 2 túi 4L",
+            "review_user": {
+              "name": "🍥**n ** B**T **",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/d2d057cdc227f059c54057584e220593~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=c53aab7c&x-expires=1797249600&x-signature=%2B69THL4v02g9lgs5F%2BciEOa2pWY%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/d2d057cdc227f059c54057584e220593~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=77150e60&x-expires=1797249600&x-signature=1JtQZBtVqkFJHyGxQ0ZilpIouQQ%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/d2d057cdc227f059c54057584e220593~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=3c2ce5ff&x-expires=1797249600&x-signature=BfsomeG0xetNwwEcP0fNC2mVyZM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7636262677635056648?sec_uid=MS4wLjABAAAAA8EtQmkbZaBmIBs2zEba4h8YiShJSVmxe6VqBIIxi9vjDjKxp8nY4J45X0diwoN6&from_scene=8",
+              "user_id": "7636262677635056648"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": false,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "Nước Giặt Hương Nước Hoa 4KG (2L 1Túi) – Oải Hương & Hoa Hồng – Thơm Lâu, Sạch Sâu, Lưu Hương Cả Ngày",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/96385a95943746738f47c5f84970f0e1~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221733948123506640738%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1733948123506640738\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        },
+        {
+          "review_item": {
+            "review": {
+              "review_id": "7693367222274393863",
+              "rating": 5,
+              "display_text": "Mùi hương: Thơm dễ chịu\nChất liệu: Nước màu tím và màu hồng\nĐộ sạch: Tốt...\nĐặc điểm: Dễ sử dụng,5*....cảm ơn shop nhiều nè...mọi người nên mua,shop nói sao bán vậy...hi hi....",
+              "images": [
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                },
+                {
+                  "height": 1200,
+                  "width": 1200,
+                  "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d",
+                  "thumb_url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ],
+                  "uri": "tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d",
+                  "url_list": [
+                    "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                    "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                  ]
+                }
+              ],
+              "review_timestamp": "1791268954150",
+              "reply_main_review": "Cảm ơn bạn rất nhiều vì đã dành 5 sao và ủng hộ Cửa hàng！ Chung sẽ luôn cải thiện sản phẩm và dịch vụ, đồng thời đảm bảo vận chuyển nhanh và an toàn nhất。 Mong sớm được phục vụ bạn lần sau",
+              "has_origin_text": true,
+              "display_review_text": [
+                {
+                  "text_type": 2,
+                  "tag_key": "Mùi hương",
+                  "tag_text": "Thơm dễ chịu"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Chất liệu",
+                  "tag_text": "Nước màu tím và màu hồng"
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Độ sạch",
+                  "tag_text": "Tốt..."
+                },
+                {
+                  "text_type": 2,
+                  "tag_key": "Đặc điểm",
+                  "tag_text": "Dễ sử dụng,5*....cảm ơn shop nhiều nè...mọi người nên mua,shop nói sao bán vậy...hi hi...."
+                }
+              ],
+              "media": [
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6a1343fe34374270b71a198716bce6a1~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fe8ba9a9481d4acfb9809123bfaf7136~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                },
+                {
+                  "media_type": 1,
+                  "image": {
+                    "height": 1200,
+                    "width": 1200,
+                    "thumb_uri": "tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d",
+                    "thumb_url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:350:350.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ],
+                    "uri": "tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d",
+                    "url_list": [
+                      "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                      "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/084af3c2ab3b4aca94ef9ebb238a025d~tplv-aphluv4xwc-resize-webp:1200:1200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+                    ]
+                  }
+                }
+              ],
+              "review_timestamp_fmt": "6 tháng Mười, 2026",
+              "strike_through_required": false,
+              "reply_initiator": "seller"
+            },
+            "sku_id": "1737660671237719906",
+            "sku_specification": "Mặt hàng: Mua 1 Tặng 1 (2Túi)",
+            "review_user": {
+              "name": "V** L**",
+              "avatar": {
+                "url_list": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/72af893454e3fc4708a8d99fd478875d~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=0d15fbc4&x-expires=1797249600&x-signature=KG2c1qHYNQOrDMUa5uA5SDhxddg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/72af893454e3fc4708a8d99fd478875d~tplv-tiktokx-cropcenter:100:100.jpg?dr=14579&refresh_token=9a53e2a9&x-expires=1797249600&x-signature=Duv0IoEo5V27OLtk0pHwY1tbADI%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3",
+                  "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/72af893454e3fc4708a8d99fd478875d~tplv-tiktokx-cropcenter:100:100.jpeg?dr=14579&refresh_token=25f69541&x-expires=1797249600&x-signature=yBR%2BXqlM54EaYtxkBcxegJKUWbQ%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=5f8d3399&idc=my3"
+                ]
+              },
+              "link": "aweme://user/profile/7261943227401487368?sec_uid=MS4wLjABAAAAuq4y8n6QDSu0ODcc1BUZN2Jpf52ttPkFpv065RVzgbZ2ntyUKxUN-hhdtbO2ssTo&from_scene=8",
+              "user_id": "7261943227401487368"
+            },
+            "digg_count": 0,
+            "is_digged": false,
+            "is_owner": false,
+            "is_anonymous": false,
+            "review_source_type": 0,
+            "review_source_name": "Mua trên TikTok",
+            "link": "",
+            "is_updated": true,
+            "review_source_info": {
+              "link": "aweme://webview_popup?url=https%3A%2F%2Foec-api.tiktokv.com%2Fview%2Freview%2Fimported-review-rule-page-v2&use_spark=1&height=70%25&show_mask=1&gravity=bottom&mask_bg_color=00000060&container_bg_color=ffffff&loading_bg_color=ffffff&is_verified_purchase_open=1&is_incentivized_review_open=0&is_imported_review_open=0&is_review_free_product=0&is_creator_review_free_product=0"
+            },
+            "da_info": "{\"is_logistic_review\":0}"
+          },
+          "product_card": {
+            "display_product_name": "[Mua 1 Tặng 1] Nước Giặt Xả Hương Nước Hoa 2000ml Lưu Hương 48h dịu nhẹ với làn da, làm sạch không gây kích ứng tay.",
+            "display_image": {
+              "height": 200,
+              "width": 200,
+              "uri": "tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9",
+              "url_list": [
+                "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018",
+                "https://p19-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/dc01b7c43e734d46add17b7bde690dc9~tplv-aphluv4xwc-resize-webp:200:200.webp?dr=15582&t=555f072d&ps=933b5bde&shp=d21c5c62&shcp=9b759fb9&idc=my2&from=3525074018"
+              ]
+            },
+            "display_product_type": 2,
+            "pdp_schema": "aweme://ec/pdp?__status_bar=true&biz_type=-1&container_color_auto_dark=1&disableBounces=1&fullScreen=true&hide_nav_bar=1&hide_source=1&requestParams=%7B%22product_id%22%3A%5B%221737655087069169506%22%5D%7D&should_full_screen=1",
+            "display_origin_price": "149.998₫"
+          },
+          "da_info": "{\"product_id\":\"1737655087069169506\",\"log_id\":\"202612122032108A81B7A7BEA046332F93\",\"currency\":\"VND\",\"origin_price\":\"149998\",\"real_price\":null}"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": 2,
+      "review_filters": [
+        {
+          "filter_id": "102",
+          "name": "Có ảnh/video",
+          "count_str": "(154)",
+          "type": 1,
+          "name_en": "ec_shop_review_pdp__detail_filter_media",
+          "count": 154,
+          "name_mapping": ""
+        },
+        {
+          "filter_id": "5",
+          "name": "5",
+          "count_str": "(686)",
+          "type": 2,
+          "name_en": "5",
+          "count": 686,
+          "name_mapping": "5"
+        },
+        {
+          "filter_id": "4",
+          "name": "4",
+          "count_str": "(129)",
+          "type": 2,
+          "name_en": "4",
+          "count": 129,
+          "name_mapping": "4"
+        },
+        {
+          "filter_id": "3",
+          "name": "3",
+          "count_str": "(48)",
+          "type": 2,
+          "name_en": "3",
+          "count": 48,
+          "name_mapping": "3"
+        },
+        {
+          "filter_id": "2",
+          "name": "2",
+          "count_str": "(12)",
+          "type": 2,
+          "name_en": "2",
+          "count": 12,
+          "name_mapping": "2"
+        },
+        {
+          "filter_id": "1",
+          "name": "1",
+          "count_str": "(25)",
+          "type": 2,
+          "name_en": "1",
+          "count": 25,
+          "name_mapping": "1"
+        },
+        {
+          "filter_id": "101",
+          "name": "Đánh giá bổ sung",
+          "count_str": "(4)",
+          "type": 1,
+          "name_en": "ec_shop_review_pdp__detail_filter_followup",
+          "count": 4,
+          "name_mapping": ""
+        }
+      ],
+      "top_text": "Đánh giá xác thực từ khách hàng thật",
+      "review_count": 900,
+      "review_count_str": "(900)",
+      "review_card_ui_ab": {
+        "review_card_unification_version": "0"
+      }
+    }
+  },
+  "aweme_detail": null
+}
